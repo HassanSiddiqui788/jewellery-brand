@@ -58,7 +58,10 @@ $base_path = $base_path ?? './';
 
         <!-- Luxury Decorative Typography Banner -->
         <div class="footer-marquee-top">
-            <span class="footer-marquee-text">Timeless Craftsmanship &bull; Hand-Finished Luxury &bull; Bespoke Elegance</span>
+            <div class="footer-marquee-track">
+                <span class="footer-marquee-text">Timeless Craftsmanship &bull; Hand Finished Luxury &bull; Bespoke Elegance &bull;&nbsp;</span>
+                <span class="footer-marquee-text" aria-hidden="true">Timeless Craftsmanship &bull; Hand Finished Luxury &bull; Bespoke Elegance &bull;&nbsp;</span>
+            </div>
         </div>
 
         <!-- Centered Social Icons -->
@@ -77,7 +80,10 @@ $base_path = $base_path ?? './';
         </div>
 
         <div class="footer-marquee-bottom">
-            <span class="footer-marquee-text">Curated Collections &bull; Pure Distinction &bull; Radiant Heirlooms</span>
+            <div class="footer-marquee-track footer-marquee-track-reverse">
+                <span class="footer-marquee-text">Curated Collections &bull; Pure Distinction &bull; Radiant Heirlooms &bull;&nbsp;</span>
+                <span class="footer-marquee-text" aria-hidden="true">Curated Collections &bull; Pure Distinction &bull; Radiant Heirlooms &bull;&nbsp;</span>
+            </div>
         </div>
 
         <!-- Copyright Bottom Bar -->

@@ -587,10 +587,11 @@ img {
 /* Big Luxury Decorative Typography */
 .footer-marquee-top,
 .footer-marquee-bottom {
+    width: 100%;
     overflow: hidden;
     user-select: none;
     pointer-events: none;
-    text-align: center;
+    text-align: left;
     line-height: 1;
 }
 
@@ -604,6 +605,17 @@ img {
     margin-bottom: 10px;
 }
 
+.footer-marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    animation: footerMarqueeLeft 36s linear infinite;
+}
+
+.footer-marquee-track-reverse {
+    animation: footerMarqueeRight 40s linear infinite;
+}
+
 .footer-marquee-text {
     font-family: var(--font-serif-display);
     font-size: 140px;
@@ -611,6 +623,25 @@ img {
     letter-spacing: 1px;
     white-space: nowrap;
     display: inline-block;
+    flex-shrink: 0;
+}
+
+@keyframes footerMarqueeLeft {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+@keyframes footerMarqueeRight {
+    0% {
+        transform: translateX(-50%);
+    }
+    100% {
+        transform: translateX(0);
+    }
 }
 
 /* Centered Social Icons */
