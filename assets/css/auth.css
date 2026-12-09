@@ -47,8 +47,11 @@
 }
 
 .auth-logo-img {
-    height: 26px;
+    height: 96px;
     width: auto;
+    display: block;
+    margin: 0 auto;
+    object-fit: contain;
 }
 
 .auth-title {

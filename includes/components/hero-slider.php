@@ -9,7 +9,7 @@ $base_path = $base_path ?? './';
 $hero_slides = [
     [
         'image' => $base_path . 'images/home-banner-images/revslider_1.jpg',
-        'eyebrow' => 'JARWAYA JEWELS &bull; FINE HEIRLOOMS',
+        'eyebrow' => 'JARWAYA JEWELS & bull FINE HEIRLOOMS',
         'title' => 'The Art of<br>Pure Distinction',
         'desc' => 'Discover handcrafted necklaces, bracelets, and earrings shaped with sculptural elegance and enduring allure.',
         'btn_text' => 'Shop Collections',

@@ -143,9 +143,8 @@ img {
 }
 
 .sidebar-logo-img {
-    height: 22px;
+    height: 64px;
     width: auto;
-    filter: brightness(0) invert(1);
     object-fit: contain;
     object-position: left center;
 }

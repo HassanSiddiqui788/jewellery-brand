@@ -63,7 +63,7 @@ require_once __DIR__ . '/../includes/header.php';
         <!-- Brand Header -->
         <header class="auth-header">
             <a href="<?= $base_path ?>index.php" class="auth-logo-link" aria-label="Home">
-                <img src="<?= $base_path ?>assets/icons/logo.svg" alt="JARWAYA JEWELS" class="auth-logo-img">
+                <img src="<?= $base_path ?>assets/icons/logo.png" alt="JARWAYA JEWELS" class="auth-logo-img">
             </a>
             <h1 class="auth-title">Welcome Back</h1>
             <p class="auth-subtitle">Sign in to access your saved wishlist, exclusive pieces, and personal orders.</p>

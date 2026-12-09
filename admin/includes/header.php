@@ -17,8 +17,10 @@ $active_nav = $active_nav ?? 'dashboard';
     <title><?= e_admin($page_title) ?> – <?= e_admin(ADMIN_SITE_NAME) ?> Admin</title>
 
     <!-- Storefront Favicons -->
-    <link rel="icon" href="../assets/images/favicons/cropped-favicon-32x32.png" sizes="32x32" />
-    <link rel="icon" href="../assets/images/favicons/cropped-favicon-192x192.png" sizes="192x192" />
+    <link rel="shortcut icon" href="../assets/images/favicons/cropped-favicon-32x32.png?v=2" type="image/png" />
+    <link rel="icon" href="../assets/images/favicons/cropped-favicon-32x32.png?v=2" sizes="32x32" type="image/png" />
+    <link rel="icon" href="../assets/images/favicons/cropped-favicon-192x192.png?v=2" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="../assets/images/favicons/cropped-favicon-180x180.png?v=2" />
 
     <!-- Storefront Brand Typography -->
     <link rel="stylesheet" href="../assets/css/montserrat.css" media="all" />

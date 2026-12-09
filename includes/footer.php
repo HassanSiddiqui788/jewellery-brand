@@ -16,7 +16,7 @@ $base_path = $base_path ?? './';
             <!-- Brand Logo -->
             <div class="footer-logo-wrap">
                 <a href="<?= $base_path ?>index.php" aria-label="Home">
-                    <img width="220" height="30" src="<?= $base_path ?>assets/icons/logo.svg" alt="JARWAYA JEWELS" class="footer-logo-img">
+                    <img width="180" height="110" src="<?= $base_path ?>assets/icons/logo.png" alt="JARWAYA JEWELS" class="footer-logo-img">
                 </a>
             </div>
 

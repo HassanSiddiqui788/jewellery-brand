@@ -26,7 +26,7 @@ require_once __DIR__ . '/includes/header.php';
     ?>
     <section id="position1" class="home-featured-section" aria-label="Featured Creations">
         <div class="home-section-header">
-            <h2 class="home-section-heading">Featured Creations:</h2>
+            <h2 class="home-section-heading">Featured Creations</h2>
             <a href="<?= $base_path ?>shop/index.php" class="home-section-link">View All Jewellery &rarr;</a>
         </div>
 

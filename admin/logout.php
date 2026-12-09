@@ -11,7 +11,7 @@ require_once __DIR__ . '/includes/config.php';
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Signed Out – <?= e_admin(ADMIN_SITE_NAME) ?> Admin</title>
 
-    <link rel="icon" href="../assets/images/favicons/cropped-favicon-32x32.png" sizes="32x32" />
+    <link rel="icon" href="../assets/images/favicons/cropped-favicon-32x32.png?v=2" sizes="32x32" type="image/png" />
     <link rel="stylesheet" href="../assets/css/montserrat.css" media="all" />
     <link rel="stylesheet" href="../assets/css/sortsmillgoudy.css" media="all" />
     <link rel="stylesheet" href="../assets/css/jomolhari.css" media="all" />
@@ -23,7 +23,7 @@ require_once __DIR__ . '/includes/config.php';
 
     <div class="admin-card" style="max-width: 480px; width: 100%; padding: 48px 36px; text-align: center; border-top: 3px solid var(--color-accent);">
         <div style="margin-bottom: 18px;">
-            <img src="../assets/icons/logo.svg" alt="<?= e_admin(ADMIN_SITE_NAME) ?>" style="height: 26px; margin: 0 auto;" />
+            <img src="../assets/icons/logo.png" alt="<?= e_admin(ADMIN_SITE_NAME) ?>" style="height: 84px; width: auto; margin: 0 auto; display: block;" />
         </div>
 
         <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 22px; color: var(--color-accent); font-size: 11px;">
