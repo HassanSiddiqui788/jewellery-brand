@@ -4,6 +4,10 @@
  */
 $page_title = $page_title ?? 'Dashboard';
 $page_subtitle = $page_subtitle ?? 'Atelier Overview';
+$currentAdmin = $GLOBALS['__current_admin'] ?? \App\Services\AdminAuthService::admin();
+$adminName = $currentAdmin ? $currentAdmin->name : 'Administrator';
+$adminInitials = $currentAdmin ? $currentAdmin->initials() : 'AD';
+$adminRoleLabel = $currentAdmin ? ucwords(str_replace('_', ' ', $currentAdmin->role)) : 'Administrator';
 ?>
 <header class="admin-topbar">
     <div class="topbar-left">
@@ -27,10 +31,10 @@ $page_subtitle = $page_subtitle ?? 'Atelier Overview';
         </a>
 
         <a href="settings.php" class="admin-profile-pill" title="Account & Settings">
-            <span class="admin-avatar">SD</span>
+            <span class="admin-avatar"><?= e_admin($adminInitials) ?></span>
             <span class="admin-profile-info">
-                <span class="admin-profile-name">Studio Director</span>
-                <span class="admin-profile-role">Administrator</span>
+                <span class="admin-profile-name"><?= e_admin($adminName) ?></span>
+                <span class="admin-profile-role"><?= e_admin($adminRoleLabel) ?></span>
             </span>
         </a>
     </div>

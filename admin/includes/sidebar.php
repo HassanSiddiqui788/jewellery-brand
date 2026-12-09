@@ -25,16 +25,26 @@ $active_nav = $active_nav ?? 'dashboard';
                     <li class="sidebar-divider" role="separator"></li>
                 <?php endif; ?>
                 <li>
-                    <a href="<?= e_admin($item['href']) ?>"
-                       class="sidebar-link <?= ($active_nav === $item['id']) ? 'active' : '' ?>">
-                        <i class="<?= e_admin($item['icon']) ?>" aria-hidden="true"></i>
-                        <span><?= e_admin($item['label']) ?></span>
-                        <?php if (!empty($item['badge'])): ?>
-                            <span class="sidebar-badge <?= !empty($item['badge_type']) ? e_admin($item['badge_type']) : '' ?>">
-                                <?= e_admin($item['badge']) ?>
-                            </span>
-                        <?php endif; ?>
-                    </a>
+                    <?php if (($item['id'] ?? '') === 'logout'): ?>
+                        <form method="POST" action="logout.php" style="margin: 0;">
+                            <?= \App\Services\AdminAuthService::csrfField() ?>
+                            <button type="submit" class="sidebar-link" style="width: 100%; background: none; border: none; cursor: pointer; text-align: left; font-family: inherit;">
+                                <i class="<?= e_admin($item['icon']) ?>" aria-hidden="true"></i>
+                                <span><?= e_admin($item['label']) ?></span>
+                            </button>
+                        </form>
+                    <?php else: ?>
+                        <a href="<?= e_admin($item['href']) ?>"
+                           class="sidebar-link <?= ($active_nav === $item['id']) ? 'active' : '' ?>">
+                            <i class="<?= e_admin($item['icon']) ?>" aria-hidden="true"></i>
+                            <span><?= e_admin($item['label']) ?></span>
+                            <?php if (!empty($item['badge'])): ?>
+                                <span class="sidebar-badge <?= !empty($item['badge_type']) ? e_admin($item['badge_type']) : '' ?>">
+                                    <?= e_admin($item['badge']) ?>
+                                </span>
+                            <?php endif; ?>
+                        </a>
+                    <?php endif; ?>
                 </li>
             <?php endforeach; ?>
         </ul>

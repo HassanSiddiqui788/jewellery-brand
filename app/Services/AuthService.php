@@ -189,13 +189,29 @@ final class AuthService
     }
 
     /**
-     * Terminates the user session completely and safely.
+     * Terminates the customer session completely and safely without touching any isolated admin session.
      */
     public static function logout(): void
     {
         self::startSession();
 
-        // Clear session variables
+        // Remove customer authentication keys
+        unset(
+            $_SESSION[self::SESSION_USER_ID],
+            $_SESSION[self::SESSION_USER_NAME],
+            $_SESSION[self::SESSION_USER_EMAIL],
+            $_SESSION[self::SESSION_IS_LOGGED_IN]
+        );
+
+        // Preserve isolated admin namespace if coexisting in a single-process CLI test
+        if (isset($_SESSION['_admin_auth'])) {
+            if (!headers_sent() && session_status() === PHP_SESSION_ACTIVE) {
+                @session_regenerate_id(true);
+            }
+            return;
+        }
+
+        // Clear remaining storefront session variables
         $_SESSION = [];
 
         // Expire session cookie

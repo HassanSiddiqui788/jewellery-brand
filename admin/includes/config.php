@@ -14,9 +14,24 @@ if (!defined('ADMIN_APP')) {
 
 require_once dirname(__DIR__, 2) . '/bootstrap/app.php';
 $__adminCoreApp = app_bootstrap(PHP_SAPI !== 'cli');
-if (PHP_SAPI !== 'cli' && !headers_sent()) {
-    $__adminCoreApp->session()->start();
+
+use App\Middleware\AdminAuthMiddleware;
+use App\Services\AdminAuthService;
+
+// Start isolated Admin session (separate cookie name from storefront customer session)
+AdminAuthService::startSession();
+$GLOBALS['__app_session'] = AdminAuthService::session();
+
+/** @var \App\Models\Admin|null $__currentAdmin */
+$__currentAdmin = null;
+if (!defined('ADMIN_PUBLIC_PAGE') || ADMIN_PUBLIC_PAGE !== true) {
+    $__currentAdmin = AdminAuthMiddleware::requireAdmin(
+        ['admin', 'super_admin'],
+        'admin.access',
+        'login.php'
+    );
 }
+$GLOBALS['__current_admin'] = $__currentAdmin;
 
 if (!defined('ADMIN_SITE_NAME')) {
     define('ADMIN_SITE_NAME', 'JARWAYA');
