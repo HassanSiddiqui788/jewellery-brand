@@ -68,8 +68,8 @@ $base_path = $base_path ?? './';
 									<img width="156" height="30"
 										src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20156%2030'%3E%3C/svg%3E"
 										class="attachment-full size-full wp-image-2703" alt=""
-										data-lazy-src="<?= $base_path ?>assets/icons/logo.png" /><noscript><img
-											width="156" height="30" src="<?= $base_path ?>assets/icons/logo.png"
+										data-lazy-src="<?= $base_path ?>assets/icons/logo.png?v=3" /><noscript><img
+											width="156" height="30" src="<?= $base_path ?>assets/icons/logo.png?v=3"
 											class="attachment-full size-full wp-image-2703" alt="" /></noscript> </a>
 							</div>
 						</div>
@@ -362,10 +362,10 @@ $base_path = $base_path ?? './';
 																								src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20156%2030'%3E%3C/svg%3E"
 																								class="attachment-full size-full wp-image-2703"
 																								alt=""
-																								data-lazy-src="<?= $base_path ?>assets/icons/logo.png" /><noscript><img
+																								data-lazy-src="<?= $base_path ?>assets/icons/logo.png?v=3" /><noscript><img
 																									width="156"
 																									height="30"
-																									src="<?= $base_path ?>assets/icons/logo.png"
+																									src="<?= $base_path ?>assets/icons/logo.png?v=3"
 																									class="attachment-full size-full wp-image-2703"
 																									alt="" /></noscript>
 																						</a>
@@ -508,10 +508,10 @@ $base_path = $base_path ?? './';
 																								src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20156%2030'%3E%3C/svg%3E"
 																								class="attachment-full size-full wp-image-2703"
 																								alt=""
-																								data-lazy-src="<?= $base_path ?>assets/icons/logo.png" /><noscript><img
+																								data-lazy-src="<?= $base_path ?>assets/icons/logo.png?v=3" /><noscript><img
 																									width="156"
 																									height="30"
-																									src="<?= $base_path ?>assets/icons/logo.png"
+																									src="<?= $base_path ?>assets/icons/logo.png?v=3"
 																									class="attachment-full size-full wp-image-2703"
 																									alt="" /></noscript>
 																						</a>
@@ -654,10 +654,10 @@ $base_path = $base_path ?? './';
 																								src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20156%2030'%3E%3C/svg%3E"
 																								class="attachment-full size-full wp-image-2703"
 																								alt=""
-																								data-lazy-src="<?= $base_path ?>assets/icons/logo.png" /><noscript><img
+																								data-lazy-src="<?= $base_path ?>assets/icons/logo.png?v=3" /><noscript><img
 																									width="156"
 																									height="30"
-																									src="<?= $base_path ?>assets/icons/logo.png"
+																									src="<?= $base_path ?>assets/icons/logo.png?v=3"
 																									class="attachment-full size-full wp-image-2703"
 																									alt="" /></noscript>
 																						</a>
@@ -800,10 +800,10 @@ $base_path = $base_path ?? './';
 																								src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20156%2030'%3E%3C/svg%3E"
 																								class="attachment-full size-full wp-image-2703"
 																								alt=""
-																								data-lazy-src="<?= $base_path ?>assets/icons/logo.png" /><noscript><img
+																								data-lazy-src="<?= $base_path ?>assets/icons/logo.png?v=3" /><noscript><img
 																									width="156"
 																									height="30"
-																									src="<?= $base_path ?>assets/icons/logo.png"
+																									src="<?= $base_path ?>assets/icons/logo.png?v=3"
 																									class="attachment-full size-full wp-image-2703"
 																									alt="" /></noscript>
 																						</a>

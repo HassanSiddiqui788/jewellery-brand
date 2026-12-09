@@ -43,7 +43,7 @@ $logged_user = \App\Services\AuthService::user();
         <!-- 2. Center: Brand Logo -->
         <div class="site-logo-wrap">
             <a href="<?= $base_path ?>index.php" aria-label="Home" class="site-logo-link">
-                <img width="124" height="76" src="<?= $base_path ?>assets/icons/logo.png" alt="JARWAYA JEWELS" class="site-logo-img">
+                <img width="70" height="54" src="<?= $base_path ?>assets/icons/logo.png?v=3" alt="JARWAYA JEWELS" class="site-logo-img">
             </a>
         </div>
 

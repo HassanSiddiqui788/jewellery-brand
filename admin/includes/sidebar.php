@@ -10,7 +10,7 @@ $active_nav = $active_nav ?? 'dashboard';
 <aside id="adminSidebar" class="admin-sidebar" aria-label="Admin Navigation">
     <div class="sidebar-brand">
         <a href="index.php" class="sidebar-brand-link" title="Return to Dashboard">
-            <img src="../assets/icons/logo.png" alt="<?= e_admin(ADMIN_SITE_NAME) ?>" class="sidebar-logo-img" />
+            <img src="../assets/icons/logo.png?v=3" alt="<?= e_admin(ADMIN_SITE_NAME) ?>" class="sidebar-logo-img" />
             <span class="sidebar-brand-tag"><?= e_admin(ADMIN_BRAND_SUBTITLE) ?></span>
         </a>
         <button type="button" id="sidebarCloseBtn" class="sidebar-close-btn" aria-label="Close Sidebar">

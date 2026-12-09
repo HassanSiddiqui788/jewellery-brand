@@ -206,7 +206,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body class="admin-login-shell">
     <main class="admin-login-card" role="main">
         <header class="admin-login-header">
-            <img src="../assets/icons/logo.png" alt="<?= e_admin(ADMIN_SITE_NAME) ?>" class="admin-login-logo" />
+            <img src="../assets/icons/logo.png?v=3" alt="<?= e_admin(ADMIN_SITE_NAME) ?>" class="admin-login-logo" />
             <span class="admin-login-badge"><?= e_admin(ADMIN_BRAND_SUBTITLE) ?></span>
             <h1 class="admin-login-title">Administrator Sign In</h1>
             <p class="admin-login-subtitle">Authorized personnel only. Protected by role-based access control.</p>

@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     </head>
     <body style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background-color: var(--color-cream);">
         <div class="admin-card" style="max-width: 460px; width: 100%; padding: 42px 34px; text-align: center; border-top: 3px solid var(--color-accent);">
-            <img src="../assets/icons/logo.png" alt="<?= e_admin(ADMIN_SITE_NAME) ?>" style="height: 80px; width: auto; margin: 0 auto 18px; display: block;" />
+            <img src="../assets/icons/logo.png?v=3" alt="<?= e_admin(ADMIN_SITE_NAME) ?>" style="height: 80px; width: auto; margin: 0 auto 18px; display: block;" />
             <h1 style="font-size: 24px; margin-bottom: 10px;">Confirm Sign Out</h1>
             <p style="font-size: 13.5px; color: var(--color-muted); margin-bottom: 24px;">
                 For your security, signing out of the Admin Atelier requires a POST request.
