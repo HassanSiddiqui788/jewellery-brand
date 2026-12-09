@@ -143,7 +143,7 @@ require_once __DIR__ . '/../../../includes/header.php';
 			<div class="elementor-widget-wrap elementor-element-populated">
 						<div class="elementor-element elementor-element-194efbe1 elementor-widget elementor-widget-heading" data-id="194efbe1" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
 				<div class="elementor-widget-container">
-					<h3 class="elementor-heading-title elementor-size-default">RELATED <br> PRODUCTS</h3>				</div>
+					<h3 class="elementor-heading-title elementor-size-default">RELATED PRODUCTS</h3>				</div>
 				</div>
 				<div class="elementor-element elementor-element-6e80459e elementor-grid-tablet-3 elementor-grid-mobile-1 elementor-grid-3 elementor-products-grid elementor-wc-products elementor-widget elementor-widget-woocommerce-product-related" data-id="6e80459e" data-element_type="widget" data-e-type="widget" data-widget_type="woocommerce-product-related.default">
 				<div class="elementor-widget-container">

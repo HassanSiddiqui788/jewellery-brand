@@ -31,7 +31,7 @@ $products = get_catalog_products('earrings');
                 <?php foreach ($products as $prod): ?>
                     <a href="<?= $base_path ?>shop/product/<?= esc_attr($prod->slug) ?>/index.php" class="home-product-card">
                         <div class="home-product-thumb">
-                            <img src="<?= $base_path ?><?= esc_attr($prod->mainImage) ?>" alt="<?= esc_attr($prod->name) ?>" loading="lazy">
+                            <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image($prod)) ?>" alt="<?= esc_attr($prod->name) ?>" loading="lazy">
                         </div>
                         <div class="home-product-info">
                             <h3 class="home-product-title"><?= e($prod->name) ?></h3>
@@ -43,7 +43,7 @@ $products = get_catalog_products('earrings');
             <?php else: ?>
                 <a href="<?= $base_path ?>shop/product/curves-golden-earrings/index.php" class="home-product-card">
                     <div class="home-product-thumb">
-                        <img src="<?= $base_path ?>assets/images/2020/10/j3374ar013200.pw-1280-420x583.jpg" alt="Curves Golden Earrings" loading="lazy">
+                        <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image(6, 'earrings')) ?>" alt="Curves Golden Earrings" loading="lazy">
                     </div>
                     <div class="home-product-info">
                         <h3 class="home-product-title">Curves Golden Earrings</h3>
@@ -53,7 +53,7 @@ $products = get_catalog_products('earrings');
                 </a>
                 <a href="<?= $base_path ?>shop/product/portlligat-golden-earrings/index.php" class="home-product-card">
                     <div class="home-product-thumb">
-                        <img src="<?= $base_path ?>assets/images/2020/10/j3378ar043200.pw-1280-420x583.jpg" alt="Portlligat Golden Earrings" loading="lazy">
+                        <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image(5, 'earrings')) ?>" alt="Portlligat Golden Earrings" loading="lazy">
                     </div>
                     <div class="home-product-info">
                         <h3 class="home-product-title">Portlligat Golden Earrings</h3>

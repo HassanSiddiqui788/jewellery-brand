@@ -91,8 +91,8 @@ $body_class = $body_class ?? '';
     <link rel="stylesheet" href="<?= $base_path ?>assets/css/zoomIn.min.css" media="all" />
     <link rel="stylesheet" href="<?= $base_path ?>assets/css/e-animation-shrink.min.css" media="all" />
     <link rel="stylesheet" href="<?= $base_path ?>assets/css/e-animation-float.min.css" media="all" />
-    <link rel="stylesheet" href="<?= $base_path ?>assets/css/nav-toggle.css" media="all" />
-    <link rel="stylesheet" href="<?= $base_path ?>assets/css/theme-custom.css" media="all" />
+    <link rel="stylesheet" href="<?= $base_path ?>assets/css/nav-toggle.css?v=2" media="all" />
+    <link rel="stylesheet" href="<?= $base_path ?>assets/css/theme-custom.css?v=6" media="all" />
 
     <!-- Page Specific Stylesheets -->
     <?php if (!empty($page_css)): ?>

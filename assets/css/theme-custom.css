@@ -42,9 +42,100 @@
 }
 
 /* Ensure cursor remains 100% visible and interactive across the entire website */
-html,
-body {
+html {
     cursor: default;
+    background-color: var(--color-cream) !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+    max-width: 100%;
+    width: 100%;
+    height: auto !important;
+}
+
+body,
+body.theme-bijoux {
+    cursor: default;
+    overflow-x: visible;
+    overflow-y: visible;
+    max-width: 100%;
+    width: 100%;
+    height: auto !important;
+}
+
+/* Global Horizontal Overflow Prevention (Preserves sticky header & single viewport scroller) */
+#page,
+.main-container,
+#main-content,
+#main,
+.vamtam-main,
+.site-main,
+.site-footer,
+.home-editorial-split,
+.home-categories-section,
+.promo-dual-banners-section,
+.promo-black-ribbon-section,
+.home-testimonials-section {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+.site-header {
+    max-width: 100%;
+}
+
+.elementor-section,
+.elementor-container,
+.elementor-row,
+.elementor-column,
+.elementor-widget-wrap,
+.elementor-widget-container,
+.woocommerce ul.products,
+.elementor-wc-products ul.products {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.elementor-70 .elementor-element.elementor-element-a17fc7f img,
+.elementor-70 .elementor-element.elementor-element-a17fc7f .vamtam-image-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+/* Product Pages: Prevent excessive bottom whitespace and negative-margin overflow */
+.elementor-5024 .elementor-element.elementor-element-4b162256 {
+    margin-top: 48px !important;
+    margin-bottom: 48px !important;
+}
+
+.elementor-5024 .elementor-element.elementor-element-193548ee {
+    margin-top: 72px !important;
+    margin-bottom: 72px !important;
+}
+
+.elementor-5024 .elementor-element.elementor-element-7e8de854>.elementor-widget-container {
+    margin-bottom: 36px !important;
+}
+
+@media (max-width: 1024px) {
+    .elementor-70 .elementor-element.elementor-element-749a300>.elementor-widget-container {
+        margin-left: 0 !important;
+    }
+
+    .elementor-5024 .elementor-element.elementor-element-193548ee {
+        margin-top: 48px !important;
+        margin-bottom: 48px !important;
+    }
+}
+
+@media (max-width: 767px) {
+    .elementor-5024 .elementor-element.elementor-element-4b162256 {
+        margin-top: 24px !important;
+        margin-bottom: 36px !important;
+    }
+
+    .elementor-5024 .elementor-element.elementor-element-32e60ed>.elementor-widget-container {
+        margin-left: 0 !important;
+    }
 }
 
 a,
@@ -60,8 +151,6 @@ select,
 .site-nav-link *,
 .home-product-card,
 .home-product-card *,
-.product,
-.product *,
 .product-card,
 .product-card *,
 .woocommerce-loop-product__link,
@@ -114,9 +203,14 @@ textarea {
     user-select: text !important;
 }
 
-/* Custom interactive cursor ring/dot must ignore mouse & selection events */
+/* Custom interactive cursor ring/dot must stay hidden & non-layout across all pages */
 .custom-cursor-dot,
 .custom-cursor-ring {
+    display: none !important;
+    position: fixed !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
     pointer-events: none !important;
     -webkit-user-select: none !important;
     user-select: none !important;
@@ -322,6 +416,7 @@ img {
 }
 
 /* Header Center: Logo */
+.site-header .site-logo-wrap,
 .site-logo-wrap {
     display: flex;
     align-items: center;
@@ -329,9 +424,20 @@ img {
     flex-shrink: 0;
 }
 
+.site-header .site-logo-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.site-header .site-logo-wrap .site-logo-img,
+.site-header img.site-logo-img,
 .site-logo-img {
-    height: 54px;
-    width: auto;
+    height: 54px !important;
+    max-height: 54px !important;
+    width: auto !important;
+    max-width: 100%;
     display: block;
     object-fit: contain;
 }
@@ -452,8 +558,12 @@ img {
         height: 62px;
     }
 
+    .site-header .site-logo-wrap .site-logo-img,
+    .site-header img.site-logo-img,
     .site-logo-img {
-        height: 46px;
+        height: 46px !important;
+        max-height: 46px !important;
+        width: auto !important;
     }
 
     .site-actions {
@@ -509,8 +619,12 @@ img {
         font-size: 16px;
     }
 
+    .site-header .site-logo-wrap .site-logo-img,
+    .site-header img.site-logo-img,
     .site-logo-img {
-        height: 42px;
+        height: 42px !important;
+        max-height: 42px !important;
+        width: auto !important;
     }
 }
 
@@ -534,9 +648,12 @@ img {
     margin-bottom: 40px;
 }
 
+.site-footer .footer-logo-wrap .footer-logo-img,
+.site-footer img.footer-logo-img,
 .footer-logo-img {
-    height: 82px;
-    width: auto;
+    height: 82px !important;
+    max-height: 82px !important;
+    width: auto !important;
     margin: 0 auto;
     display: block;
     object-fit: contain;
@@ -1518,6 +1635,16 @@ img {
 
 .categories-nav-next {
     right: -18px;
+}
+
+@media (max-width: 1320px) {
+    .categories-nav-prev {
+        left: 8px;
+    }
+
+    .categories-nav-next {
+        right: 8px;
+    }
 }
 
 .categories-swiper-pagination {

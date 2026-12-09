@@ -31,7 +31,7 @@ $products = get_catalog_products('bracelets');
                 <?php foreach ($products as $prod): ?>
                     <a href="<?= $base_path ?>shop/product/<?= esc_attr($prod->slug) ?>/index.php" class="home-product-card">
                         <div class="home-product-thumb">
-                            <img src="<?= $base_path ?><?= esc_attr($prod->mainImage) ?>" alt="<?= esc_attr($prod->name) ?>" loading="lazy">
+                            <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image($prod)) ?>" alt="<?= esc_attr($prod->name) ?>" loading="lazy">
                         </div>
                         <div class="home-product-info">
                             <h3 class="home-product-title"><?= e($prod->name) ?></h3>
@@ -43,7 +43,7 @@ $products = get_catalog_products('bracelets');
             <?php else: ?>
                 <a href="<?= $base_path ?>shop/product/miro-jewelry-golden-bracelet/index.php" class="home-product-card">
                     <div class="home-product-thumb">
-                        <img src="<?= $base_path ?>assets/images/2020/10/m-9-9-9-9-p-o-1-5-3-2-0-0.pw-1280-420x381.jpg" alt="Miro Jewelry Golden Bracelet" loading="lazy">
+                        <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image(3, 'bracelets')) ?>" alt="Miro Jewelry Golden Bracelet" loading="lazy">
                     </div>
                     <div class="home-product-info">
                         <h3 class="home-product-title">Miro Jewelry Golden Bracelet</h3>
@@ -51,9 +51,9 @@ $products = get_catalog_products('bracelets');
                         <div class="home-product-meta">bracelets &bull; handcrafted</div>
                     </div>
                 </a>
-                <a href="<?= $base_path ?>shop/product/arquitectura-golden-bracelet/index.php" class="home-product-card">
+                <a href="<?= $base_path ?>shop/product/blush-golden-bracelet/index.php" class="home-product-card">
                     <div class="home-product-thumb">
-                        <img src="<?= $base_path ?>assets/images/2020/10/j3371po033200.pw-1280-420x381.jpg" alt="Arquitectura Golden Bracelet" loading="lazy">
+                        <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image(4, 'bracelets')) ?>" alt="Blush Golden Bracelet" loading="lazy">
                     </div>
                     <div class="home-product-info">
                         <h3 class="home-product-title">Arquitectura Golden Bracelet</h3>

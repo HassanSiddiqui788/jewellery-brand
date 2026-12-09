@@ -46,9 +46,11 @@
     text-decoration: none;
 }
 
+body img.auth-logo-img,
 .auth-logo-img {
-    height: 76px;
-    width: auto;
+    height: 76px !important;
+    max-height: 76px !important;
+    width: auto !important;
     display: block;
     margin: 0 auto;
     object-fit: contain;

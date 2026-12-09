@@ -31,7 +31,7 @@ $products = get_catalog_products('necklaces');
                 <?php foreach ($products as $prod): ?>
                     <a href="<?= $base_path ?>shop/product/<?= esc_attr($prod->slug) ?>/index.php" class="home-product-card">
                         <div class="home-product-thumb">
-                            <img src="<?= $base_path ?><?= esc_attr($prod->mainImage) ?>" alt="<?= esc_attr($prod->name) ?>" loading="lazy">
+                            <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image($prod)) ?>" alt="<?= esc_attr($prod->name) ?>" loading="lazy">
                         </div>
                         <div class="home-product-info">
                             <h3 class="home-product-title"><?= e($prod->name) ?></h3>
@@ -43,7 +43,7 @@ $products = get_catalog_products('necklaces');
             <?php else: ?>
                 <a href="<?= $base_path ?>shop/product/splash-golden-necklace/index.php" class="home-product-card">
                     <div class="home-product-thumb">
-                        <img src="<?= $base_path ?>assets/images/2020/02/j3370co033200.pw-1280-420x583.jpg" alt="Splash Golden Necklace" loading="lazy">
+                        <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image(1, 'necklaces')) ?>" alt="Splash Golden Necklace" loading="lazy">
                     </div>
                     <div class="home-product-info">
                         <h3 class="home-product-title">Splash Golden Necklace</h3>
@@ -53,7 +53,7 @@ $products = get_catalog_products('necklaces');
                 </a>
                 <a href="<?= $base_path ?>shop/product/exuberant-golden-necklace/index.php" class="home-product-card">
                     <div class="home-product-thumb">
-                        <img src="<?= $base_path ?>assets/images/2020/10/j3376co023200.pw-1280-420x583.jpg" alt="Exuberant Golden Necklace" loading="lazy">
+                        <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image(2, 'necklaces')) ?>" alt="Exuberant Golden Necklace" loading="lazy">
                     </div>
                     <div class="home-product-info">
                         <h3 class="home-product-title">Exuberant Golden Necklace</h3>

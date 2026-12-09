@@ -37,7 +37,7 @@ foreach ($products as $p) {
         'slug' => $p->slug,
         'category' => $p->categoryName ?? 'Fine Jewellery',
         'price' => format_price($p->effectivePrice()),
-        'image' => $base_path . ($p->mainImage ?? ''),
+        'image' => $base_path . get_product_demo_image($p),
         'url' => $base_path . 'shop/product/' . $p->slug . '/index.php'
     ];
 }

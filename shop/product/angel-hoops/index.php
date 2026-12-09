@@ -160,7 +160,7 @@ Dimensions: 5.50 x 5.50 cm</div>
 			<div class="elementor-widget-wrap elementor-element-populated">
 						<div class="elementor-element elementor-element-7e8de854 elementor-widget elementor-widget-heading" data-id="7e8de854" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
 				<div class="elementor-widget-container">
-					<h3 class="elementor-heading-title elementor-size-default">RELATED <br> PRODUCTS</h3>				</div>
+					<h3 class="elementor-heading-title elementor-size-default">RELATED PRODUCTS</h3>				</div>
 				</div>
 				<div class="elementor-element elementor-element-23754ab0 elementor-grid-tablet-2 elementor-grid-mobile-1 elementor-grid-4 elementor-products-grid elementor-wc-products elementor-widget elementor-widget-woocommerce-product-related" data-id="23754ab0" data-element_type="widget" data-e-type="widget" data-widget_type="woocommerce-product-related.default">
 				<div class="elementor-widget-container">

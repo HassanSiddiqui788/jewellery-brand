@@ -11,6 +11,42 @@
     // =========================================================================
     var CART_STORAGE_KEY = 'bijoux_cart_items';
 
+    function normalizeProductImg(img, url, title, base) {
+        var b = (typeof base === 'string' && base.length) ? base : getBasePath();
+        var raw = (img || '').trim();
+        var demoMarker = 'assets/images/demo-products/';
+        var demoIdx = raw.indexOf(demoMarker);
+        if (demoIdx !== -1) {
+            return b + raw.substring(demoIdx);
+        }
+        var ctx = ((url || '') + ' ' + (title || '') + ' ' + raw).toLowerCase();
+        var file = 'kundan-necklace.jpg';
+        if (ctx.indexOf('splash') !== -1 || ctx.indexOf('layered') !== -1) {
+            file = 'western-layered-necklace.jpg';
+        } else if (ctx.indexOf('exuberant') !== -1 || ctx.indexOf('kundan') !== -1) {
+            file = 'kundan-necklace.jpg';
+        } else if (ctx.indexOf('miro') !== -1 || ctx.indexOf('minimalist') !== -1) {
+            file = 'gold-minimalist-bracelet.jpg';
+        } else if (ctx.indexOf('blush') !== -1) {
+            file = 'ethnic-bracelet.jpg';
+        } else if (ctx.indexOf('arquitectura') !== -1 || ctx.indexOf('cuff') !== -1) {
+            file = 'western-cuff-bracelet.jpg';
+        } else if (ctx.indexOf('portlligat') !== -1 || ctx.indexOf('jhumka') !== -1) {
+            file = 'ethnic-jhumka-earrings.jpg';
+        } else if (ctx.indexOf('curves') !== -1) {
+            file = 'western-gold-earrings.jpg';
+        } else if (ctx.indexOf('earring') !== -1) {
+            file = 'western-gold-earrings.jpg';
+        } else if (ctx.indexOf('bracelet') !== -1) {
+            file = 'gold-minimalist-bracelet.jpg';
+        } else if (ctx.indexOf('necklace') !== -1) {
+            file = 'western-layered-necklace.jpg';
+        }
+        return b + demoMarker + file;
+    }
+
+    window.jarwayaNormalizeProductImg = normalizeProductImg;
+
     function getCart() {
         try {
             var raw = localStorage.getItem(CART_STORAGE_KEY);
@@ -94,9 +130,10 @@
                 var itemsHtml = '<ul class="site-mini-cart-items">';
                 cart.forEach(function(item, idx) {
                     var itemSub = (parseFloat(item.priceNum) || 0) * (item.qty || 1);
+                    var itemImg = normalizeProductImg(item.img, item.url, item.title, base);
                     itemsHtml += 
                         '<li class="site-mini-cart-item">' +
-                            (item.img ? '<img src="' + item.img + '" alt="' + (item.title || '') + '" class="site-mini-cart-item-img">' : '') +
+                            '<img src="' + itemImg + '" alt="' + (item.title || '') + '" class="site-mini-cart-item-img">' +
                             '<div class="site-mini-cart-item-info">' +
                                 '<a href="' + (item.url || '#') + '" class="site-mini-cart-item-title">' + (item.title || 'Product') + '</a>' +
                                 '<div class="site-mini-cart-item-meta">' +
@@ -313,7 +350,8 @@
                             productContainer.querySelector('.attachment-woocommerce_thumbnail') ||
                             productContainer.querySelector('.wp-post-image') ||
                             productContainer.querySelector('img[src*="assets/images"]');
-                var img = imgEl ? (imgEl.getAttribute('data-lazy-src') || imgEl.getAttribute('src')) : '';
+                var rawImg = imgEl ? (imgEl.getAttribute('data-lazy-src') || imgEl.getAttribute('src')) : '';
+                var img = normalizeProductImg(rawImg, window.location.href, title, getBasePath());
 
                 var qtyInput = productContainer.querySelector('input.qty');
                 var qty = qtyInput ? (parseInt(qtyInput.value, 10) || 1) : 1;

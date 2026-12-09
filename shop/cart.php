@@ -119,7 +119,11 @@ require_once __DIR__ . '/../includes/header.php';
             const lineTotal = price * qty;
             subtotal += lineTotal;
 
-            const imgSrc = item.img || '<?= $base_path ?>assets/images/2020/10/j3376co023200.pw-1280-420x583.jpg';
+            const demoFallbackImg = '<?= $base_path ?>assets/images/demo-products/kundan-necklace.jpg';
+            let imgSrc = (typeof window.jarwayaNormalizeProductImg === 'function')
+                ? window.jarwayaNormalizeProductImg(item.img, item.url, item.title, '<?= $base_path ?>')
+                : (item.img || demoFallbackImg);
+            if (!imgSrc) imgSrc = demoFallbackImg;
 
             rowsHtml += `
                 <tr>
