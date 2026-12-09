@@ -140,45 +140,51 @@ require_once __DIR__ . '/includes/header.php';
             &ldquo;Jewellery that speaks with subtle grandeur&mdash;crafted with passion, shaped by heritage, and destined to be cherished forever.&rdquo;
         </p>
 
-        <div class="categories-grid">
-            <!-- Category 1: Necklaces -->
-            <a href="<?= $base_path ?>shop/categories/necklaces/index.php" class="category-card" aria-label="Necklaces Collection">
-                <div class="category-card-thumb">
-                    <img src="<?= $base_path ?>assets/images/2020/09/iStock-1030302600-necklaces_category-420x641.jpg" 
-                         alt="Necklaces Collection" 
-                         width="420" height="641" loading="lazy">
+        <?php
+        $home_categories = get_catalog_categories();
+        if (empty($home_categories)) {
+            $home_categories = [
+                (object) ['name' => 'Necklaces', 'slug' => 'necklaces', 'image' => 'assets/images/2020/09/iStock-1030302600-necklaces_category-420x641.jpg'],
+                (object) ['name' => 'Bracelets', 'slug' => 'bracelets', 'image' => 'assets/images/2020/10/m-9-9-9-9-p-o-1-5-3-2-0-0.pw-1280-420x381.jpg'],
+                (object) ['name' => 'Earrings', 'slug' => 'earrings', 'image' => 'assets/images/2020/04/iStock-1153651611-Earrings-420x641.jpg'],
+            ];
+        }
+        ?>
+        <div class="categories-slider-wrap" data-aos="fade-up">
+            <div class="swiper categories-swiper" aria-label="Category Showcase Slider">
+                <div class="swiper-wrapper categories-grid">
+                    <?php foreach ($home_categories as $cat): ?>
+                        <?php
+                        $catTitle = (string) ($cat->name ?? 'Jewellery');
+                        $catSlug = (string) ($cat->slug ?? 'collections');
+                        $catLetter = strtoupper(mb_substr(trim($catTitle), 0, 1, 'UTF-8'));
+                        $catImg = !empty($cat->image) ? $cat->image : 'assets/images/2020/09/iStock-1030302600-necklaces_category-420x641.jpg';
+                        ?>
+                        <div class="swiper-slide category-slide">
+                            <a href="<?= $base_path ?>shop/categories/<?= esc_attr($catSlug) ?>/index.php" class="category-card" aria-label="<?= esc_attr($catTitle) ?> Collection">
+                                <div class="category-card-thumb">
+                                    <img src="<?= $base_path ?><?= esc_attr($catImg) ?>" 
+                                         alt="<?= esc_attr($catTitle) ?> Collection" 
+                                         width="420" height="641" loading="lazy">
+                                </div>
+                                <div class="category-card-overlay" aria-hidden="true"></div>
+                                <div class="category-card-body">
+                                    <span class="category-card-letter" aria-hidden="true"><?= e($catLetter) ?></span>
+                                    <h3 class="category-card-title"><?= e($catTitle) ?></h3>
+                                </div>
+                            </a>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
-                <div class="category-card-body">
-                    <span class="category-card-letter">N</span>
-                    <h3 class="category-card-title">Necklaces <span class="category-card-count">(2)</span></h3>
-                </div>
-            </a>
+                <div class="categories-swiper-pagination swiper-pagination"></div>
+            </div>
 
-            <!-- Category 2: Bracelets -->
-            <a href="<?= $base_path ?>shop/categories/bracelets/index.php" class="category-card" aria-label="Bracelets Collection">
-                <div class="category-card-thumb">
-                    <img src="<?= $base_path ?>assets/images/2020/10/m-9-9-9-9-p-o-1-5-3-2-0-0.pw-1280-420x381.jpg" 
-                         alt="Bracelets Collection" 
-                         width="420" height="641" style="object-fit: cover;" loading="lazy">
-                </div>
-                <div class="category-card-body">
-                    <span class="category-card-letter">B</span>
-                    <h3 class="category-card-title">Bracelets <span class="category-card-count">(2)</span></h3>
-                </div>
-            </a>
-
-            <!-- Category 3: Earrings -->
-            <a href="<?= $base_path ?>shop/categories/earrings/index.php" class="category-card" aria-label="Earrings Collection">
-                <div class="category-card-thumb">
-                    <img src="<?= $base_path ?>assets/images/2020/04/iStock-1153651611-Earrings-420x641.jpg" 
-                         alt="Earrings Collection" 
-                         width="420" height="641" loading="lazy">
-                </div>
-                <div class="category-card-body">
-                    <span class="category-card-letter">E</span>
-                    <h3 class="category-card-title">Earrings <span class="category-card-count">(2)</span></h3>
-                </div>
-            </a>
+            <button type="button" class="categories-nav-btn categories-nav-prev" aria-label="Previous categories">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <button type="button" class="categories-nav-btn categories-nav-next" aria-label="Next categories">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
         </div>
 
         <div style="margin-top: 20px;">
