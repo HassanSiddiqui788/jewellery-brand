@@ -223,6 +223,14 @@ if (!function_exists('get_product_demo_image')) {
             $dbMainImage = isset($product['main_image']) ? (string) $product['main_image'] : null;
         }
 
+        // Prefer actual uploaded/stored database image paths over demo fallbacks
+        if ($dbMainImage !== null && $dbMainImage !== '') {
+            $cleanDbPath = ltrim($dbMainImage, '/');
+            if (strpos($cleanDbPath, 'assets/images/2020/') !== 0 && is_file(dirname(__DIR__) . '/' . $cleanDbPath)) {
+                return $cleanDbPath;
+            }
+        }
+
         $filename = null;
         if ($id !== null && isset($byId[$id])) {
             $filename = (string) $byId[$id];
@@ -249,12 +257,12 @@ if (!function_exists('get_product_demo_image')) {
 }
 
 /**
- * Resolve ordered demo gallery image paths for a product detail page.
+ * Resolve ordered demo/product gallery image paths for a product detail page.
  *
  * @return list<string>
  */
 if (!function_exists('get_product_demo_gallery')) {
-    function get_product_demo_gallery(string $slug, ?int $productId = null, ?string $categorySlug = null): array {
+    function get_product_demo_gallery(string $slug, ?int $productId = null, ?string $categorySlug = null, int|object|array|null $product = null): array {
         $cfg = get_demo_image_config();
         $baseDir = rtrim((string) ($cfg['base_dir'] ?? 'assets/images/demo-products/'), '/') . '/';
         $galleries = (array) ($cfg['gallery_by_slug'] ?? []);
@@ -265,13 +273,18 @@ if (!function_exists('get_product_demo_gallery')) {
             $files = $galleries[$key];
         }
 
-        $primary = get_product_demo_image($productId ?? ['slug' => $slug, 'category_slug' => $categorySlug], $categorySlug);
+        $target = $product ?? ($productId ?? ['slug' => $slug, 'category_slug' => $categorySlug]);
+        $primary = get_product_demo_image($target, $categorySlug);
         $resolved = [$primary];
 
         foreach ($files as $file) {
-            $path = $baseDir . ltrim((string) $file, '/');
-            if ($path !== $primary && is_file(dirname(__DIR__) . '/' . $path)) {
-                $resolved[] = $path;
+            $cleanFile = ltrim((string) $file, '/');
+            $directPath = $cleanFile;
+            $demoPath = $baseDir . $cleanFile;
+            $chosen = is_file(dirname(__DIR__) . '/' . $directPath) ? $directPath : $demoPath;
+
+            if ($chosen !== $primary && is_file(dirname(__DIR__) . '/' . $chosen)) {
+                $resolved[] = $chosen;
             }
         }
 

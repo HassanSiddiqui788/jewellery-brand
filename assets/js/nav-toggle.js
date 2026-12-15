@@ -14,6 +14,11 @@
     function normalizeProductImg(img, url, title, base) {
         var b = (typeof base === 'string' && base.length) ? base : getBasePath();
         var raw = (img || '').trim();
+        var uploadMarker = 'assets/images/uploads/';
+        var uploadIdx = raw.indexOf(uploadMarker);
+        if (uploadIdx !== -1) {
+            return b + raw.substring(uploadIdx);
+        }
         var demoMarker = 'assets/images/demo-products/';
         var demoIdx = raw.indexOf(demoMarker);
         if (demoIdx !== -1) {

@@ -44,6 +44,36 @@ return [
         'arquitectura-golden-bracelet' => ['ethnic-bracelet.jpg', 'western-cuff-bracelet.jpg'],
         'portlligat-golden-earrings'   => ['ethnic-jhumka-earrings.jpg', 'kundan-earrings.jpg'],
         'curves-golden-earrings'       => ['western-gold-earrings.jpg', 'western-silver-earrings.jpg'],
+
+        // Uploaded Earrings multi-view galleries (stored in assets/images/uploads/products/earrings/)
+        'gold-sphere-threader-earrings' => [
+            'assets/images/uploads/products/earrings/gold-sphere-threader-main.jpg',
+            'assets/images/uploads/products/earrings/gold-sphere-threader-flatlay.jpg',
+            'assets/images/uploads/products/earrings/gold-sphere-threader-worn.jpg',
+        ],
+        'heart-bar-threader-earrings' => [
+            'assets/images/uploads/products/earrings/heart-bar-threader-gold.jpg',
+            'assets/images/uploads/products/earrings/heart-bar-threader-silver.jpg',
+        ],
+        'emerald-geometric-gold-studs' => [
+            'assets/images/uploads/products/earrings/emerald-geometric-studs-main.jpg',
+            'assets/images/uploads/products/earrings/emerald-geometric-studs-worn.jpg',
+            'assets/images/uploads/products/earrings/emerald-geometric-studs-collection.jpg',
+        ],
+        'obsidian-geometric-gold-studs' => [
+            'assets/images/uploads/products/earrings/obsidian-geometric-studs-main.jpg',
+            'assets/images/uploads/products/earrings/obsidian-geometric-studs-worn.jpg',
+        ],
+        'emerald-gem-heart-gold-studs' => [
+            'assets/images/uploads/products/earrings/emerald-heart-studs-main.jpg',
+            'assets/images/uploads/products/earrings/emerald-heart-studs-model.jpg',
+        ],
+        'crystal-gem-heart-gold-studs' => [
+            'assets/images/uploads/products/earrings/crystal-heart-studs-main.jpg',
+            'assets/images/uploads/products/earrings/crystal-heart-studs-studio.jpg',
+            'assets/images/uploads/products/earrings/crystal-heart-studs-worn.jpg',
+            'assets/images/uploads/products/earrings/crystal-heart-studs-model.jpg',
+        ],
     ],
 
     // Category fallback mapping (for any newly added products without an ID/slug override)
