@@ -1296,7 +1296,6 @@ img {
 
 .home-editorial-split {
     padding: 80px 24px;
-    max-width: var(--site-max-width);
     margin: 0 auto;
     position: relative;
 }
