@@ -75,6 +75,7 @@ require_once __DIR__ . '/../includes/header.php';
     <section id="checkoutFormSection" aria-label="Checkout Process">
         <form id="checkoutOrderForm" method="POST" action="process-order.php" novalidate>
             <input type="hidden" name="ajax" value="1">
+            <input type="hidden" name="idempotency_key" value="<?= htmlspecialchars(bin2hex(random_bytes(16)), ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="cart_items" id="cartItemsInput" value="">
             <?php if ($isLoggedIn && !empty($loggedInUser['id'])): ?>
                 <input type="hidden" name="user_id" value="<?= (int) $loggedInUser['id'] ?>">
@@ -370,6 +371,30 @@ require_once __DIR__ . '/../includes/header.php';
         alertBox.style.display = 'none';
     }
 
+    let liveStockMap = {};
+
+    function itemKey(item) {
+        return String(item.id || item.slug || item.title || '');
+    }
+
+    async function syncCheckoutStock(cart) {
+        try {
+            const res = await fetch('<?= $base_path ?>api/stock-check.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ items: cart })
+            });
+            const data = await res.json();
+            if (data && data.success && Array.isArray(data.items)) {
+                liveStockMap = {};
+                data.items.forEach((info, i) => {
+                    const k = cart[i] ? itemKey(cart[i]) : info.key;
+                    liveStockMap[k] = info;
+                });
+            }
+        } catch (e) {}
+    }
+
     function renderCheckoutItems() {
         const cart = getCart();
 
@@ -388,13 +413,25 @@ require_once __DIR__ . '/../includes/header.php';
         let subtotal = 0;
         let totalQty = 0;
         let html = '';
+        let stockBlockingReason = '';
 
         cart.forEach(function(item) {
             const qty = parseInt(item.qty, 10) || 1;
-            const price = parseFloat(item.priceNum) || 0;
+            const info = liveStockMap[itemKey(item)] || null;
+            const price = (info && info.found && info.effective_price) ? parseFloat(info.effective_price) : (parseFloat(item.priceNum) || 0);
             const lineTotal = price * qty;
             subtotal += lineTotal;
             totalQty += qty;
+
+            let stockPill = '';
+            if (info) {
+                stockPill = `<div class="stock-status-pill is-compact ${info.badge_class || ''}"><span class="stock-dot" aria-hidden="true"></span><span>${info.stock_label || ''}</span></div>`;
+                if (!info.can_purchase) {
+                    stockBlockingReason = `"${item.title}" is ${info.stock_label} and cannot be ordered.`;
+                } else if (qty > info.stock) {
+                    stockBlockingReason = `Requested ${qty} of "${item.title}", but only ${info.stock} left in stock.`;
+                }
+            }
 
             const demoFallbackImg = '<?= $base_path ?>assets/icons/logo.png?v=4';
             let imgSrc = (typeof window.jarwayaNormalizeProductImg === 'function')
@@ -411,6 +448,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <div class="summary-item-info">
                         <div class="summary-item-name" title="${item.title || 'Artisan Jewelry'}">${item.title || 'Artisan Jewelry'}</div>
                         <div class="summary-item-price-each">${formatPrice(price)} each</div>
+                        ${stockPill}
                     </div>
                     <div class="summary-item-total">${formatPrice(lineTotal)}</div>
                 </div>
@@ -421,7 +459,14 @@ require_once __DIR__ . '/../includes/header.php';
         subtotalEl.textContent = formatPrice(subtotal);
         grandTotalEl.textContent = formatPrice(subtotal);
         itemCountEl.textContent = '(' + totalQty + (totalQty === 1 ? ' piece' : ' pieces') + ')';
-        btnText.textContent = 'Place Order • ' + formatPrice(subtotal);
+        btnText.textContent = stockBlockingReason ? 'Update Bag to Continue' : ('Place Order • ' + formatPrice(subtotal));
+
+        if (stockBlockingReason) {
+            placeOrderBtn.disabled = true;
+            showAlert(stockBlockingReason, false);
+        } else {
+            placeOrderBtn.disabled = false;
+        }
     }
 
     // Payment method radio selector interaction
@@ -569,9 +614,18 @@ require_once __DIR__ . '/../includes/header.php';
         });
     });
 
+    async function initCheckoutPage() {
+        const cart = getCart();
+        renderCheckoutItems();
+        if (cart && cart.length > 0) {
+            await syncCheckoutStock(cart);
+            renderCheckoutItems();
+        }
+    }
+
     // Render items on page load
-    document.addEventListener('DOMContentLoaded', renderCheckoutItems);
-    renderCheckoutItems();
+    document.addEventListener('DOMContentLoaded', initCheckoutPage);
+    initCheckoutPage();
 })();
 </script>
 

@@ -31,14 +31,19 @@ $products = get_catalog_products(null, 10, $query);
 
 $results = [];
 foreach ($products as $p) {
+    $sMeta = $p->stockStatus();
     $results[] = [
-        'id' => $p->id,
-        'name' => $p->name,
-        'slug' => $p->slug,
-        'category' => $p->categoryName ?? 'Fine Jewellery',
-        'price' => format_price($p->effectivePrice()),
-        'image' => $base_path . get_product_main_image($p),
-        'url' => product_url($p->slug, $base_path)
+        'id'           => $p->id,
+        'name'         => $p->name,
+        'slug'         => $p->slug,
+        'category'     => $p->categoryName ?? 'Fine Jewellery',
+        'price'        => format_price($p->effectivePrice()),
+        'image'        => $base_path . get_product_main_image($p),
+        'url'          => product_url($p->slug, $base_path),
+        'stock_code'   => $sMeta['code'],
+        'stock_label'  => $sMeta['storefront_label'],
+        'stock_class'  => $sMeta['storefront_class'],
+        'can_purchase' => $p->isPurchasable(),
     ];
 }
 

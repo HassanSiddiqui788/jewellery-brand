@@ -164,6 +164,20 @@ if (!function_exists('get_product_reviews')) {
 }
 
 /**
+ * Render subtle luxury stock availability pill for storefront cards and detail pages.
+ */
+if (!function_exists('render_stock_badge_html')) {
+    function render_stock_badge_html(\App\Models\Product $product, bool $compact = false): string {
+        $meta = $product->stockStatus();
+        $cls = 'stock-status-pill ' . $meta['storefront_class'] . ($compact ? ' is-compact' : '');
+        return '<div class="' . e($cls) . '" data-stock-code="' . e($meta['code']) . '">'
+            . '<span class="stock-dot" aria-hidden="true"></span>'
+            . '<span>' . e($meta['storefront_label']) . '</span>'
+            . '</div>';
+    }
+}
+
+/**
  * Render compact star rating HTML only when genuine approved reviews exist (or optionally show empty state on PDP)
  */
 if (!function_exists('render_product_stars_html')) {

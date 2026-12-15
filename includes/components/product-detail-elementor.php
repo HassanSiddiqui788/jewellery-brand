@@ -15,7 +15,15 @@ $cat_slug = ($db_product && $db_product->categorySlug) ? $db_product->categorySl
 $effective_price = $db_product ? $db_product->effectivePrice() : (float) ($fallback_price ?? 1500);
 $regular_price = $db_product ? $db_product->price : $effective_price;
 $description_text = ($db_product && $db_product->description) ? $db_product->description : ($fallback_description ?? '');
-$stock_qty = $db_product ? (int) $db_product->stockQuantity : 10;
+$stock_qty = $db_product ? (int) $db_product->stockQuantity : 0;
+$sku_code = ($db_product && $db_product->sku) ? $db_product->sku : ($product_id > 0 ? 'JW-' . $product_id : '');
+$can_purchase = $db_product ? $db_product->isPurchasable() : false;
+$stock_meta = $db_product ? $db_product->stockStatus() : [
+    'code' => 'unavailable',
+    'storefront_label' => 'Currently Unavailable',
+    'storefront_class' => 'stock-badge-unavailable',
+    'can_purchase' => false,
+];
 $qty_input_id = 'quantity_' . substr(md5($product_slug), 0, 10);
 
 $rating_avg = $db_product ? (float) $db_product->ratingAvg : 0.0;
@@ -101,11 +109,22 @@ try {
                                                         <del style="font-size:0.75em; color:#8E8E93; margin-left:10px;"><?= format_price($regular_price) ?></del>
                                                     <?php endif; ?>
                                                 </p>
+                                                <div class="pdp-stock-row">
+                                                    <div class="stock-status-pill <?= e($stock_meta['storefront_class']) ?>" data-stock-code="<?= e($stock_meta['code']) ?>">
+                                                        <span class="stock-dot" aria-hidden="true"></span>
+                                                        <span><?= e($stock_meta['storefront_label']) ?></span>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="elementor-element elementor-element-1befffac vamtam-has-bijoux-alt elementor-add-to-cart-mobile--align-left e-add-to-cart--show-quantity-yes elementor-invisible elementor-widget elementor-widget-woocommerce-product-add-to-cart" data-id="1befffac" data-element_type="widget" data-e-type="widget" data-settings="{&quot;_animation&quot;:&quot;fadeIn&quot;,&quot;_animation_delay&quot;:350}" data-widget_type="woocommerce-product-add-to-cart.default">
                                             <div class="elementor-widget-container">
-                                                <div class="elementor-add-to-cart elementor-product-simple">
+                                                <div class="elementor-add-to-cart elementor-product-simple"
+                                                     data-product-id="<?= $product_id ?>"
+                                                     data-product-slug="<?= e($product_slug) ?>"
+                                                     data-product-sku="<?= e($sku_code) ?>"
+                                                     data-max-stock="<?= max(0, $stock_qty) ?>"
+                                                     data-can-purchase="<?= $can_purchase ? '1' : '0' ?>">
                                                     <form class="cart" action="#" method="post">
                                                         <div class="quantity">
                                                             <label class="screen-reader-text" for="<?= e($qty_input_id) ?>"><?= $product_name_attr ?> quantity</label>
@@ -114,19 +133,36 @@ try {
                                                                 id="<?= e($qty_input_id) ?>"
                                                                 class="input-text qty text"
                                                                 name="quantity"
-                                                                value="1"
+                                                                value="<?= $can_purchase ? 1 : 0 ?>"
                                                                 aria-label="Product quantity"
-                                                                min="1"
+                                                                min="<?= $can_purchase ? 1 : 0 ?>"
                                                                 max="<?= max(1, $stock_qty) ?>"
                                                                 step="1"
                                                                 placeholder=""
                                                                 inputmode="numeric"
                                                                 autocomplete="off"
+                                                                <?= !$can_purchase ? 'disabled' : '' ?>
                                                             />
                                                         </div>
-                                                        <button type="submit" name="add-to-cart" value="<?= $product_id ?>" class="single_add_to_cart_button button alt" <?= $stock_qty <= 0 ? 'disabled' : '' ?>>
-                                                            <?= $stock_qty <= 0 ? 'Out of stock' : 'Add to cart' ?>
-                                                        </button>
+                                                        <div class="pdp-action-row">
+                                                            <button type="submit" name="add-to-cart" value="<?= $product_id ?>"
+                                                                    data-product-slug="<?= e($product_slug) ?>"
+                                                                    data-max-stock="<?= max(0, $stock_qty) ?>"
+                                                                    data-can-purchase="<?= $can_purchase ? '1' : '0' ?>"
+                                                                    class="single_add_to_cart_button button alt"
+                                                                    <?= !$can_purchase ? 'disabled aria-disabled="true"' : '' ?>>
+                                                                <?= $can_purchase ? 'Add to cart' : e($stock_meta['storefront_label']) ?>
+                                                            </button>
+                                                            <button type="button"
+                                                                    value="<?= $product_id ?>"
+                                                                    data-product-slug="<?= e($product_slug) ?>"
+                                                                    data-max-stock="<?= max(0, $stock_qty) ?>"
+                                                                    data-can-purchase="<?= $can_purchase ? '1' : '0' ?>"
+                                                                    class="pdp-buy-now-btn"
+                                                                    <?= !$can_purchase ? 'disabled aria-disabled="true"' : '' ?>>
+                                                                Buy Now
+                                                            </button>
+                                                        </div>
                                                     </form>
                                                 </div>
                                             </div>
@@ -148,7 +184,7 @@ try {
                                         </div>
                                         <div class="elementor-element elementor-element-32e60ed elementor-widget elementor-widget-woocommerce-product-content" data-id="32e60ed" data-element_type="widget" data-e-type="widget" data-widget_type="woocommerce-product-content.default">
                                             <div class="elementor-widget-container">
-                                                <div class="vgblk-rw-wrapper limit-wrapper"><?= $product_details_html ?? ('Category: ' . e($cat_name) . '<br />Availability: ' . ($stock_qty > 0 ? $stock_qty . ' in stock' : 'Out of stock')) ?></div>
+                                                <div class="vgblk-rw-wrapper limit-wrapper"><?= $product_details_html ?? ('SKU: ' . e($sku_code) . '<br />Category: ' . e($cat_name) . '<br />Availability: ' . e($stock_meta['storefront_label'])) ?></div>
                                             </div>
                                         </div>
                                         <div class="elementor-element elementor-element-a311a57 elementor-widget elementor-widget-heading" data-id="a311a57" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
@@ -312,6 +348,7 @@ try {
                                                         <span class="woocommerce-Price-amount amount"><?= format_price($rp->effectivePrice()) ?></span>
                                                     </span>
                                                 </a>
+                                                <?= render_stock_badge_html($rp, true) ?>
                                                 <?= render_product_stars_html($rp->ratingAvg, $rp->reviewCount) ?>
                                                 <div class="vamtam-product-tags" style="font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#A89060; margin-top:4px;">
                                                     <span><?= e($rp->categoryName ?? 'Jewellery') ?></span>

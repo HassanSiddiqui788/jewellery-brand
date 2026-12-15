@@ -5,7 +5,9 @@
 require_once __DIR__ . '/includes/config.php';
 
 require_once __DIR__ . '/../app/Services/OrderService.php';
+require_once __DIR__ . '/../app/Services/InventoryService.php';
 
+use App\Services\InventoryService;
 use App\Services\OrderService;
 
 $page_title = 'Dashboard';
@@ -128,10 +130,12 @@ $stats = [
 // Best Sellers / Highlighted DB Products (Top 4)
 $best_sellers = array_slice($products, 0, 4);
 
-// Filter Low Stock Products (<= 5 units)
-$low_stock = array_values(array_filter($products, function ($p) {
-    return $p['stock'] <= 5;
-}));
+$invAlerts = ['low_stock' => [], 'out_of_stock' => [], 'unavailable' => [], 'recent_movements' => []];
+if (isset($pdo)) {
+    $invAlerts = InventoryService::getDashboardAlerts($pdo, 8);
+}
+$low_stock = array_merge($invAlerts['out_of_stock'], $invAlerts['low_stock'], $invAlerts['unavailable']);
+$recent_inventory_updates = $invAlerts['recent_movements'];
 
 // Chart scaling calculations
 $max_rev = max(array_column($monthly_sales, 'revenue')) ?: 1;
@@ -283,44 +287,74 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     </div>
 
-    <!-- Low Stock Products -->
+    <!-- Inventory Notifications & Recent Stock Activity -->
     <div class="admin-card">
         <div class="admin-card-header">
             <div>
-                <h2 class="admin-card-title">Low Stock Alerts</h2>
-                <div class="admin-card-subtitle">Pieces needing restock soon</div>
+                <h2 class="admin-card-title">Inventory Alerts &amp; Stock Updates</h2>
+                <div class="admin-card-subtitle">
+                    <?= count($invAlerts['low_stock']) ?> low stock &bull;
+                    <?= count($invAlerts['out_of_stock']) ?> out of stock &bull;
+                    <?= count($invAlerts['unavailable']) ?> unavailable
+                </div>
             </div>
             <a href="inventory.php" class="card-link-action">Manage Stock <i class="fas fa-chevron-right"></i></a>
         </div>
         <div class="admin-card-body">
             <?php if (empty($low_stock)): ?>
-                <div class="empty-state visible" style="padding: 28px 16px;">
+                <div class="empty-state visible" style="padding: 18px 16px;">
                     <div class="empty-state-icon"><i class="fas fa-check-circle"></i></div>
-                    <h3>Inventory Healthy</h3>
-                    <p>All jewellery pieces are adequately stocked.</p>
+                    <h3>Stock Levels Healthy</h3>
+                    <p>No low-stock, out-of-stock, or unavailable alerts right now.</p>
                 </div>
             <?php else: ?>
                 <div class="mini-list">
-                    <?php foreach ($low_stock as $ls):
-                        $is_out = ($ls['stock'] <= 0);
+                    <?php foreach (array_slice($low_stock, 0, 5) as $ls):
+                        $sm = $ls['status_meta'];
                     ?>
                         <div class="mini-item">
-                            <img src="<?= e_admin(admin_asset_img($ls['images'][0] ?? '')) ?>"
+                            <img src="<?= e_admin(admin_asset_img($ls['image'] ?? '')) ?>"
                                  alt="<?= e_admin($ls['name']) ?>" class="mini-thumb" />
                             <div class="mini-info">
                                 <div class="mini-title"><?= e_admin($ls['name']) ?></div>
-                                <div class="mini-meta"><?= e_admin($ls['category']) ?> &bull; SKU: <?= e_admin($ls['sku']) ?></div>
+                                <div class="mini-meta"><?= e_admin($ls['category']) ?> &bull; SKU: <?= e_admin($ls['sku']) ?> (Threshold &le; <?= (int) $ls['low_stock_threshold'] ?>)</div>
                             </div>
                             <div class="mini-right">
-                                <span class="badge <?= $is_out ? 'badge-danger' : 'badge-warning' ?>">
-                                    <?= $is_out ? 'Out of Stock' : ((int)$ls['stock'] . ' left') ?>
+                                <span class="badge <?= e_admin($sm['badge_class']) ?>">
+                                    <?= e_admin($sm['admin_label']) ?> (<?= (int) $ls['stock'] ?>)
                                 </span>
                                 <div style="margin-top: 5px;">
-                                    <a href="inventory.php" style="font-size: 11px; font-weight: 600; color: var(--color-accent);">Restock &rarr;</a>
+                                    <a href="inventory.php" style="font-size: 11px; font-weight: 600; color: var(--color-accent);">Adjust &rarr;</a>
                                 </div>
                             </div>
                         </div>
                     <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if (!empty($recent_inventory_updates)): ?>
+                <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--color-border);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <strong style="font-size: 12px; text-transform:uppercase; letter-spacing:1px; color:var(--color-primary);">Recently Updated Inventory</strong>
+                        <a href="inventory.php#movementsTableBody" style="font-size: 11px; color: var(--color-accent); font-weight:600;">Full History &rarr;</a>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <?php foreach (array_slice($recent_inventory_updates, 0, 4) as $rm):
+                            $dChg = (int) $rm['quantity_changed'];
+                            $dCls = $dChg > 0 ? 'badge-success' : ($dChg < 0 ? 'badge-danger' : 'badge-neutral');
+                            $dTxt = $dChg > 0 ? '+' . $dChg : (string) $dChg;
+                        ?>
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:12px;">
+                                <div style="min-width:0;">
+                                    <span style="font-weight:600; color:var(--color-primary); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><?= e_admin($rm['product_name']) ?></span>
+                                    <span class="table-sub-text"><?= e_admin($rm['reason']) ?> &bull; <?= e_admin($rm['actor_name']) ?></span>
+                                </div>
+                                <div style="flex-shrink:0; text-align:right;">
+                                    <span class="badge <?= $dCls ?>"><?= e_admin($dTxt) ?> &rarr; <?= (int) $rm['new_stock'] ?></span>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
             <?php endif; ?>
         </div>

@@ -491,7 +491,10 @@
                     document.getElementById('prodCategory').value = data.category;
                     document.getElementById('prodPrice').value = data.price;
                     document.getElementById('prodDiscountPrice').value = data.discount_price || '';
+                    if (document.getElementById('prodSku')) document.getElementById('prodSku').value = data.sku || '';
                     document.getElementById('prodStock').value = data.stock;
+                    if (document.getElementById('prodThreshold')) document.getElementById('prodThreshold').value = (data.low_stock_threshold ?? 5);
+                    if (document.getElementById('prodAvailability')) document.getElementById('prodAvailability').value = data.is_available === false ? '0' : '1';
                     document.getElementById('prodStatus').value = data.status;
                     if (featuredInput) featuredInput.value = data.is_featured ? '1' : '0';
                     document.getElementById('prodDescription').value = data.description || '';
@@ -514,7 +517,10 @@
                     formTitle.textContent = 'Add New Jewellery Product';
                     document.getElementById('prodStatus').value = 'Active';
                     if (featuredInput) featuredInput.value = '0';
+                    if (document.getElementById('prodSku')) document.getElementById('prodSku').value = '';
                     document.getElementById('prodStock').value = '15';
+                    if (document.getElementById('prodThreshold')) document.getElementById('prodThreshold').value = '5';
+                    if (document.getElementById('prodAvailability')) document.getElementById('prodAvailability').value = '1';
                 }
 
                 formPanel.classList.add('active');
@@ -724,6 +730,9 @@
                     const discountRaw = document.getElementById('prodDiscountPrice').value.trim();
                     const discountPrice = discountRaw !== '' ? parseFloat(discountRaw) : null;
                     const stock = parseInt(document.getElementById('prodStock').value, 10);
+                    const skuVal = document.getElementById('prodSku') ? document.getElementById('prodSku').value.trim() : '';
+                    const thrVal = document.getElementById('prodThreshold') ? parseInt(document.getElementById('prodThreshold').value, 10) : 5;
+                    const availVal = document.getElementById('prodAvailability') ? document.getElementById('prodAvailability').value : '1';
                     const status = document.getElementById('prodStatus').value;
                     const isFeatured = featuredInput ? featuredInput.value : '0';
                     const description = document.getElementById('prodDescription').value.trim();
@@ -758,6 +767,9 @@
                         fd.append('price', String(price));
                         fd.append('discount_price', discountRaw);
                         fd.append('stock', String(isNaN(stock) ? 0 : Math.max(0, stock)));
+                        fd.append('sku', skuVal);
+                        fd.append('low_stock_threshold', String(isNaN(thrVal) ? 5 : Math.max(0, thrVal)));
+                        fd.append('is_available', availVal);
                         fd.append('status', status);
                         fd.append('is_featured', isFeatured);
                         fd.append('description', description);
@@ -794,11 +806,14 @@
                             ? `<span class="price-sale">${formatPkr(productObj.discount_price)}</span><span class="price-strike">${formatPkr(productObj.price)}</span>`
                             : `<span class="price-current">${formatPkr(productObj.price)}</span>`;
 
-                        const stockBadge = productObj.stock <= 0
-                            ? `<span class="badge badge-danger">Out of Stock (0)</span>`
-                            : productObj.stock <= 5
-                                ? `<span class="badge badge-warning">Low Stock (${productObj.stock})</span>`
-                                : `<span class="badge badge-success">In Stock (${productObj.stock})</span>`;
+                        const sm = productObj.stock_status || {};
+                        const stockBadge = sm.badge_class
+                            ? `<span class="badge ${this.escapeHtml(sm.badge_class)}">${this.escapeHtml(sm.admin_label)} (${productObj.stock})</span>`
+                            : (productObj.stock <= 0
+                                ? `<span class="badge badge-danger">Out of Stock (0)</span>`
+                                : productObj.stock <= 5
+                                    ? `<span class="badge badge-warning">Low Stock (${productObj.stock})</span>`
+                                    : `<span class="badge badge-success">In Stock (${productObj.stock})</span>`);
 
                         const featBadge = productObj.is_featured
                             ? `<button type="button" class="badge badge-toggle-btn btn-toggle-featured badge-featured" title="Click to toggle Featured">Featured</button>`
@@ -1202,14 +1217,17 @@
                     document.getElementById('detailOrderDate').textContent = order.date;
                     document.getElementById('detailCustName').textContent = order.customer_name;
                     document.getElementById('detailCustContact').textContent = `${order.customer_email} • ${order.customer_phone}`;
-                    document.getElementById('detailShippingAddr').textContent = order.shipping_addr;
-                    document.getElementById('detailPaymentStatus').textContent = order.payment_status;
-                    document.getElementById('detailOrderTotal').textContent = '$' + parseFloat(order.total).toFixed(2);
-                    document.getElementById('detailOrderStatusSelect').value = order.order_status;
+                    document.getElementById('detailShippingAddr').textContent = order.shipping_addr || '—';
+                    document.getElementById('detailPaymentStatus').textContent = order.payment_status || 'Pending';
+                    const paySel = document.getElementById('detailPaymentStatusSelect');
+                    if (paySel) paySel.value = order.payment_status || 'Pending';
+                    document.getElementById('detailOrderTotal').textContent = 'Rs. ' + Math.round(parseFloat(order.total || 0)).toLocaleString('en-US');
+                    document.getElementById('detailOrderStatusSelect').value = order.order_status || 'Pending';
 
                     const itemsBody = document.getElementById('detailOrderItemsBody');
                     itemsBody.innerHTML = (order.items || []).map((it) => {
-                        const imgSrc = it.image.startsWith('../') ? it.image : '../' + it.image;
+                        const rawImg = it.image || 'assets/icons/logo.png?v=4';
+                        const imgSrc = rawImg.startsWith('../') || rawImg.startsWith('http') ? rawImg : '../' + rawImg;
                         return `
                             <tr>
                                 <td>
@@ -1219,7 +1237,7 @@
                                     </div>
                                 </td>
                                 <td>&times;${it.qty}</td>
-                                <td>$${parseFloat(it.price).toFixed(2)}</td>
+                                <td>Rs. ${Math.round(parseFloat(it.price || 0)).toLocaleString('en-US')}</td>
                             </tr>
                         `;
                     }).join('');
@@ -1230,36 +1248,76 @@
                 if (deleteBtn) {
                     const row = deleteBtn.closest('tr');
                     const oid = row.getAttribute('data-id');
+                    const csrfEl = document.getElementById('adminOrdersCsrfToken');
                     this.confirmDelete({
                         title: 'Remove Order Record',
-                        message: `Are you sure you want to remove order ${oid} from the list?`,
-                        onConfirm: () => {
-                            row.remove();
-                            this.toast(`Order ${oid} removed.`);
-                            this.updateEmptyState('#ordersTableBody tr', 'ordersEmptyState');
+                        message: `Are you sure you want to remove order ${oid} from the database?`,
+                        onConfirm: async () => {
+                            try {
+                                const fd = new FormData();
+                                fd.append('action', 'delete');
+                                fd.append('order_id', oid);
+                                if (csrfEl) fd.append('_token', csrfEl.value);
+                                const res = await fetch('order-save.php', { method: 'POST', body: fd });
+                                const payload = await res.json();
+                                if (!res.ok || !payload.success) throw new Error(payload.message || 'Delete failed.');
+                                row.remove();
+                                this.toast(payload.message || `Order ${oid} removed.`);
+                                filterOrders(false);
+                            } catch (err) {
+                                this.toast(err.message || 'Unable to delete order.', 'error');
+                            }
                         },
                     });
                 }
             });
 
-            // Save Updated Order Status inside Modal
+            // Save Updated Order Status & Payment Status to Database (with Stock Restoration)
             const saveStatusBtn = document.getElementById('saveOrderStatusBtn');
             if (saveStatusBtn) {
-                saveStatusBtn.addEventListener('click', () => {
+                saveStatusBtn.addEventListener('click', async () => {
                     if (!activeOrderRow) return;
                     const newStatus = document.getElementById('detailOrderStatusSelect').value;
+                    const paySel = document.getElementById('detailPaymentStatusSelect');
+                    const newPayStatus = paySel ? paySel.value : '';
                     const order = JSON.parse(activeOrderRow.getAttribute('data-order') || '{}');
-                    order.order_status = newStatus;
-                    activeOrderRow.setAttribute('data-order', JSON.stringify(order));
-                    activeOrderRow.setAttribute('data-status', newStatus);
+                    const csrfEl = document.getElementById('adminOrdersCsrfToken');
 
-                    const badgeCell = activeOrderRow.querySelector('.order-status-cell');
-                    if (badgeCell) {
-                        badgeCell.innerHTML = `<span class="badge ${statusBadgeClass(newStatus)}">${this.escapeHtml(newStatus)}</span>`;
+                    saveStatusBtn.disabled = true;
+                    try {
+                        const fd = new FormData();
+                        fd.append('action', 'update_status');
+                        fd.append('order_id', order.id);
+                        fd.append('order_status', newStatus);
+                        if (newPayStatus) fd.append('payment_status', newPayStatus);
+                        if (csrfEl) fd.append('_token', csrfEl.value);
+
+                        const res = await fetch('order-save.php', { method: 'POST', body: fd });
+                        const payload = await res.json();
+                        if (!res.ok || !payload.success) throw new Error(payload.message || 'Failed to update order status.');
+
+                        order.order_status = payload.order_status || newStatus;
+                        order.payment_status = payload.payment_status || newPayStatus || order.payment_status;
+                        activeOrderRow.setAttribute('data-order', JSON.stringify(order));
+                        activeOrderRow.setAttribute('data-status', order.order_status);
+
+                        const badgeCell = activeOrderRow.querySelector('.order-status-cell');
+                        if (badgeCell) {
+                            badgeCell.innerHTML = `<span class="badge ${statusBadgeClass(order.order_status)}">${this.escapeHtml(order.order_status)}</span>`;
+                        }
+                        const payCell = activeOrderRow.querySelector('.payment-status-cell');
+                        if (payCell) {
+                            const payCls = order.payment_status === 'Paid' ? 'badge-success' : (order.payment_status === 'Failed' ? 'badge-danger' : (order.payment_status === 'Refunded' ? 'badge-neutral' : 'badge-warning'));
+                            payCell.innerHTML = `<span class="badge ${payCls}">${this.escapeHtml(order.payment_status)}</span>`;
+                        }
+                        this.closeModal('orderDetailModal');
+                        this.toast(payload.message || `Order ${order.id} updated.`);
+                        filterOrders(false);
+                    } catch (err) {
+                        this.toast(err.message || 'Unable to update order.', 'error');
+                    } finally {
+                        saveStatusBtn.disabled = false;
                     }
-                    this.closeModal('orderDetailModal');
-                    this.toast(`Order ${order.id} updated to "${newStatus}".`);
-                    filterOrders();
                 });
             }
         },
@@ -1332,6 +1390,9 @@
 
             const searchInput = document.getElementById('inventorySearch');
             const filterPills = document.querySelectorAll('#inventoryFilters .filter-pill');
+            const invCsrfEl = document.getElementById('adminInvCsrfToken');
+            const movBody = document.getElementById('movementsTableBody');
+            const movSearch = document.getElementById('movementSearch');
             let activeFilter = 'all';
 
             const paginator = this.createTablePaginator({
@@ -1341,14 +1402,28 @@
                 matchesRow: (row) => {
                     const q = (searchInput?.value || '').trim().toLowerCase();
                     const name = (row.getAttribute('data-name') || '').toLowerCase();
-                    const qty = parseInt(row.getAttribute('data-stock') || '0', 10);
-                    const matchQ = !q || name.includes(q);
-                    let matchF = true;
-                    if (activeFilter === 'low') matchF = (qty > 0 && qty <= 5);
-                    if (activeFilter === 'out') matchF = (qty <= 0);
+                    const sku = (row.getAttribute('data-sku') || '').toLowerCase();
+                    const code = row.getAttribute('data-status-code') || '';
+                    const matchQ = !q || name.includes(q) || sku.includes(q);
+                    const matchF = activeFilter === 'all' || code === activeFilter;
                     return matchQ && matchF;
                 },
             });
+
+            let movPaginator = null;
+            if (movBody) {
+                movPaginator = this.createTablePaginator({
+                    tableBody: movBody,
+                    emptyStateId: 'movementsEmptyState',
+                    defaultPerPage: 10,
+                    matchesRow: (row) => {
+                        const q = (movSearch?.value || '').trim().toLowerCase();
+                        const txt = (row.getAttribute('data-search') || '').toLowerCase();
+                        return !q || txt.includes(q);
+                    },
+                });
+                if (movSearch) movSearch.addEventListener('input', () => movPaginator.refresh(true));
+            }
 
             const filterStock = (resetPage = true) => paginator.refresh(resetPage);
 
@@ -1362,63 +1437,212 @@
                 });
             });
 
-            tableBody.addEventListener('click', (e) => {
+            const updateSummaryKpis = (summary) => {
+                if (!summary) return;
+                const map = {
+                    invKpiTotal: summary.total_skus,
+                    invKpiInStock: summary.in_stock,
+                    invKpiLow: summary.low_stock,
+                    invKpiOut: summary.out_of_stock,
+                    invKpiUnavailable: summary.unavailable,
+                };
+                Object.keys(map).forEach((elId) => {
+                    const el = document.getElementById(elId);
+                    if (el && map[elId] !== undefined) el.textContent = String(map[elId]);
+                });
+            };
+
+            const prependMovementRow = (mov) => {
+                if (!movBody || !mov) return;
+                const chg = parseInt(mov.quantity_changed || 0, 10);
+                const cls = chg > 0 ? 'badge-success' : (chg < 0 ? 'badge-danger' : 'badge-neutral');
+                const txt = chg > 0 ? '+' + chg : String(chg);
+                const tr = document.createElement('tr');
+                tr.setAttribute('data-search', `${mov.product_name} ${mov.sku} ${mov.reason} ${mov.actor_name}`);
+                tr.innerHTML = `
+                    <td>
+                        <span class="table-primary-text">${this.escapeHtml(mov.product_name)}</span>
+                        <span class="table-sub-text">SKU: ${this.escapeHtml(mov.sku || '')}</span>
+                    </td>
+                    <td>${parseInt(mov.previous_stock || 0, 10)}</td>
+                    <td><strong>${parseInt(mov.new_stock || 0, 10)}</strong></td>
+                    <td><span class="badge ${cls}">${this.escapeHtml(txt)}</span></td>
+                    <td>${this.escapeHtml(mov.reason)}</td>
+                    <td>${this.escapeHtml(mov.actor_name)}</td>
+                    <td><span class="table-sub-text">${this.escapeHtml(mov.created_at || 'Just now')}</span></td>
+                `;
+                movBody.prepend(tr);
+                if (movPaginator) movPaginator.refresh(true);
+            };
+
+            const applyRowFromServer = (row, prod) => {
+                if (!row || !prod) return;
+                const meta = prod.status_meta || {};
+                row.setAttribute('data-stock', String(prod.stock));
+                row.setAttribute('data-threshold', String(prod.low_stock_threshold));
+                row.setAttribute('data-available', prod.is_available ? '1' : '0');
+                row.setAttribute('data-sku', String(prod.sku || ''));
+                row.setAttribute('data-status-code', String(meta.code || 'in_stock'));
+
+                const input = row.querySelector('.stock-qty-input');
+                if (input) input.value = String(prod.stock);
+
+                const skuLbl = row.querySelector('.inv-sku-label');
+                if (skuLbl) skuLbl.textContent = prod.sku || '';
+
+                const thrLbl = row.querySelector('.inv-threshold-label');
+                if (thrLbl) thrLbl.textContent = '≤ ' + String(prod.low_stock_threshold);
+
+                const badgeCell = row.querySelector('.stock-status-cell');
+                if (badgeCell) {
+                    badgeCell.innerHTML = `<span class="badge ${this.escapeHtml(meta.badge_class || 'badge-success')}">${this.escapeHtml(meta.admin_label || 'In Stock')}</span>`;
+                }
+
+                const availBtn = row.querySelector('.btn-toggle-availability');
+                if (availBtn) {
+                    availBtn.textContent = prod.is_available ? 'Available' : 'Unavailable';
+                    availBtn.className = 'badge badge-toggle-btn btn-toggle-availability ' + (prod.is_available ? 'badge-success' : 'badge-neutral');
+                    availBtn.title = prod.is_available ? 'Click to mark Unavailable' : 'Click to Reactivate';
+                }
+            };
+
+            const postInventory = async (params) => {
+                const fd = new FormData();
+                if (invCsrfEl) fd.append('_token', invCsrfEl.value);
+                Object.keys(params).forEach((k) => {
+                    if (params[k] !== null && params[k] !== undefined) fd.append(k, String(params[k]));
+                });
+                const res = await fetch('inventory-save.php', { method: 'POST', body: fd });
+                const payload = await res.json();
+                if (!res.ok || !payload.success) throw new Error(payload.message || 'Inventory update failed.');
+                return payload;
+            };
+
+            tableBody.addEventListener('click', async (e) => {
                 const minusBtn = e.target.closest('.qty-minus');
                 const plusBtn = e.target.closest('.qty-plus');
                 const saveBtn = e.target.closest('.btn-save-stock');
+                const availBtn = e.target.closest('.btn-toggle-availability');
+                const adjBtn = e.target.closest('.btn-open-adjust-modal');
                 const row = e.target.closest('tr');
                 if (!row) return;
 
                 const input = row.querySelector('.stock-qty-input');
+                const prodId = row.getAttribute('data-id');
+                const pName = row.getAttribute('data-name') || 'Item';
+
                 if (minusBtn && input) {
                     input.value = Math.max(0, parseInt(input.value || '0', 10) - 1);
+                    return;
                 }
                 if (plusBtn && input) {
                     input.value = parseInt(input.value || '0', 10) + 1;
+                    return;
                 }
+
                 if (saveBtn && input) {
                     const qty = Math.max(0, parseInt(input.value || '0', 10));
-                    const prodId = row.getAttribute('data-id');
-                    const invCsrfEl = document.getElementById('adminInvCsrfToken');
-                    const pName = row.getAttribute('data-name') || 'Item';
-
-                    const applyUi = () => {
-                        row.setAttribute('data-stock', qty);
-                        const badgeCell = row.querySelector('.stock-status-cell');
-                        if (badgeCell) {
-                            if (qty === 0) {
-                                badgeCell.innerHTML = '<span class="badge badge-danger">Out of Stock</span>';
-                            } else if (qty <= 5) {
-                                badgeCell.innerHTML = '<span class="badge badge-warning">Low Stock</span>';
-                            } else {
-                                badgeCell.innerHTML = '<span class="badge badge-success">Healthy</span>';
-                            }
-                        }
+                    saveBtn.disabled = true;
+                    try {
+                        const res = await postInventory({ action: 'adjust', id: prodId, mode: 'set', amount: qty, reason: 'Quick stock update in Inventory table' });
+                        applyRowFromServer(row, res.product);
+                        updateSummaryKpis(res.summary);
+                        prependMovementRow(res.movement);
                         this.toast(`Updated stock for "${pName}" to ${qty} units.`);
-                        filterStock();
-                    };
-
-                    if (prodId && invCsrfEl) {
-                        const fd = new FormData();
-                        fd.append('action', 'update_stock');
-                        fd.append('id', prodId);
-                        fd.append('stock', String(qty));
-                        fd.append('_token', invCsrfEl.value);
-                        fetch('product-save.php', { method: 'POST', body: fd })
-                            .then((r) => r.json())
-                            .then((res) => {
-                                if (res && res.success) {
-                                    applyUi();
-                                } else {
-                                    this.toast((res && res.message) ? res.message : 'Stock update failed.', 'error');
-                                }
-                            })
-                            .catch(() => this.toast('Network error while updating stock.', 'error'));
-                    } else {
-                        applyUi();
+                        filterStock(false);
+                    } catch (err) {
+                        this.toast(err.message, 'error');
+                    } finally {
+                        saveBtn.disabled = false;
                     }
+                    return;
+                }
+
+                if (availBtn) {
+                    availBtn.disabled = true;
+                    try {
+                        const res = await postInventory({ action: 'toggle_availability', id: prodId });
+                        applyRowFromServer(row, res.product);
+                        updateSummaryKpis(res.summary);
+                        prependMovementRow(res.movement);
+                        this.toast(`"${pName}" is now ${res.product.is_available ? 'Available' : 'Unavailable'}.`);
+                        filterStock(false);
+                    } catch (err) {
+                        this.toast(err.message, 'error');
+                    } finally {
+                        availBtn.disabled = false;
+                    }
+                    return;
+                }
+
+                if (adjBtn) {
+                    document.getElementById('adjProductId').value = prodId;
+                    document.getElementById('invAdjustTitle').textContent = 'Adjust Stock: ' + pName;
+                    document.getElementById('invAdjustSubtitle').textContent = 'Current Stock: ' + row.getAttribute('data-stock') + ' units';
+                    document.getElementById('adjMode').value = 'set';
+                    document.getElementById('adjAmount').value = row.getAttribute('data-stock') || '0';
+                    document.getElementById('adjSku').value = row.getAttribute('data-sku') || '';
+                    document.getElementById('adjThreshold').value = row.getAttribute('data-threshold') || '5';
+                    document.getElementById('adjAvailability').value = row.getAttribute('data-available') || '1';
+                    document.getElementById('adjReason').value = '';
+                    document.getElementById('adjAmountGroup').style.display = '';
+                    this.openModal('invAdjustModal');
                 }
             });
+
+            const adjModeSel = document.getElementById('adjMode');
+            if (adjModeSel) {
+                adjModeSel.addEventListener('change', () => {
+                    const grp = document.getElementById('adjAmountGroup');
+                    if (grp) grp.style.display = (adjModeSel.value === 'settings') ? 'none' : '';
+                });
+            }
+
+            const adjForm = document.getElementById('invAdjustForm');
+            if (adjForm) {
+                adjForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const prodId = document.getElementById('adjProductId').value;
+                    const mode = document.getElementById('adjMode').value;
+                    const amount = Math.max(0, parseInt(document.getElementById('adjAmount').value || '0', 10));
+                    const sku = document.getElementById('adjSku').value.trim();
+                    const thr = Math.max(0, parseInt(document.getElementById('adjThreshold').value || '5', 10));
+                    const avail = document.getElementById('adjAvailability').value;
+                    const reason = document.getElementById('adjReason').value.trim();
+
+                    if (!reason) {
+                        this.toast('Please enter a reason for this inventory adjustment.', 'error');
+                        return;
+                    }
+
+                    const subBtn = adjForm.querySelector('button[type="submit"]');
+                    if (subBtn) subBtn.disabled = true;
+                    try {
+                        const res = await postInventory({
+                            action: 'adjust',
+                            id: prodId,
+                            mode,
+                            amount,
+                            sku,
+                            low_stock_threshold: thr,
+                            is_available: avail,
+                            reason,
+                        });
+                        const row = tableBody.querySelector(`tr[data-id="${prodId}"]`);
+                        applyRowFromServer(row, res.product);
+                        updateSummaryKpis(res.summary);
+                        prependMovementRow(res.movement);
+                        this.closeModal('invAdjustModal');
+                        this.toast(res.message || 'Inventory adjustment saved.');
+                        filterStock(false);
+                    } catch (err) {
+                        this.showAlert('inventoryAlertBox', err.message, 'error');
+                        this.toast(err.message, 'error');
+                    } finally {
+                        if (subBtn) subBtn.disabled = false;
+                    }
+                });
+            }
         },
 
         /* ------------------------------------------------------------------

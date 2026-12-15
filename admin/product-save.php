@@ -13,8 +13,10 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/../app/Services/InventoryService.php';
 
 use App\Services\AdminAuthService;
+use App\Services\InventoryService;
 
 header('Content-Type: application/json; charset=UTF-8');
 
@@ -79,23 +81,14 @@ if ($action === 'delete') {
 if ($action === 'update_stock') {
     $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
     $stock = isset($_POST['stock']) ? max(0, (int) $_POST['stock']) : 0;
-    if ($id <= 0) {
+    $adminObj = $GLOBALS['__current_admin'] ?? AdminAuthService::admin();
+    $adminId = ($adminObj && isset($adminObj->id)) ? (int) $adminObj->id : null;
+    $actorName = ($adminObj && isset($adminObj->name) && trim((string) $adminObj->name) !== '') ? (string) $adminObj->name : 'Administrator';
+    $res = InventoryService::adjustProductInventory($pdo, $id, 'set', $stock, 'Quick stock update', $adminId, $actorName);
+    if (empty($res['success'])) {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'Invalid product ID.']);
-        exit;
     }
-    $upd = $pdo->prepare('UPDATE products SET stock_quantity = :q WHERE id = :id LIMIT 1');
-    $upd->execute([':q' => $stock, ':id' => $id]);
-    if ($upd->rowCount() === 0) {
-        $chk = $pdo->prepare('SELECT id FROM products WHERE id = :id LIMIT 1');
-        $chk->execute([':id' => $id]);
-        if (!$chk->fetchColumn()) {
-            http_response_code(404);
-            echo json_encode(['success' => false, 'message' => 'Product not found.']);
-            exit;
-        }
-    }
-    echo json_encode(['success' => true, 'id' => $id, 'stock' => $stock, 'message' => 'Stock updated successfully.']);
+    echo json_encode($res);
     exit;
 }
 
@@ -309,6 +302,9 @@ $categoryInput = trim((string) ($_POST['category'] ?? ''));
 $priceRaw = $_POST['price'] ?? '';
 $discountRaw = trim((string) ($_POST['discount_price'] ?? ''));
 $stockRaw = $_POST['stock'] ?? '0';
+$thresholdRaw = $_POST['low_stock_threshold'] ?? '5';
+$skuInput = trim((string) ($_POST['sku'] ?? ''));
+$isAvailable = !isset($_POST['is_available']) || in_array(strtolower(trim((string) $_POST['is_available'])), ['1', 'true', 'yes', 'available'], true) ? 1 : 0;
 $statusRaw = strtolower(trim((string) ($_POST['status'] ?? 'active')));
 $isFeatured = ((string) ($_POST['is_featured'] ?? '0') === '1' || strtolower((string) ($_POST['is_featured'] ?? '')) === 'yes') ? 1 : 0;
 $description = trim((string) ($_POST['description'] ?? ''));
@@ -337,6 +333,7 @@ if ($discountRaw !== '') {
 }
 
 $stock = max(0, (int) $stockRaw);
+$lowThreshold = max(0, (int) $thresholdRaw);
 $status = ($statusRaw === 'inactive') ? 'inactive' : 'active';
 
 // Resolve Category ID by ID, Name, or Slug
@@ -363,7 +360,7 @@ $categorySlug = (string) $catRow['slug'];
 
 $existingRow = null;
 if ($editId > 0) {
-    $curStmt = $pdo->prepare('SELECT id, product_slug, main_image FROM products WHERE id = :id LIMIT 1');
+    $curStmt = $pdo->prepare('SELECT id, product_slug, main_image, stock_quantity, sku, is_available FROM products WHERE id = :id LIMIT 1');
     $curStmt->execute([':id' => $editId]);
     $existingRow = $curStmt->fetch(\PDO::FETCH_ASSOC);
     if (!$existingRow) {
@@ -465,51 +462,114 @@ foreach ($allFinalImages as $p) {
 
 $pdo->beginTransaction();
 try {
+    $adminObj = $GLOBALS['__current_admin'] ?? AdminAuthService::admin();
+    $adminId = ($adminObj && isset($adminObj->id)) ? (int) $adminObj->id : null;
+    $actorName = ($adminObj && isset($adminObj->name) && trim((string) $adminObj->name) !== '') ? (string) $adminObj->name : 'Administrator';
+
     if ($existingRow) {
+        $prevStock = max(0, (int) ($existingRow['stock_quantity'] ?? 0));
+        $prevAvail = (int) ($existingRow['is_available'] ?? 1);
+        $finalSku = $skuInput !== '' ? mb_substr($skuInput, 0, 64) : ((string) ($existingRow['sku'] ?: ('JW-' . $editId)));
+
         $upd = $pdo->prepare(
             'UPDATE products
              SET category_id = :cat_id,
                  product_name = :name,
+                 sku = :sku,
                  description = :description,
                  price = :price,
                  discount_price = :discount_price,
                  main_image = :main_image,
                  stock_quantity = :stock,
+                 low_stock_threshold = :threshold,
                  status = :status,
-                 is_featured = :is_featured
+                 is_available = :is_available,
+                 is_featured = :is_featured,
+                 updated_stock_at = CASE WHEN stock_quantity != :stock_chk OR is_available != :avail_chk THEN NOW() ELSE updated_stock_at END
              WHERE id = :id'
         );
         $upd->execute([
             ':cat_id'         => $categoryId,
             ':name'           => $name,
+            ':sku'            => $finalSku,
             ':description'    => $description,
             ':price'          => $price,
             ':discount_price' => $discountPrice,
             ':main_image'     => $mainImage,
             ':stock'          => $stock,
+            ':threshold'      => $lowThreshold,
             ':status'         => $status,
+            ':is_available'   => $isAvailable,
             ':is_featured'    => $isFeatured,
+            ':stock_chk'      => $stock,
+            ':avail_chk'      => $isAvailable,
             ':id'             => $editId,
         ]);
         $savedId = $editId;
+
+        if ($prevStock !== $stock || $prevAvail !== $isAvailable) {
+            $chg = $stock - $prevStock;
+            $movReason = $prevStock !== $stock
+                ? 'Stock updated via Product Editor'
+                : ($isAvailable === 1 ? 'Reactivated availability via Product Editor' : 'Marked unavailable via Product Editor');
+            $insMov = $pdo->prepare(
+                'INSERT INTO inventory_movements (product_id, product_name, sku, previous_stock, new_stock, quantity_changed, movement_type, reason, actor_name, admin_id)
+                 VALUES (:pid, :pname, :sku, :prev, :newq, :chg, :mtype, :reason, :actor, :aid)'
+            );
+            $insMov->execute([
+                ':pid'    => $savedId,
+                ':pname'  => $name,
+                ':sku'    => $finalSku,
+                ':prev'   => $prevStock,
+                ':newq'   => $stock,
+                ':chg'    => $chg,
+                ':mtype'  => 'manual',
+                ':reason' => $movReason,
+                ':actor'  => $actorName,
+                ':aid'    => $adminId,
+            ]);
+        }
     } else {
         $ins = $pdo->prepare(
-            "INSERT INTO products (category_id, product_name, product_slug, description, price, discount_price, currency_code, main_image, stock_quantity, status, is_featured)
-             VALUES (:cat_id, :name, :slug, :description, :price, :discount_price, 'PKR', :main_image, :stock, :status, :is_featured)"
+            "INSERT INTO products (category_id, product_name, product_slug, sku, description, price, discount_price, currency_code, main_image, stock_quantity, low_stock_threshold, status, is_available, is_featured, updated_stock_at)
+             VALUES (:cat_id, :name, :slug, :sku, :description, :price, :discount_price, 'PKR', :main_image, :stock, :threshold, :status, :is_available, :is_featured, NOW())"
         );
         $ins->execute([
             ':cat_id'         => $categoryId,
             ':name'           => $name,
             ':slug'           => $slug,
+            ':sku'            => $skuInput !== '' ? mb_substr($skuInput, 0, 64) : null,
             ':description'    => $description,
             ':price'          => $price,
             ':discount_price' => $discountPrice,
             ':main_image'     => $mainImage,
             ':stock'          => $stock,
+            ':threshold'      => $lowThreshold,
             ':status'         => $status,
+            ':is_available'   => $isAvailable,
             ':is_featured'    => $isFeatured,
         ]);
         $savedId = (int) $pdo->lastInsertId();
+        $finalSku = $skuInput !== '' ? mb_substr($skuInput, 0, 64) : ('JW-' . $savedId);
+        if ($skuInput === '') {
+            $pdo->prepare('UPDATE products SET sku = :sku WHERE id = :id')->execute([':sku' => $finalSku, ':id' => $savedId]);
+        }
+
+        $insMov = $pdo->prepare(
+            'INSERT INTO inventory_movements (product_id, product_name, sku, previous_stock, new_stock, quantity_changed, movement_type, reason, actor_name, admin_id)
+             VALUES (:pid, :pname, :sku, 0, :newq, :chg, :mtype, :reason, :actor, :aid)'
+        );
+        $insMov->execute([
+            ':pid'    => $savedId,
+            ':pname'  => $name,
+            ':sku'    => $finalSku,
+            ':newq'   => $stock,
+            ':chg'    => $stock,
+            ':mtype'  => 'initial',
+            ':reason' => 'Initial stock on product creation',
+            ':actor'  => $actorName,
+            ':aid'    => $adminId,
+        ]);
     }
 
     // Sync `product_images` gallery rows cleanly
@@ -543,25 +603,30 @@ $revSum = $pdo->prepare("SELECT COALESCE(ROUND(AVG(rating), 1), 0) AS avg_rating
 $revSum->execute([':pid' => $savedId]);
 $revRow = $revSum->fetch(\PDO::FETCH_ASSOC) ?: ['avg_rating' => 0, 'total_count' => 0];
 
+$stockMeta = InventoryService::resolveStatus($stock, $lowThreshold, $isAvailable === 1);
+
 echo json_encode([
     'success' => true,
     'message' => $existingRow ? "\"{$name}\" updated successfully." : "\"{$name}\" created and published to catalog.",
     'product' => [
-        'id'             => $savedId,
-        'sku'            => 'JW-' . $savedId,
-        'slug'           => $slug,
-        'name'           => $name,
-        'description'    => $description,
-        'category'       => $categoryName,
-        'category_id'    => $categoryId,
-        'price'          => $price,
-        'discount_price' => $discountPrice,
-        'stock'          => $stock,
-        'status'         => ucfirst($status),
-        'is_featured'    => (bool) $isFeatured,
-        'rating_avg'     => round((float) $revRow['avg_rating'], 1),
-        'review_count'   => (int) $revRow['total_count'],
-        'images'         => $orderedGallery,
-        'url'            => '../shop/product/view.php?slug=' . rawurlencode($slug),
+        'id'                  => $savedId,
+        'sku'                 => $finalSku,
+        'slug'                => $slug,
+        'name'                => $name,
+        'description'         => $description,
+        'category'            => $categoryName,
+        'category_id'         => $categoryId,
+        'price'               => $price,
+        'discount_price'      => $discountPrice,
+        'stock'               => $stock,
+        'low_stock_threshold' => $lowThreshold,
+        'is_available'        => $isAvailable === 1,
+        'stock_status'        => $stockMeta,
+        'status'              => ucfirst($status),
+        'is_featured'         => (bool) $isFeatured,
+        'rating_avg'          => round((float) $revRow['avg_rating'], 1),
+        'review_count'        => (int) $revRow['total_count'],
+        'images'              => $orderedGallery,
+        'url'                 => '../shop/product/view.php?slug=' . rawurlencode($slug),
     ],
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);

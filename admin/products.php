@@ -4,6 +4,9 @@
  * Full Dynamic Catalog CRUD, Multi-Image Gallery Management, Featured Toggle, and Ratings View
  */
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/../app/Services/InventoryService.php';
+
+use App\Services\InventoryService;
 
 $page_title = 'Products';
 $page_subtitle = 'Manage Jewellery Catalog, Multi-Image Galleries & Pricing';
@@ -45,12 +48,15 @@ try {
             p.category_id,
             p.product_name,
             p.product_slug,
+            p.sku,
             p.description,
             p.price,
             p.discount_price,
             p.main_image,
             p.stock_quantity,
+            p.low_stock_threshold,
             p.status,
+            p.is_available,
             p.is_featured,
             c.category_name,
             COALESCE(rev.rating_avg, 0) AS rating_avg,
@@ -77,18 +83,27 @@ try {
             $gallery = ['assets/icons/logo.png?v=4'];
         }
 
+        $stockQty = max(0, (int) $p['stock_quantity']);
+        $thrQty = max(0, (int) ($p['low_stock_threshold'] ?? 5));
+        $isAvail = !isset($p['is_available']) || (int) $p['is_available'] === 1;
+        $skuCode = !empty($p['sku']) ? (string) $p['sku'] : ('JW-' . $pid);
+        $stockMeta = InventoryService::resolveStatus($stockQty, $thrQty, $isAvail);
+
         $dbProducts[] = [
-            'id'             => $pid,
-            'sku'            => 'JW-' . $pid,
-            'slug'           => (string) $p['product_slug'],
-            'name'           => (string) $p['product_name'],
-            'description'    => (string) ($p['description'] ?? ''),
-            'category'       => (string) ($p['category_name'] ?? 'Jewellery'),
-            'category_id'    => (int) $p['category_id'],
-            'price'          => (float) $p['price'],
-            'discount_price' => $p['discount_price'] !== null ? (float) $p['discount_price'] : null,
-            'stock'          => (int) $p['stock_quantity'],
-            'status'         => ucfirst(strtolower((string) $p['status'])),
+            'id'                  => $pid,
+            'sku'                 => $skuCode,
+            'slug'                => (string) $p['product_slug'],
+            'name'                => (string) $p['product_name'],
+            'description'         => (string) ($p['description'] ?? ''),
+            'category'            => (string) ($p['category_name'] ?? 'Jewellery'),
+            'category_id'         => (int) $p['category_id'],
+            'price'               => (float) $p['price'],
+            'discount_price'      => $p['discount_price'] !== null ? (float) $p['discount_price'] : null,
+            'stock'               => $stockQty,
+            'low_stock_threshold' => $thrQty,
+            'is_available'        => $isAvail,
+            'stock_status'        => $stockMeta,
+            'status'              => ucfirst(strtolower((string) $p['status'])),
             'is_featured'    => !empty($p['is_featured']),
             'rating_avg'     => round((float) $p['rating_avg'], 1),
             'review_count'   => (int) $p['review_count'],
@@ -178,8 +193,26 @@ require_once __DIR__ . '/includes/header.php';
             </div>
 
             <div class="form-group">
+                <label for="prodSku" class="form-label">SKU / Product Code</label>
+                <input type="text" id="prodSku" class="form-control" maxlength="64" placeholder="Auto-generated if left blank (e.g. JW-RING-01)" />
+            </div>
+
+            <div class="form-group">
                 <label for="prodStock" class="form-label">Stock Quantity <span class="req">*</span></label>
                 <input type="number" id="prodStock" class="form-control" min="0" value="15" required />
+            </div>
+
+            <div class="form-group">
+                <label for="prodThreshold" class="form-label">Low Stock Threshold</label>
+                <input type="number" id="prodThreshold" class="form-control" min="0" value="5" />
+            </div>
+
+            <div class="form-group">
+                <label for="prodAvailability" class="form-label">Storefront Availability</label>
+                <select id="prodAvailability" class="form-control">
+                    <option value="1">Available (Follow Stock Count)</option>
+                    <option value="0">Unavailable (Manually Disabled)</option>
+                </select>
             </div>
 
             <div class="form-group">
@@ -253,8 +286,9 @@ require_once __DIR__ . '/includes/header.php';
                 <?php foreach ($products as $prod):
                     $thumb = admin_asset_img($prod['images'][0] ?? '');
                     $stock = (int)$prod['stock'];
-                    $stock_cls = ($stock <= 0) ? 'badge-danger' : (($stock <= 5) ? 'badge-warning' : 'badge-success');
-                    $stock_lbl = ($stock <= 0) ? 'Out of Stock (0)' : (($stock <= 5) ? "Low Stock ({$stock})" : "In Stock ({$stock})");
+                    $sMeta = $prod['stock_status'];
+                    $stock_cls = $sMeta['badge_class'];
+                    $stock_lbl = $sMeta['admin_label'] . ' (' . $stock . ')';
                     $status_cls = ($prod['status'] === 'Active') ? 'badge-success' : 'badge-neutral';
                     $isFeat = !empty($prod['is_featured']);
                 ?>

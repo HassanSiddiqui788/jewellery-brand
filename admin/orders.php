@@ -58,6 +58,7 @@ require_once __DIR__ . '/includes/header.php';
 ?>
 
 <!-- Filter & Search Bar -->
+<input type="hidden" id="adminOrdersCsrfToken" value="<?= e_admin(\App\Services\AdminAuthService::csrfToken()) ?>" />
 <div class="page-action-bar">
     <div id="orderStatusFilters" class="filter-pills">
         <button type="button" class="filter-pill active" data-status="all">All Orders</button>
@@ -99,10 +100,10 @@ require_once __DIR__ . '/includes/header.php';
             </thead>
             <tbody id="ordersTableBody">
                 <?php foreach ($orders as $ord):
-                    $pay_cls = ($ord['payment_status'] === 'Paid') ? 'badge-success' : (($ord['payment_status'] === 'Refunded') ? 'badge-neutral' : 'badge-warning');
+                    $pay_cls = ($ord['payment_status'] === 'Paid') ? 'badge-success' : (($ord['payment_status'] === 'Failed') ? 'badge-danger' : (($ord['payment_status'] === 'Refunded') ? 'badge-neutral' : 'badge-warning'));
                     $ord_cls = 'badge-warning';
                     if ($ord['order_status'] === 'Delivered') $ord_cls = 'badge-success';
-                    elseif ($ord['order_status'] === 'Shipped') $ord_cls = 'badge-info';
+                    elseif ($ord['order_status'] === 'Shipped' || $ord['order_status'] === 'Processing') $ord_cls = 'badge-info';
                     elseif ($ord['order_status'] === 'Cancelled') $ord_cls = 'badge-danger';
                 ?>
                     <tr data-id="<?= e_admin($ord['id']) ?>"
@@ -116,7 +117,7 @@ require_once __DIR__ . '/includes/header.php';
                         </td>
                         <td><?= e_admin($ord['date']) ?></td>
                         <td><strong><?= admin_currency($ord['total']) ?></strong></td>
-                        <td><span class="badge <?= $pay_cls ?>"><?= e_admin($ord['payment_status']) ?></span></td>
+                        <td class="payment-status-cell"><span class="badge <?= $pay_cls ?>"><?= e_admin($ord['payment_status']) ?></span></td>
                         <td class="order-status-cell"><span class="badge <?= $ord_cls ?>"><?= e_admin($ord['order_status']) ?></span></td>
                         <td>
                             <div class="table-actions">
@@ -169,7 +170,13 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
                 <div>
                     <span class="detail-meta-label">Payment Status</span>
-                    <span id="detailPaymentStatus" class="detail-meta-val">—</span>
+                    <span id="detailPaymentStatus" class="detail-meta-val" style="display:none;">—</span>
+                    <select id="detailPaymentStatusSelect" class="form-control" style="padding: 8px 12px; margin-top: 4px;">
+                        <option value="Pending">Pending</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Failed">Failed</option>
+                        <option value="Refunded">Refunded</option>
+                    </select>
                 </div>
                 <div>
                     <span class="detail-meta-label">Update Order Status</span>

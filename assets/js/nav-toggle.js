@@ -304,15 +304,21 @@
             }
 
             // -----------------------------------------------------------------
-            // B. Add to Cart Button Click on Product Page / Loops
+            // B. Add to Cart & Buy Now Button Click on Product Page / Loops
             // -----------------------------------------------------------------
-            var addToCartBtn = e.target.closest('.single_add_to_cart_button') ||
+            var buyNowBtn = e.target.closest('.pdp-buy-now-btn');
+            var addToCartBtn = buyNowBtn ||
+                               e.target.closest('.single_add_to_cart_button') ||
                                e.target.closest('button[name="add-to-cart"]') ||
                                e.target.closest('.add_to_cart_button');
 
             if (addToCartBtn) {
                 e.preventDefault();
                 e.stopPropagation();
+
+                if (addToCartBtn.disabled || addToCartBtn.getAttribute('data-can-purchase') === '0') {
+                    return;
+                }
 
                 // Extract product info
                 var productContainer = addToCartBtn.closest('.product') ||
@@ -326,12 +332,13 @@
                               productContainer.querySelector('.woocommerce-loop-product__title');
                 var title = titleEl ? titleEl.textContent.trim() : 'Artisan Jewelry Piece';
 
-                var priceEl = productContainer.querySelector('.price .woocommerce-Price-amount') ||
+                var priceEl = productContainer.querySelector('.price > .woocommerce-Price-amount') ||
+                              productContainer.querySelector('.price .woocommerce-Price-amount') ||
                               productContainer.querySelector('.price') ||
                               productContainer.querySelector('.amount');
-                var priceText = priceEl ? priceEl.textContent.trim() : '$120.00';
+                var priceText = priceEl ? priceEl.textContent.trim() : '0';
                 var cleanPrice = priceText.replace(/[^0-9.]/g, '');
-                var priceNum = parseFloat(cleanPrice) || 120.00;
+                var priceNum = parseFloat(cleanPrice) || 0;
 
                 var imgEl = productContainer.querySelector('.woocommerce-product-gallery__image img') ||
                             productContainer.querySelector('.attachment-woocommerce_thumbnail') ||
@@ -341,35 +348,58 @@
                 var img = normalizeProductImg(rawImg, window.location.href, title, getBasePath());
 
                 var qtyInput = productContainer.querySelector('input.qty');
-                var qty = qtyInput ? (parseInt(qtyInput.value, 10) || 1) : 1;
+                var qty = Math.max(1, qtyInput ? (parseInt(qtyInput.value, 10) || 1) : 1);
 
-                var id = addToCartBtn.getAttribute('value') || title.toLowerCase().replace(/[^a-z0-9]/g, '-');
+                var stockBox = productContainer.querySelector('.elementor-add-to-cart');
+                var maxStockRaw = addToCartBtn.getAttribute('data-max-stock') || (stockBox ? stockBox.getAttribute('data-max-stock') : null);
+                var maxStock = (maxStockRaw !== null && maxStockRaw !== '') ? Math.max(0, parseInt(maxStockRaw, 10)) : null;
+                if (maxStock !== null && maxStock === 0) {
+                    return;
+                }
+
+                var id = addToCartBtn.getAttribute('value') || (stockBox ? stockBox.getAttribute('data-product-id') : '') || title.toLowerCase().replace(/[^a-z0-9]/g, '-');
+                var slug = addToCartBtn.getAttribute('data-product-slug') || (stockBox ? stockBox.getAttribute('data-product-slug') : '') || '';
 
                 var currentCart = getCart();
                 var existingIndex = -1;
                 for (var i = 0; i < currentCart.length; i++) {
-                    if (currentCart[i].id === id || currentCart[i].title === title) {
+                    if (String(currentCart[i].id) === String(id) || (slug && currentCart[i].slug === slug) || currentCart[i].title === title) {
                         existingIndex = i;
                         break;
                     }
                 }
 
                 if (existingIndex > -1) {
-                    currentCart[existingIndex].qty = (currentCart[existingIndex].qty || 1) + qty;
+                    var nextQty = (parseInt(currentCart[existingIndex].qty, 10) || 1) + qty;
+                    if (maxStock !== null && nextQty > maxStock) {
+                        nextQty = maxStock;
+                    }
+                    currentCart[existingIndex].qty = nextQty;
+                    if (slug) currentCart[existingIndex].slug = slug;
+                    if (maxStock !== null) currentCart[existingIndex].maxStock = maxStock;
                 } else {
+                    if (maxStock !== null && qty > maxStock) {
+                        qty = maxStock;
+                    }
                     currentCart.push({
                         id: id,
+                        slug: slug,
                         title: title,
                         priceNum: priceNum,
                         img: img,
                         qty: qty,
+                        maxStock: maxStock,
                         url: window.location.href
                     });
                 }
 
                 saveCart(currentCart);
                 renderCart();
-                openCartDrawer();
+                if (buyNowBtn) {
+                    window.location.href = getBasePath() + 'shop/checkout.php';
+                } else {
+                    openCartDrawer();
+                }
                 return;
             }
 
@@ -651,7 +681,7 @@
                 html += '    </div>';
                 html += '    <div class="search-result-info">';
                 html += '      <h4 class="search-result-title">' + escapeHtml(item.name) + '</h4>';
-                html += '      <div class="search-result-meta">' + escapeHtml(item.category) + ' &bull; Handcrafted</div>';
+                html += '      <div class="search-result-meta">' + escapeHtml(item.category) + (item.stock_label ? ' <span class="search-stock-tag ' + escapeHtml(item.stock_class || '') + '">&bull; ' + escapeHtml(item.stock_label) + '</span>' : ' &bull; Handcrafted') + '</div>';
                 html += '    </div>';
                 html += '    <div class="search-result-price">' + escapeHtml(item.price) + '</div>';
                 html += '  </a>';

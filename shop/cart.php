@@ -89,6 +89,30 @@ require_once __DIR__ . '/../includes/header.php';
         return 'Rs. ' + Math.round(val).toLocaleString('en-US');
     }
 
+    let liveStockMap = {};
+
+    function itemKey(item) {
+        return String(item.id || item.slug || item.title || '');
+    }
+
+    async function refreshLiveStock(cart) {
+        try {
+            const res = await fetch('<?= $base_path ?>api/stock-check.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ items: cart })
+            });
+            const data = await res.json();
+            if (data && data.success && Array.isArray(data.items)) {
+                liveStockMap = {};
+                data.items.forEach((info, i) => {
+                    const k = cart[i] ? itemKey(cart[i]) : info.key;
+                    liveStockMap[k] = info;
+                });
+            }
+        } catch (e) {}
+    }
+
     function renderFullCart() {
         const cart = getCart();
 
@@ -112,12 +136,32 @@ require_once __DIR__ . '/../includes/header.php';
 
         let subtotal = 0;
         let rowsHtml = '';
+        let hasStockBlock = false;
+        let stockWarningMsg = '';
 
         cart.forEach((item, index) => {
             const qty = parseInt(item.qty, 10) || 1;
-            const price = parseFloat(item.priceNum) || 0;
+            const info = liveStockMap[itemKey(item)] || null;
+            const price = (info && info.found && info.effective_price) ? parseFloat(info.effective_price) : (parseFloat(item.priceNum) || 0);
             const lineTotal = price * qty;
             subtotal += lineTotal;
+
+            let stockPill = '';
+            let disablePlus = false;
+            if (info) {
+                stockPill = `<div class="stock-status-pill is-compact ${info.badge_class || ''}"><span class="stock-dot" aria-hidden="true"></span><span>${info.stock_label || ''}</span></div>`;
+                if (!info.can_purchase) {
+                    hasStockBlock = true;
+                    stockWarningMsg = `"${item.title}" is currently ${info.stock_label}. Please remove it to proceed.`;
+                    disablePlus = true;
+                } else if (qty > info.stock) {
+                    hasStockBlock = true;
+                    stockWarningMsg = `Only ${info.stock} unit(s) available for "${item.title}". Please reduce the quantity.`;
+                    disablePlus = true;
+                } else if (qty >= info.stock) {
+                    disablePlus = true;
+                }
+            }
 
             const demoFallbackImg = '<?= $base_path ?>assets/icons/logo.png?v=4';
             let imgSrc = (typeof window.jarwayaNormalizeProductImg === 'function')
@@ -132,6 +176,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <img src="${imgSrc}" alt="${item.title || 'Product'}" class="cart-item-img">
                             <div>
                                 <a href="${item.url || '#'}" class="cart-item-title">${item.title || 'Artisan Jewelry'}</a>
+                                ${stockPill}
                             </div>
                         </div>
                     </td>
@@ -140,7 +185,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <div class="qty-stepper">
                             <button type="button" class="qty-btn btn-qty-minus" data-index="${index}" aria-label="Decrease">&minus;</button>
                             <span class="qty-val">${qty}</span>
-                            <button type="button" class="qty-btn btn-qty-plus" data-index="${index}" aria-label="Increase">&plus;</button>
+                            <button type="button" class="qty-btn btn-qty-plus" data-index="${index}" aria-label="Increase" ${disablePlus ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>&plus;</button>
                         </div>
                     </td>
                     <td style="font-weight: 600; color: var(--color-primary);">${formatPrice(lineTotal)}</td>
@@ -152,6 +197,10 @@ require_once __DIR__ . '/../includes/header.php';
                 </tr>
             `;
         });
+
+        const warningHtml = hasStockBlock
+            ? `<div style="margin-bottom:14px;padding:10px 12px;background:rgba(166,38,38,0.08);border:1px solid rgba(166,38,38,0.22);border-radius:4px;color:#A62626;font-size:12px;font-weight:500;">${stockWarningMsg}</div>`
+            : '';
 
         container.innerHTML = `
             <div class="cart-layout-grid">
@@ -174,6 +223,7 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <div class="cart-summary-card">
                     <h2 class="summary-heading" style="margin-bottom: 20px;">Cart Totals</h2>
+                    ${warningHtml}
                     <div class="summary-totals-table" style="border: none; padding: 0;">
                         <div class="summary-totals-row">
                             <span>Subtotal</span>
@@ -188,7 +238,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <span class="grand-total-amount">${formatPrice(subtotal)}</span>
                         </div>
                     </div>
-                    <a href="checkout.php" class="btn-proceed-checkout">
+                    <a href="${hasStockBlock ? '#' : 'checkout.php'}" class="btn-proceed-checkout ${hasStockBlock ? 'is-disabled' : ''}" ${hasStockBlock ? 'aria-disabled="true"' : ''}>
                         Proceed to Checkout <i class="fas fa-arrow-right" style="margin-left: 6px;"></i>
                     </a>
                 </div>
@@ -217,12 +267,18 @@ require_once __DIR__ . '/../includes/header.php';
 
         container.querySelectorAll('.btn-qty-plus').forEach(btn => {
             btn.addEventListener('click', function() {
+                if (this.disabled) return;
                 const idx = parseInt(this.getAttribute('data-index'), 10);
                 const cart = getCart();
                 if (cart[idx]) {
-                    cart[idx].qty = (parseInt(cart[idx].qty, 10) || 1) + 1;
-                    saveCart(cart);
-                    renderFullCart();
+                    const info = liveStockMap[itemKey(cart[idx])] || null;
+                    const maxAllowed = (info && info.found) ? info.stock : (cart[idx].maxStock || 999);
+                    const nextQty = (parseInt(cart[idx].qty, 10) || 1) + 1;
+                    if (nextQty <= maxAllowed) {
+                        cart[idx].qty = nextQty;
+                        saveCart(cart);
+                        renderFullCart();
+                    }
                 }
             });
         });
@@ -240,8 +296,17 @@ require_once __DIR__ . '/../includes/header.php';
         });
     }
 
-    document.addEventListener('DOMContentLoaded', renderFullCart);
-    renderFullCart();
+    async function initCartPage() {
+        const cart = getCart();
+        renderFullCart();
+        if (cart && cart.length > 0) {
+            await refreshLiveStock(cart);
+            renderFullCart();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', initCartPage);
+    initCartPage();
 })();
 </script>
 
