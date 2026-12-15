@@ -43,7 +43,7 @@
 
 /* Ensure cursor remains 100% visible and interactive across the entire website */
 html {
-    cursor: default;
+    cursor: auto !important;
     background-color: var(--color-cream) !important;
     overflow-x: clip !important;
     overflow-y: visible !important;
@@ -53,8 +53,9 @@ html {
 }
 
 body,
-body.theme-bijoux {
-    cursor: default;
+body.theme-bijoux,
+body.has-custom-cursor {
+    cursor: auto !important;
     overflow-x: visible;
     overflow-y: visible;
     max-width: 100%;
@@ -174,8 +175,17 @@ select,
 .editorial-btn *,
 .home-story-btn,
 .home-story-btn *,
+.home-trends-btn,
+.home-trends-btn *,
+.promo-banner-card,
+.promo-banner-card *,
 .showcase-tab-btn,
 .showcase-tab-btn *,
+.pdp-thumb-btn,
+.pdp-thumb-btn *,
+.pdp-qty-btn,
+.pdp-btn-add,
+.pdp-btn-buy-now,
 .site-category-pills a,
 .site-category-pills a *,
 .footer-nav-list a,

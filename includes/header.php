@@ -91,13 +91,14 @@ $body_class = $body_class ?? '';
     <link rel="stylesheet" href="<?= $base_path ?>assets/css/zoomIn.min.css" media="all" />
     <link rel="stylesheet" href="<?= $base_path ?>assets/css/e-animation-shrink.min.css" media="all" />
     <link rel="stylesheet" href="<?= $base_path ?>assets/css/e-animation-float.min.css" media="all" />
-    <link rel="stylesheet" href="<?= $base_path ?>assets/css/nav-toggle.css?v=2" media="all" />
-    <link rel="stylesheet" href="<?= $base_path ?>assets/css/theme-custom.css?v=6" media="all" />
+    <link rel="stylesheet" href="<?= $base_path ?>assets/css/nav-toggle.css?v=3" media="all" />
+    <link rel="stylesheet" href="<?= $base_path ?>assets/css/theme-custom.css?v=8" media="all" />
 
     <!-- Page Specific Stylesheets -->
     <?php if (!empty($page_css)): ?>
     <?php foreach ((array)$page_css as $css_file): ?>
-        <link rel="stylesheet" href="<?= $base_path ?>assets/css/<?= e($css_file) ?>" media="all" />
+        <?php $css_href = (strpos((string)$css_file, '?') === false) ? ($css_file . '?v=2') : $css_file; ?>
+        <link rel="stylesheet" href="<?= $base_path ?>assets/css/<?= e($css_href) ?>" media="all" />
     <?php endforeach; ?>
     <?php endif; ?>
 

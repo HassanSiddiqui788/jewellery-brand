@@ -182,9 +182,6 @@ window.lazyLoadOptions = [{
 <!-- Universal Navigation, Hamburger Menu & Side Cart Engine -->
 <script src="<?= $base_path ?>assets/js/nav-toggle.js" defer></script>
 
-<!-- Luxury Interactive Custom Cursor -->
-<script src="<?= $base_path ?>assets/js/custom-cursor.js" defer></script>
-
 <!-- Universal Text Copy & Toast Notification Engine -->
 <script src="<?= $base_path ?>assets/js/copy-notification.js" defer></script>
 
