@@ -74,6 +74,24 @@ return [
             'assets/images/uploads/products/earrings/crystal-heart-studs-worn.jpg',
             'assets/images/uploads/products/earrings/crystal-heart-studs-model.jpg',
         ],
+
+        // Uploaded Necklaces multi-view galleries (stored in assets/images/uploads/products/necklaces/)
+        'golden-clover-charm-necklace' => [
+            'assets/images/uploads/products/necklaces/golden-clover-charm-main.jpg',
+            'assets/images/uploads/products/necklaces/golden-clover-charm-flatlay.jpg',
+        ],
+        'enamel-heart-pearl-necklace' => [
+            'assets/images/uploads/products/necklaces/enamel-heart-pearl-necklace.jpg',
+        ],
+        'halo-azure-silver-pendant' => [
+            'assets/images/uploads/products/necklaces/halo-azure-silver-pendant.jpg',
+        ],
+        'solitaire-heart-gold-pendant' => [
+            'assets/images/uploads/products/necklaces/solitaire-heart-gold-pendant.jpg',
+        ],
+        'geometric-triangle-silver-pendant' => [
+            'assets/images/uploads/products/necklaces/geometric-triangle-silver-pendant.jpg',
+        ],
     ],
 
     // Category fallback mapping (for any newly added products without an ID/slug override)

@@ -17,8 +17,8 @@
 $product_slug = $db_product ? $db_product->slug : ($fallback_slug ?? '');
 $product_name = $db_product ? $db_product->name : ($fallback_name ?? 'Fine Jewellery');
 $product_name_attr = e($product_name);
-$cat_name = ($db_product && $db_product->categoryName) ? $db_product->categoryName : 'Earrings';
-$cat_slug = ($db_product && $db_product->categorySlug) ? $db_product->categorySlug : 'earrings';
+$cat_name = ($db_product && $db_product->categoryName) ? $db_product->categoryName : ($fallback_category_name ?? 'Earrings');
+$cat_slug = ($db_product && $db_product->categorySlug) ? $db_product->categorySlug : ($fallback_category_slug ?? 'earrings');
 $effective_price = $db_product ? $db_product->effectivePrice() : (float) ($fallback_price ?? 1500);
 $description_text = ($db_product && $db_product->description) ? $db_product->description : ($fallback_description ?? '');
 $qty_input_id = 'quantity_' . substr(md5($product_slug), 0, 10);
