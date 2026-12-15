@@ -298,7 +298,7 @@
         },
 
         /* ------------------------------------------------------------------
-           Empty State Visibility Helper
+           Empty State & Unified Table Paginator
            ------------------------------------------------------------------ */
         updateEmptyState: function (itemsSelector, emptyId) {
             const emptyEl = document.getElementById(emptyId);
@@ -306,6 +306,118 @@
             const visibleCount = Array.from(document.querySelectorAll(itemsSelector))
                 .filter((el) => el.style.display !== 'none').length;
             emptyEl.classList.toggle('visible', visibleCount === 0);
+        },
+
+        createTablePaginator: function ({ tableBody, emptyStateId, matchesRow, defaultPerPage = 10 }) {
+            if (!tableBody) return { refresh: () => {} };
+            const tableWrap = tableBody.closest('.admin-table-wrap');
+            if (!tableWrap || !tableWrap.parentNode) return { refresh: () => {} };
+
+            let bar = tableWrap.parentNode.querySelector('.admin-pagination-bar');
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.className = 'admin-pagination-bar';
+                tableWrap.insertAdjacentElement('afterend', bar);
+            }
+
+            let perPage = defaultPerPage;
+            let currentPage = 1;
+
+            const buildPageRange = (page, totalPages) => {
+                if (totalPages <= 7) {
+                    return Array.from({ length: totalPages }, (_, i) => i + 1);
+                }
+                const list = [1];
+                const start = Math.max(2, page - 1);
+                const end = Math.min(totalPages - 1, page + 1);
+                if (start > 2) list.push('...');
+                for (let p = start; p <= end; p++) list.push(p);
+                if (end < totalPages - 1) list.push('...');
+                list.push(totalPages);
+                return list;
+            };
+
+            const renderBar = (totalMatched, totalPages) => {
+                if (totalMatched === 0) {
+                    bar.style.display = 'none';
+                    return;
+                }
+                bar.style.display = 'flex';
+                const startIdx = (currentPage - 1) * perPage + 1;
+                const endIdx = Math.min(totalMatched, currentPage * perPage);
+                const pageBtns = buildPageRange(currentPage, totalPages).map((p) => {
+                    if (p === '...') return '<span class="pagination-ellipsis">&hellip;</span>';
+                    return `<button type="button" class="pagination-btn ${p === currentPage ? 'active' : ''}" data-page="${p}" aria-label="Page ${p}">${p}</button>`;
+                }).join('');
+
+                bar.innerHTML = `
+                    <div class="pagination-info">Showing <strong>${startIdx}&ndash;${endIdx}</strong> of <strong>${totalMatched}</strong> item(s)</div>
+                    <div class="pagination-controls">
+                        <label class="pagination-size-wrap">
+                            <span>Per page:</span>
+                            <select class="pagination-per-page" aria-label="Rows per page">
+                                ${[10, 25, 50, 100].map((n) => `<option value="${n}" ${n === perPage ? 'selected' : ''}>${n}</option>`).join('')}
+                            </select>
+                        </label>
+                        <div class="pagination-pages">
+                            <button type="button" class="pagination-btn" data-page="${currentPage - 1}" ${currentPage <= 1 ? 'disabled' : ''} aria-label="Previous page"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                            ${pageBtns}
+                            <button type="button" class="pagination-btn" data-page="${currentPage + 1}" ${currentPage >= totalPages ? 'disabled' : ''} aria-label="Next page"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                `;
+            };
+
+            const apply = (resetPage = false) => {
+                if (resetPage) currentPage = 1;
+                const allRows = Array.from(tableBody.querySelectorAll('tr'));
+                const matched = [];
+                allRows.forEach((row) => {
+                    if (!matchesRow || matchesRow(row)) {
+                        matched.push(row);
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+
+                const totalMatched = matched.length;
+                const totalPages = Math.max(1, Math.ceil(totalMatched / perPage));
+                if (currentPage > totalPages) currentPage = totalPages;
+
+                const sliceStart = (currentPage - 1) * perPage;
+                const sliceEnd = sliceStart + perPage;
+                matched.forEach((row, idx) => {
+                    row.style.display = (idx >= sliceStart && idx < sliceEnd) ? '' : 'none';
+                });
+
+                if (emptyStateId) {
+                    const emptyEl = document.getElementById(emptyStateId);
+                    if (emptyEl) emptyEl.classList.toggle('visible', totalMatched === 0);
+                }
+
+                renderBar(totalMatched, totalPages);
+            };
+
+            bar.addEventListener('click', (e) => {
+                const btn = e.target.closest('.pagination-btn[data-page]');
+                if (!btn || btn.disabled) return;
+                const targetPage = parseInt(btn.getAttribute('data-page') || '1', 10);
+                if (!isNaN(targetPage) && targetPage !== currentPage) {
+                    currentPage = Math.max(1, targetPage);
+                    apply(false);
+                    tableWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+
+            bar.addEventListener('change', (e) => {
+                const sel = e.target.closest('.pagination-per-page');
+                if (!sel) return;
+                perPage = Math.max(1, parseInt(sel.value || '10', 10));
+                apply(true);
+            });
+
+            apply(true);
+            return { refresh: apply };
         },
 
         /* ------------------------------------------------------------------
@@ -327,12 +439,14 @@
             const resetFilterBtn = document.getElementById('resetProductFiltersBtn');
             const previewBox = document.getElementById('productImagePreviews');
 
-            const filterRows = () => {
-                const q = (searchInput?.value || '').trim().toLowerCase();
-                const cat = categorySelect?.value || 'all';
-                const status = statusSelect?.value || 'all';
-
-                tableBody.querySelectorAll('tr').forEach((row) => {
+            const paginator = this.createTablePaginator({
+                tableBody,
+                emptyStateId: 'productsEmptyState',
+                defaultPerPage: 10,
+                matchesRow: (row) => {
+                    const q = (searchInput?.value || '').trim().toLowerCase();
+                    const cat = categorySelect?.value || 'all';
+                    const status = statusSelect?.value || 'all';
                     const name = (row.getAttribute('data-name') || '').toLowerCase();
                     const sku = (row.getAttribute('data-sku') || '').toLowerCase();
                     const rCat = row.getAttribute('data-category') || '';
@@ -341,15 +455,14 @@
                     const matchQ = !q || name.includes(q) || sku.includes(q);
                     const matchCat = cat === 'all' || rCat === cat;
                     const matchStatus = status === 'all' || rStatus === status;
+                    return matchQ && matchCat && matchStatus;
+                },
+            });
 
-                    row.style.display = (matchQ && matchCat && matchStatus) ? '' : 'none';
-                });
-
-                this.updateEmptyState('#productsTableBody tr', 'productsEmptyState');
-            };
+            const filterRows = (resetPage = true) => paginator.refresh(resetPage);
 
             [searchInput, categorySelect, statusSelect].forEach((el) => {
-                if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', filterRows);
+                if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => filterRows(true));
             });
 
             if (resetFilterBtn) {
@@ -357,7 +470,7 @@
                     if (searchInput) searchInput.value = '';
                     if (categorySelect) categorySelect.value = 'all';
                     if (statusSelect) statusSelect.value = 'all';
-                    filterRows();
+                    filterRows(true);
                 });
             }
 
@@ -589,7 +702,7 @@
                                 if (!res.ok || !payload.success) throw new Error(payload.message || 'Delete failed.');
                                 row.remove();
                                 this.toast(payload.message || `"${name}" deleted.`);
-                                this.updateEmptyState('#productsTableBody tr', 'productsEmptyState');
+                                filterRows(false);
                                 updateRowCountLabel();
                             } catch (err) {
                                 this.showAlert('productsAlertBox', err.message || 'Unable to delete product.', 'error');
@@ -736,6 +849,8 @@
                             }
                             this.showAlert('productsAlertBox', payload.message, 'success');
                             this.toast(payload.message);
+                            formPanel.classList.remove('active');
+                            filterRows(false);
                         } else {
                             const tr = document.createElement('tr');
                             tr.setAttribute('data-id', productObj.id);
@@ -748,10 +863,10 @@
                             tableBody.prepend(tr);
                             this.showAlert('productsAlertBox', payload.message, 'success');
                             this.toast(payload.message);
+                            formPanel.classList.remove('active');
+                            filterRows(true);
                         }
 
-                        formPanel.classList.remove('active');
-                        filterRows();
                         updateRowCountLabel();
                     } catch (err) {
                         this.showAlert('productsAlertBox', err.message || 'Unable to save product.', 'error');
@@ -948,21 +1063,23 @@
             const statusFilter = document.getElementById('reviewStatusFilter');
             const csrfEl = document.getElementById('adminRevCsrfToken');
 
-            const filterReviews = () => {
-                const q = (searchInput?.value || '').trim().toLowerCase();
-                const st = statusFilter?.value || 'all';
-                tableBody.querySelectorAll('tr').forEach((row) => {
+            const paginator = this.createTablePaginator({
+                tableBody,
+                emptyStateId: 'reviewsEmptyState',
+                defaultPerPage: 10,
+                matchesRow: (row) => {
+                    const q = (searchInput?.value || '').trim().toLowerCase();
+                    const st = statusFilter?.value || 'all';
                     const hay = row.getAttribute('data-search') || '';
                     const rSt = row.getAttribute('data-status') || '';
-                    const okQ = !q || hay.includes(q);
-                    const okSt = st === 'all' || rSt === st;
-                    row.style.display = (okQ && okSt) ? '' : 'none';
-                });
-                this.updateEmptyState('#reviewsTableBody tr', 'reviewsEmptyState');
-            };
+                    return (!q || hay.includes(q)) && (st === 'all' || rSt === st);
+                },
+            });
 
-            if (searchInput) searchInput.addEventListener('input', filterReviews);
-            if (statusFilter) statusFilter.addEventListener('change', filterReviews);
+            const filterReviews = (resetPage = true) => paginator.refresh(resetPage);
+
+            if (searchInput) searchInput.addEventListener('input', () => filterReviews(true));
+            if (statusFilter) statusFilter.addEventListener('change', () => filterReviews(true));
 
             tableBody.addEventListener('click', async (e) => {
                 const btn = e.target.closest('.btn-mod-review');
@@ -1023,21 +1140,24 @@
             const resetBtn = document.getElementById('resetOrderFiltersBtn');
             let currentStatus = 'all';
 
-            const filterOrders = () => {
-                const q = (searchInput?.value || '').trim().toLowerCase();
-                tableBody.querySelectorAll('tr').forEach((row) => {
+            const paginator = this.createTablePaginator({
+                tableBody,
+                emptyStateId: 'ordersEmptyState',
+                defaultPerPage: 10,
+                matchesRow: (row) => {
+                    const q = (searchInput?.value || '').trim().toLowerCase();
                     const oid = (row.getAttribute('data-id') || '').toLowerCase();
                     const cust = (row.getAttribute('data-customer') || '').toLowerCase();
                     const status = row.getAttribute('data-status') || '';
-
                     const matchQ = !q || oid.includes(q) || cust.includes(q);
                     const matchS = currentStatus === 'all' || status === currentStatus;
-                    row.style.display = (matchQ && matchS) ? '' : 'none';
-                });
-                this.updateEmptyState('#ordersTableBody tr', 'ordersEmptyState');
-            };
+                    return matchQ && matchS;
+                },
+            });
 
-            if (searchInput) searchInput.addEventListener('input', filterOrders);
+            const filterOrders = (resetPage = true) => paginator.refresh(resetPage);
+
+            if (searchInput) searchInput.addEventListener('input', () => filterOrders(true));
 
             filterPills.forEach((pill) => {
                 pill.addEventListener('click', () => {
@@ -1154,14 +1274,18 @@
             const searchInput = document.getElementById('customerSearch');
             const resetBtn = document.getElementById('resetCustomerSearchBtn');
 
-            const filterCustomers = () => {
-                const q = (searchInput?.value || '').trim().toLowerCase();
-                tableBody.querySelectorAll('tr').forEach((row) => {
+            const paginator = this.createTablePaginator({
+                tableBody,
+                emptyStateId: 'customersEmptyState',
+                defaultPerPage: 10,
+                matchesRow: (row) => {
+                    const q = (searchInput?.value || '').trim().toLowerCase();
                     const txt = (row.getAttribute('data-search') || '').toLowerCase();
-                    row.style.display = (!q || txt.includes(q)) ? '' : 'none';
-                });
-                this.updateEmptyState('#customersTableBody tr', 'customersEmptyState');
-            };
+                    return !q || txt.includes(q);
+                },
+            });
+
+            const filterCustomers = () => paginator.refresh(true);
 
             if (searchInput) searchInput.addEventListener('input', filterCustomers);
             if (resetBtn) {
@@ -1210,23 +1334,25 @@
             const filterPills = document.querySelectorAll('#inventoryFilters .filter-pill');
             let activeFilter = 'all';
 
-            const filterStock = () => {
-                const q = (searchInput?.value || '').trim().toLowerCase();
-                tableBody.querySelectorAll('tr').forEach((row) => {
+            const paginator = this.createTablePaginator({
+                tableBody,
+                emptyStateId: 'inventoryEmptyState',
+                defaultPerPage: 10,
+                matchesRow: (row) => {
+                    const q = (searchInput?.value || '').trim().toLowerCase();
                     const name = (row.getAttribute('data-name') || '').toLowerCase();
                     const qty = parseInt(row.getAttribute('data-stock') || '0', 10);
-
                     const matchQ = !q || name.includes(q);
                     let matchF = true;
                     if (activeFilter === 'low') matchF = (qty > 0 && qty <= 5);
                     if (activeFilter === 'out') matchF = (qty <= 0);
+                    return matchQ && matchF;
+                },
+            });
 
-                    row.style.display = (matchQ && matchF) ? '' : 'none';
-                });
-                this.updateEmptyState('#inventoryTableBody tr', 'inventoryEmptyState');
-            };
+            const filterStock = (resetPage = true) => paginator.refresh(resetPage);
 
-            if (searchInput) searchInput.addEventListener('input', filterStock);
+            if (searchInput) searchInput.addEventListener('input', () => filterStock(true));
             filterPills.forEach((pill) => {
                 pill.addEventListener('click', () => {
                     filterPills.forEach((p) => p.classList.remove('active'));
@@ -1282,19 +1408,21 @@
             let currentFilter = 'all';
             let activeMsgRow = null;
 
-            const filterMsgs = () => {
-                const q = (searchInput?.value || '').trim().toLowerCase();
-                tableBody.querySelectorAll('tr').forEach((row) => {
+            const paginator = this.createTablePaginator({
+                tableBody,
+                emptyStateId: 'messagesEmptyState',
+                defaultPerPage: 10,
+                matchesRow: (row) => {
+                    const q = (searchInput?.value || '').trim().toLowerCase();
                     const txt = (row.getAttribute('data-search') || '').toLowerCase();
                     const status = row.getAttribute('data-status') || '';
-                    const matchQ = !q || txt.includes(q);
-                    const matchF = currentFilter === 'all' || status === currentFilter;
-                    row.style.display = (matchQ && matchF) ? '' : 'none';
-                });
-                this.updateEmptyState('#messagesTableBody tr', 'messagesEmptyState');
-            };
+                    return (!q || txt.includes(q)) && (currentFilter === 'all' || status === currentFilter);
+                },
+            });
 
-            if (searchInput) searchInput.addEventListener('input', filterMsgs);
+            const filterMsgs = (resetPage = true) => paginator.refresh(resetPage);
+
+            if (searchInput) searchInput.addEventListener('input', () => filterMsgs(true));
             filterPills.forEach((p) => {
                 p.addEventListener('click', () => {
                     filterPills.forEach((b) => b.classList.remove('active'));
