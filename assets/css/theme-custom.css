@@ -358,7 +358,6 @@ img {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 70px;
     /* max-width: var(--site-max-width); */
     margin: 0 auto;
     padding: 0 32px;
@@ -444,8 +443,8 @@ img {
 .site-header .site-logo-wrap .site-logo-img,
 .site-header img.site-logo-img,
 .site-logo-img {
-    height: 54px !important;
-    max-height: 54px !important;
+    height: 100px !important;
+    max-height: 100px !important;
     width: auto !important;
     max-width: 100%;
     display: block;
@@ -661,8 +660,8 @@ img {
 .site-footer .footer-logo-wrap .footer-logo-img,
 .site-footer img.footer-logo-img,
 .footer-logo-img {
-    height: 82px !important;
-    max-height: 82px !important;
+    height: 133px !important;
+    max-height: 133px !important;
     width: auto !important;
     margin: 0 auto;
     display: block;

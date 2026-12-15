@@ -65,10 +65,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin Sign In – <?= e_admin(ADMIN_SITE_NAME) ?> Atelier</title>
 
-    <link rel="shortcut icon" href="../assets/images/favicons/cropped-favicon-32x32.png?v=2" type="image/png" />
-    <link rel="icon" href="../assets/images/favicons/cropped-favicon-32x32.png?v=2" sizes="32x32" type="image/png" />
-    <link rel="icon" href="../assets/images/favicons/cropped-favicon-192x192.png?v=2" sizes="192x192" type="image/png" />
-    <link rel="apple-touch-icon" href="../assets/images/favicons/cropped-favicon-180x180.png?v=2" />
+    <link rel="shortcut icon" href="../assets/images/favicons/cropped-favicon-32x32.png?v=3" type="image/png" />
+    <link rel="icon" href="../assets/images/favicons/cropped-favicon-32x32.png?v=3" sizes="32x32" type="image/png" />
+    <link rel="icon" href="../assets/images/favicons/cropped-favicon-192x192.png?v=3" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="../assets/images/favicons/cropped-favicon-180x180.png?v=3" />
 
     <link rel="stylesheet" href="../assets/css/montserrat.css" media="all" />
     <link rel="stylesheet" href="../assets/css/sortsmillgoudy.css" media="all" />
@@ -206,7 +206,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body class="admin-login-shell">
     <main class="admin-login-card" role="main">
         <header class="admin-login-header">
-            <img src="../assets/icons/logo.png?v=3" alt="<?= e_admin(ADMIN_SITE_NAME) ?>" class="admin-login-logo" />
+            <img src="../assets/icons/logo.png?v=4" alt="<?= e_admin(ADMIN_SITE_NAME) ?>" class="admin-login-logo" />
             <span class="admin-login-badge"><?= e_admin(ADMIN_BRAND_SUBTITLE) ?></span>
             <h1 class="admin-login-title">Administrator Sign In</h1>
             <p class="admin-login-subtitle">Authorized personnel only. Protected by role-based access control.</p>

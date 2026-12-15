@@ -20,10 +20,10 @@ $body_class = $body_class ?? '';
     <meta name="robots" content="max-image-preview:large" />
 
     <!-- Favicons -->
-    <link rel="shortcut icon" href="<?= $base_path ?>assets/images/favicons/cropped-favicon-32x32.png?v=2" type="image/png" />
-    <link rel="icon" href="<?= $base_path ?>assets/images/favicons/cropped-favicon-32x32.png?v=2" sizes="32x32" type="image/png" />
-    <link rel="icon" href="<?= $base_path ?>assets/images/favicons/cropped-favicon-192x192.png?v=2" sizes="192x192" type="image/png" />
-    <link rel="apple-touch-icon" href="<?= $base_path ?>assets/images/favicons/cropped-favicon-180x180.png?v=2" />
+    <link rel="shortcut icon" href="<?= $base_path ?>assets/images/favicons/cropped-favicon-32x32.png?v=3" type="image/png" />
+    <link rel="icon" href="<?= $base_path ?>assets/images/favicons/cropped-favicon-32x32.png?v=3" sizes="32x32" type="image/png" />
+    <link rel="icon" href="<?= $base_path ?>assets/images/favicons/cropped-favicon-192x192.png?v=3" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="<?= $base_path ?>assets/images/favicons/cropped-favicon-180x180.png?v=3" />
 
     <!-- Typography & Fonts -->
     <link rel="stylesheet" href="<?= $base_path ?>assets/css/montserrat.css" media="all" />
