@@ -41,6 +41,8 @@ $base_path = $base_path ?? './';
 <script id="smartmenus-js" src="<?= $base_path ?>assets/js/jquery.smartmenus.min.js" defer></script>
 <script id="elementor-webpack-runtime-js" src="<?= $base_path ?>assets/js/webpack.runtime.min.js" defer></script>
 <script id="elementor-frontend-modules-js" src="<?= $base_path ?>assets/js/frontend-modules.min.js" defer></script>
+<script id="elementor-chunks-shim-js" src="<?= $base_path ?>assets/js/elementor-chunks-shim.js" defer></script>
+<script id="elementor-dialog-shim-js" src="<?= $base_path ?>assets/lib/dialog/dialog.min.js" defer></script>
 <script id="jquery-ui-core-js-before">
     jQuery.uiBackCompat = true;
 </script>

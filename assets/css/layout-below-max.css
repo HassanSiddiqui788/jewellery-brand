@@ -458,4 +458,3 @@ body.admin-bar.dialog-prevent-scroll {
 .elementor-widget-nav-menu.vamtam-has-mobile-menu-max-height nav.elementor-nav-menu--dropdown > ul {
   max-height: calc(var(--vamtam-mobile-menu-max-height, 80vh) - var(--wp-admin--admin-bar--height, 0px));
 }
-/*# sourceMappingURL=layout-below-max.css.map */
