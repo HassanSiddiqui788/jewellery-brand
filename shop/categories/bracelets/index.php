@@ -36,6 +36,9 @@ $products = get_catalog_products('bracelets');
                         <div class="home-product-info">
                             <h3 class="home-product-title"><?= e($prod->name) ?></h3>
                             <div class="home-product-price"><?= format_price($prod->effectivePrice()) ?></div>
+                            <?php if (!empty($prod->description)): ?>
+                                <p style="font-size: 11.5px; line-height: 1.5; color: #69727D; margin: 6px 0 8px;"><?= nl2br(e($prod->description)) ?></p>
+                            <?php endif; ?>
                             <div class="home-product-meta"><?= e($prod->categoryName ?? 'Bracelets') ?> &bull; handcrafted</div>
                         </div>
                     </a>

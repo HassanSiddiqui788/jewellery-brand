@@ -13,7 +13,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 // Fetch active products dynamically from MySQL database (with search support)
 $search_query = isset($_GET['q']) ? trim((string)$_GET['q']) : (isset($_GET['s']) ? trim((string)$_GET['s']) : '');
-$products = get_catalog_products(null, 24, $search_query !== '' ? $search_query : null);
+$products = get_catalog_products(null, 100, $search_query !== '' ? $search_query : null);
 ?>
 
 <main id="main-content" class="site-main">

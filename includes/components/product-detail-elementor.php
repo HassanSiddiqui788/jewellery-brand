@@ -129,7 +129,7 @@ $demo_gallery = get_product_demo_gallery(
                                         </div>
                                         <div class="elementor-element elementor-element-437b28b elementor-widget elementor-widget-text-editor" data-id="437b28b" data-element_type="widget" data-e-type="widget" data-widget_type="text-editor.default">
                                             <div class="elementor-widget-container">
-                                                <?= e($description_text) ?>
+                                                <?= nl2br(e($description_text)) ?>
                                             </div>
                                         </div>
                                         <div class="elementor-element elementor-element-e8c4a0c elementor-widget elementor-widget-heading" data-id="e8c4a0c" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">

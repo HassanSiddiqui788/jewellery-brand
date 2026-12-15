@@ -90,7 +90,7 @@ if (!function_exists('format_price')) {
  * @return list<\App\Models\Product>
  */
 if (!function_exists('get_catalog_products')) {
-    function get_catalog_products(?string $categorySlug = null, int $limit = 24, ?string $search = null): array {
+    function get_catalog_products(?string $categorySlug = null, int $limit = 100, ?string $search = null): array {
         try {
             $app = \Core\Application::getInstance();
             if ($app) {
