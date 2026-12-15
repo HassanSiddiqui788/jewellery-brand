@@ -232,154 +232,95 @@ if (!function_exists('get_catalog_product_by_slug')) {
 }
 
 /**
- * Load centralized temporary demo product image mapping (never touches MySQL).
- *
- * @return array<string, mixed>
+ * Returns canonical URL for a product detail page (database-driven dynamic route)
  */
-if (!function_exists('get_demo_image_config')) {
-    function get_demo_image_config(): array {
-        static $cached = null;
-        if (is_array($cached)) {
-            return $cached;
-        }
-        $configFile = __DIR__ . '/../config/demo_product_images.php';
-        if (is_file($configFile)) {
-            $loaded = require $configFile;
-            if (is_array($loaded)) {
-                $cached = $loaded;
-                return $cached;
-            }
-        }
-        $cached = [
-            'base_dir' => 'assets/images/demo-products/',
-            'by_id' => [],
-            'by_slug' => [],
-            'gallery_by_slug' => [],
-            'by_category' => [],
-            'default' => 'western-layered-necklace.jpg',
-        ];
-        return $cached;
+if (!function_exists('product_url')) {
+    function product_url(string $slug, ?string $base = null): string {
+        return site_url('shop/product/view.php?slug=' . rawurlencode(trim($slug)), $base);
     }
 }
 
 /**
- * Resolve consistent demo product image path relative to site root.
- * Uses Product ID -> Product Slug -> Category Slug -> Default fallback.
- *
- * @param int|object|array|null $product Product model, row array, integer ID, or null
- * @param string|null $categorySlug Optional category slug override
+ * Returns canonical URL for a category page
  */
-if (!function_exists('get_product_demo_image')) {
-    function get_product_demo_image(int|object|array|null $product = null, ?string $categorySlug = null): string {
-        $cfg = get_demo_image_config();
-        $baseDir = rtrim((string) ($cfg['base_dir'] ?? 'assets/images/demo-products/'), '/') . '/';
-        $byId = (array) ($cfg['by_id'] ?? []);
-        $bySlug = (array) ($cfg['by_slug'] ?? []);
-        $byCategory = (array) ($cfg['by_category'] ?? []);
-        $defaultFile = (string) ($cfg['default'] ?? 'western-layered-necklace.jpg');
+if (!function_exists('category_url')) {
+    function category_url(string $slug, ?string $base = null): string {
+        $clean = trim($slug);
+        if ($clean !== '' && is_file(dirname(__DIR__) . '/shop/categories/' . $clean . '/index.php')) {
+            return site_url('shop/categories/' . rawurlencode($clean) . '/index.php', $base);
+        }
+        return site_url('shop/categories/view.php?slug=' . rawurlencode($clean), $base);
+    }
+}
 
-        $id = null;
-        $slug = null;
-        $cat = $categorySlug;
-        $dbMainImage = null;
-
-        if (is_int($product)) {
-            $id = $product;
-        } elseif (is_object($product)) {
-            $id = isset($product->id) ? (int) $product->id : null;
-            $slug = isset($product->slug) ? (string) $product->slug : null;
-            $cat = $cat ?? (isset($product->categorySlug) ? (string) $product->categorySlug : (isset($product->categoryName) ? strtolower((string) $product->categoryName) : null));
-            $dbMainImage = isset($product->mainImage) ? (string) $product->mainImage : null;
+/**
+ * Resolve product main image path strictly from database record (`products.main_image`).
+ *
+ * @param object|array|null $product Product model or associative row
+ */
+if (!function_exists('get_product_main_image')) {
+    function get_product_main_image(object|array|null $product = null): string {
+        $dbMainImage = '';
+        if (is_object($product)) {
+            $dbMainImage = isset($product->mainImage) ? (string) $product->mainImage : '';
         } elseif (is_array($product)) {
-            $id = isset($product['id']) ? (int) $product['id'] : null;
-            $slug = isset($product['slug']) ? (string) $product['slug'] : (isset($product['product_slug']) ? (string) $product['product_slug'] : null);
-            $cat = $cat ?? (isset($product['category_slug']) ? (string) $product['category_slug'] : null);
-            $dbMainImage = isset($product['main_image']) ? (string) $product['main_image'] : null;
+            $dbMainImage = isset($product['main_image']) ? (string) $product['main_image'] : '';
         }
 
-        // Prefer actual uploaded/stored database image paths over demo fallbacks
-        if ($dbMainImage !== null && $dbMainImage !== '') {
-            $cleanDbPath = ltrim($dbMainImage, '/');
-            if (strpos($cleanDbPath, 'assets/images/2020/') !== 0 && is_file(dirname(__DIR__) . '/' . $cleanDbPath)) {
-                return $cleanDbPath;
-            }
+        $cleanDbPath = ltrim(trim($dbMainImage), '/');
+        if (strpos($cleanDbPath, 'images/') === 0) {
+            $cleanDbPath = 'assets/' . $cleanDbPath;
+        }
+        if ($cleanDbPath !== '' && is_file(dirname(__DIR__) . '/' . $cleanDbPath)) {
+            return $cleanDbPath;
         }
 
-        $filename = null;
-        if ($id !== null && isset($byId[$id])) {
-            $filename = (string) $byId[$id];
-        } elseif ($slug !== null && $slug !== '' && isset($bySlug[strtolower($slug)])) {
-            $filename = (string) $bySlug[strtolower($slug)];
-        } elseif ($cat !== null && $cat !== '' && isset($byCategory[strtolower($cat)])) {
-            $filename = (string) $byCategory[strtolower($cat)];
-        }
-
-        if ($filename !== null && $filename !== '') {
-            $candidate = $baseDir . ltrim($filename, '/');
-            if (is_file(dirname(__DIR__) . '/' . $candidate)) {
-                return $candidate;
-            }
-        }
-
-        $defaultCandidate = $baseDir . ltrim($defaultFile, '/');
-        if (is_file(dirname(__DIR__) . '/' . $defaultCandidate)) {
-            return $defaultCandidate;
-        }
-
-        return $dbMainImage ?: $defaultCandidate;
+        return 'assets/icons/logo.png?v=4';
     }
 }
 
 /**
- * Resolve ordered demo/product gallery image paths for a product detail page.
+ * Resolve ordered product gallery image paths strictly from MySQL (`product_images` + `products.main_image`).
  *
  * @return list<string>
  */
-if (!function_exists('get_product_demo_gallery')) {
-    function get_product_demo_gallery(string $slug, ?int $productId = null, ?string $categorySlug = null, int|object|array|null $product = null): array {
-        $cfg = get_demo_image_config();
-        $baseDir = rtrim((string) ($cfg['base_dir'] ?? 'assets/images/demo-products/'), '/') . '/';
-        $galleries = (array) ($cfg['gallery_by_slug'] ?? []);
-        $key = strtolower(trim($slug));
+if (!function_exists('get_product_gallery')) {
+    function get_product_gallery(?int $productId = null, object|array|null $product = null): array {
+        $resolved = [];
 
-        $target = $product ?? ($productId ?? ['slug' => $slug, 'category_slug' => $categorySlug]);
-        $primary = get_product_demo_image($target, $categorySlug);
-        $resolved = [$primary];
-
-        // 1. Load additional database-stored images from `product_images` if available
-        $pid = $productId ?? (is_object($product) ? ($product->id ?? null) : null);
-        if ($pid !== null && (int) $pid > 0) {
+        $pid = $productId ?? (is_object($product) ? (isset($product->id) ? (int) $product->id : null) : (is_array($product) && isset($product['id']) ? (int) $product['id'] : null));
+        if ($pid !== null && $pid > 0) {
             try {
                 $app = \Core\Application::getInstance();
                 if ($app) {
                     $pdo = $app->make(\Core\Database\Connection::class)->pdo();
                     $stmt = $pdo->prepare('SELECT image_path FROM product_images WHERE product_id = :pid ORDER BY is_main DESC, sort_order ASC, id ASC');
-                    $stmt->execute([':pid' => (int) $pid]);
+                    $stmt->execute([':pid' => $pid]);
                     $dbImages = $stmt->fetchAll(\PDO::FETCH_COLUMN);
                     foreach ($dbImages as $imgPath) {
-                        $clean = ltrim((string) $imgPath, '/');
+                        $clean = ltrim(trim((string) $imgPath), '/');
+                        if (strpos($clean, 'images/') === 0) {
+                            $clean = 'assets/' . $clean;
+                        }
                         if ($clean !== '' && !in_array($clean, $resolved, true) && is_file(dirname(__DIR__) . '/' . $clean)) {
                             $resolved[] = $clean;
                         }
                     }
                 }
             } catch (\Throwable $e) {
-                // Fall back to config gallery cleanly
+                if (function_exists('app_logger')) {
+                    app_logger()->warning('Failed loading product_images', ['product_id' => $pid, 'error' => $e->getMessage()]);
+                }
             }
         }
 
-        // 2. Merge static demo gallery entries if configured
-        if (isset($galleries[$key]) && is_array($galleries[$key])) {
-            foreach ($galleries[$key] as $file) {
-                $cleanFile = ltrim((string) $file, '/');
-                $directPath = $cleanFile;
-                $demoPath = $baseDir . $cleanFile;
-                $chosen = is_file(dirname(__DIR__) . '/' . $directPath) ? $directPath : $demoPath;
+        $primary = get_product_main_image($product);
+        if ($primary !== 'assets/icons/logo.png?v=4' && !in_array($primary, $resolved, true)) {
+            array_unshift($resolved, $primary);
+        }
 
-                if (!in_array($chosen, $resolved, true) && is_file(dirname(__DIR__) . '/' . $chosen)) {
-                    $resolved[] = $chosen;
-                }
-            }
+        if (empty($resolved)) {
+            $resolved[] = $primary;
         }
 
         return $resolved;

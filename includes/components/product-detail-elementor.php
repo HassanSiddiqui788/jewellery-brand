@@ -22,13 +22,8 @@ $rating_avg = $db_product ? (float) $db_product->ratingAvg : 0.0;
 $review_count = $db_product ? (int) $db_product->reviewCount : 0;
 $approved_reviews = $product_id > 0 ? get_product_reviews($product_id, 50) : [];
 
-$demo_gallery = get_product_demo_gallery(
-    $product_slug,
-    $product_id > 0 ? $product_id : null,
-    $cat_slug,
-    $db_product ?? null
-);
-$main_gallery_url = $base_path . e($demo_gallery[0] ?? 'assets/images/demo-products/western-layered-necklace.jpg');
+$demo_gallery = get_product_gallery($product_id, $db_product ?? null);
+$main_gallery_url = $base_path . e($demo_gallery[0] ?? 'assets/icons/logo.png?v=4');
 $review_csrf = '';
 try {
     $appInst = \Core\Application::getInstance();
@@ -83,7 +78,7 @@ try {
                                             <div class="elementor-widget-container">
                                                 <div class="product_meta">
                                                     <span class="posted_in detail-container">
-                                                        <span class="detail-content"><a href="<?= $base_path ?>shop/categories/<?= e($cat_slug) ?>/index.php" rel="tag"><?= e($cat_name) ?></a></span>
+                                                        <span class="detail-content"><a href="<?= e(category_url($cat_slug)) ?>" rel="tag"><?= e($cat_name) ?></a></span>
                                                     </span>
                                                 </div>
                                             </div>
@@ -305,13 +300,13 @@ try {
                                     <ul class="products elementor-grid vamtam-wc columns-3" style="display:flex; flex-wrap:wrap; gap:24px; list-style:none; padding:0; margin:24px 0 0 0;">
                                         <?php foreach ($related_products as $rp): ?>
                                         <li class="product type-product" style="flex:1; min-width:240px; max-width:340px; margin-bottom:20px;">
-                                            <a href="<?= $base_path ?>shop/product/<?= e($rp->slug) ?>/index.php" class="woocommerce-LoopProduct-link woocommerce-loop-product__link" style="display:block; text-decoration:none;">
+                                            <a href="<?= e(product_url($rp->slug)) ?>" class="woocommerce-LoopProduct-link woocommerce-loop-product__link" style="display:block; text-decoration:none;">
                                                 <div style="background:#FAF8F5; border-radius:8px; overflow:hidden; aspect-ratio:420/583;">
-                                                    <img width="840" height="1120" src="<?= $base_path ?><?= e(get_product_demo_image($rp)) ?>" class="attachment-woocommerce_thumbnail size-woocommerce_thumbnail" alt="<?= e($rp->name) ?>" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                                                    <img width="840" height="1120" src="<?= $base_path ?><?= e(get_product_main_image($rp)) ?>" class="attachment-woocommerce_thumbnail size-woocommerce_thumbnail" alt="<?= e($rp->name) ?>" style="width:100%; height:100%; object-fit:cover; display:block;" />
                                                 </div>
                                             </a>
                                             <div class="vamtam-product-content" style="padding-top:14px; text-align:left;">
-                                                <a href="<?= $base_path ?>shop/product/<?= e($rp->slug) ?>/index.php" class="woocommerce-LoopProduct-link woocommerce-loop-product__link" style="text-decoration:none; color:inherit;">
+                                                <a href="<?= e(product_url($rp->slug)) ?>" class="woocommerce-LoopProduct-link woocommerce-loop-product__link" style="text-decoration:none; color:inherit;">
                                                     <h2 class="woocommerce-loop-product__title" style="font-family:'Sorts Mill Goudy', serif; font-size:18px; margin:0 0 6px 0; color:#051F34;"><?= e($rp->name) ?></h2>
                                                     <span class="price" style="font-family:'Montserrat', sans-serif; font-size:15px; font-weight:600; color:#051F34;">
                                                         <span class="woocommerce-Price-amount amount"><?= format_price($rp->effectivePrice()) ?></span>

@@ -10,6 +10,7 @@ $current_page = 'collections';
 require_once __DIR__ . '/../../../includes/header.php';
 
 // Fetch active necklaces dynamically from MySQL database
+$all_categories = get_catalog_categories();
 $products = get_catalog_products('necklaces');
 ?>
 
@@ -19,9 +20,9 @@ $products = get_catalog_products('necklaces');
         <p class="about-page-subtitle">Sculptural pendants, layered chains, and handcrafted statement necklaces.</p>
         <div class="site-category-pills">
             <a href="<?= $base_path ?>shop/index.php">All Pieces</a>
-            <a href="<?= $base_path ?>shop/categories/necklaces/index.php" class="active">Necklaces</a>
-            <a href="<?= $base_path ?>shop/categories/bracelets/index.php">Bracelets</a>
-            <a href="<?= $base_path ?>shop/categories/earrings/index.php">Earrings</a>
+            <?php foreach ($all_categories as $cat): ?>
+                <a href="<?= e(category_url($cat->slug)) ?>" class="<?= strtolower($cat->slug) === 'necklaces' ? 'active' : '' ?>"><?= e($cat->name) ?></a>
+            <?php endforeach; ?>
         </div>
     </header>
 
@@ -29,9 +30,9 @@ $products = get_catalog_products('necklaces');
         <div class="home-products-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
             <?php if (!empty($products)): ?>
                 <?php foreach ($products as $prod): ?>
-                    <a href="<?= $base_path ?>shop/product/<?= esc_attr($prod->slug) ?>/index.php" class="home-product-card">
+                    <a href="<?= e(product_url($prod->slug)) ?>" class="home-product-card">
                         <div class="home-product-thumb">
-                            <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image($prod)) ?>" alt="<?= esc_attr($prod->name) ?>" loading="lazy">
+                            <img src="<?= $base_path ?><?= esc_attr(get_product_main_image($prod)) ?>" alt="<?= esc_attr($prod->name) ?>" loading="lazy">
                         </div>
                         <div class="home-product-info">
                             <h3 class="home-product-title"><?= e($prod->name) ?></h3>
@@ -42,26 +43,7 @@ $products = get_catalog_products('necklaces');
                     </a>
                 <?php endforeach; ?>
             <?php else: ?>
-                <a href="<?= $base_path ?>shop/product/splash-golden-necklace/index.php" class="home-product-card">
-                    <div class="home-product-thumb">
-                        <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image(1, 'necklaces')) ?>" alt="Splash Golden Necklace" loading="lazy">
-                    </div>
-                    <div class="home-product-info">
-                        <h3 class="home-product-title">Splash Golden Necklace</h3>
-                        <div class="home-product-price">Rs. 28,500</div>
-                        <div class="home-product-meta">necklaces &bull; handcrafted</div>
-                    </div>
-                </a>
-                <a href="<?= $base_path ?>shop/product/exuberant-golden-necklace/index.php" class="home-product-card">
-                    <div class="home-product-thumb">
-                        <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image(2, 'necklaces')) ?>" alt="Exuberant Golden Necklace" loading="lazy">
-                    </div>
-                    <div class="home-product-info">
-                        <h3 class="home-product-title">Exuberant Golden Necklace</h3>
-                        <div class="home-product-price">Rs. 24,900</div>
-                        <div class="home-product-meta">necklaces &bull; handcrafted</div>
-                    </div>
-                </a>
+                <p style="grid-column: 1 / -1; text-align: center; padding: 50px 20px; color: #69727D; font-size: 14px;">No active necklaces are currently available.</p>
             <?php endif; ?>
         </div>
     </div>

@@ -52,8 +52,7 @@ try {
     // If DB read fails, fall through
 }
 
-$sampleOrders = get_sample_orders();
-$orders = !empty($dbOrders) ? array_merge($dbOrders, $sampleOrders) : $sampleOrders;
+$orders = $dbOrders;
 
 require_once __DIR__ . '/includes/header.php';
 ?>

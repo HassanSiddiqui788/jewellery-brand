@@ -5,10 +5,31 @@
 require_once __DIR__ . '/includes/config.php';
 
 $page_title = 'Inventory';
-$page_subtitle = 'Stock Levels & Replenishment';
+$page_subtitle = 'Stock Levels & Replenishment (Live Database)';
 $active_nav = 'inventory';
 
-$products = get_sample_products();
+$products = [];
+try {
+    $pdo = admin_db_pdo();
+    $rows = $pdo->query(
+        'SELECT p.id, p.product_name AS name, p.main_image, p.stock_quantity AS stock, c.category_name AS category
+         FROM products p
+         LEFT JOIN categories c ON c.id = p.category_id
+         ORDER BY p.id DESC'
+    )->fetchAll(\PDO::FETCH_ASSOC);
+    foreach ($rows as $r) {
+        $products[] = [
+            'id'       => (int) $r['id'],
+            'sku'      => 'JW-' . (int) $r['id'],
+            'name'     => (string) $r['name'],
+            'category' => (string) ($r['category'] ?? 'Jewellery'),
+            'stock'    => (int) $r['stock'],
+            'images'   => [!empty($r['main_image']) ? (string) $r['main_image'] : 'assets/icons/logo.png?v=4'],
+        ];
+    }
+} catch (\Throwable $e) {
+    $products = [];
+}
 
 $total_skus = count($products);
 $low_count = count(array_filter($products, fn($p) => $p['stock'] > 0 && $p['stock'] <= 5));
@@ -17,6 +38,7 @@ $healthy_count = $total_skus - $low_count - $out_count;
 
 require_once __DIR__ . '/includes/header.php';
 ?>
+<input type="hidden" id="adminInvCsrfToken" value="<?= e_admin(\App\Services\AdminAuthService::csrfToken()) ?>" />
 
 <!-- Stock Summary Strip -->
 <section class="kpi-grid">
@@ -90,7 +112,7 @@ require_once __DIR__ . '/includes/header.php';
                     $cls = ($qty <= 0) ? 'badge-danger' : (($qty <= 5) ? 'badge-warning' : 'badge-success');
                     $lbl = ($qty <= 0) ? 'Out of Stock' : (($qty <= 5) ? 'Low Stock' : 'Healthy');
                 ?>
-                    <tr data-name="<?= e_admin($prod['name']) ?>" data-stock="<?= $qty ?>">
+                    <tr data-id="<?= (int) $prod['id'] ?>" data-name="<?= e_admin($prod['name']) ?>" data-stock="<?= $qty ?>">
                         <td>
                             <div class="table-product-cell">
                                 <img src="<?= e_admin(admin_asset_img($prod['images'][0] ?? '')) ?>" alt="<?= e_admin($prod['name']) ?>" class="table-thumb" />

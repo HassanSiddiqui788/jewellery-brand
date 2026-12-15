@@ -74,7 +74,7 @@ try {
             array_unshift($gallery, $mainPath);
         }
         if (empty($gallery)) {
-            $gallery = ['assets/images/demo-products/western-layered-necklace.jpg'];
+            $gallery = ['assets/icons/logo.png?v=4'];
         }
 
         $dbProducts[] = [
@@ -93,15 +93,11 @@ try {
             'rating_avg'     => round((float) $p['rating_avg'], 1),
             'review_count'   => (int) $p['review_count'],
             'images'         => $gallery,
-            'url'            => '../shop/product/' . (string) $p['product_slug'] . '/index.php',
+            'url'            => '../shop/product/view.php?slug=' . rawurlencode((string) $p['product_slug']),
         ];
     }
 } catch (\Throwable $e) {
-    // Graceful fallback
-}
-
-if (empty($categories)) {
-    $categories = get_sample_categories();
+    // Database query failed
 }
 $products = $dbProducts;
 

@@ -23,9 +23,9 @@ DirectoryIndex index.php index.html
 
     # Shop & Collections
     RewriteRule ^collections/?$ shop/collections/index.php [R=301,L]
-    RewriteRule ^product/([^/]+)/?$ shop/product/$1/index.php [R=301,L]
-    RewriteRule ^product-category/([^/]+)/?$ shop/categories/$1/index.php [R=301,L]
-    RewriteRule ^product-tag/([^/]+)/?$ shop/tags/$1/index.php [R=301,L]
+    RewriteRule ^product/([^/]+)/?$ shop/product/view.php?slug=$1 [R=301,L]
+    RewriteRule ^product-category/([^/]+)/?$ shop/categories/view.php?slug=$1 [R=301,L]
+    RewriteRule ^shop/product/([^/]+)/?(index\.php)?$ shop/product/view.php?slug=$1 [L,QSA]
 
     # Informational Pages
     RewriteRule ^our-story/?$ pages/about.php [R=301,L]
@@ -47,6 +47,7 @@ DirectoryIndex index.php index.html
     # --------------------------------------------------------------------------
     # 2. Legacy Asset Fallbacks (Safety net for external hotlinks)
     # --------------------------------------------------------------------------
+    RewriteRule ^images/(.*)$ assets/images/$1 [L]
     RewriteRule ^wp-content/uploads/2020/(.*)$ assets/images/2020/$1 [L]
     RewriteRule ^wp-content/uploads/2024/(.*)$ assets/images/2024/$1 [L]
     RewriteRule ^wp-content/uploads/2020/05/logo\.svg$ assets/icons/logo.svg [L]

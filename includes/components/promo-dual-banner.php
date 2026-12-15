@@ -27,7 +27,7 @@ $base_path = $base_path ?? './';
                 <h2 class="promo-banner-title">Unique<br>Engagement<br>Rings</h2>
                 <p class="promo-banner-desc">From special antique diamonds to<br class="promo-br-desktop"> one-of-a-kind colored gemstones</p>
                 <div class="promo-banner-action">
-                    <a href="<?= htmlspecialchars($base_path . 'shop/categories/rings/index.php', ENT_QUOTES, 'UTF-8') ?>" class="promo-banner-btn">Shop Now</a>
+                    <a href="<?= htmlspecialchars($base_path . 'shop/collections/index.php', ENT_QUOTES, 'UTF-8') ?>" class="promo-banner-btn">Shop Now</a>
                 </div>
             </div>
         </article>

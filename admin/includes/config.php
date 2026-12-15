@@ -1,11 +1,9 @@
 <?php
 /**
  * Admin Panel Configuration & Helpers
- * Lorem Ipsum Luxury Jewellery Store — Admin Studio
+ * JARWAYA JEWELS — Admin Studio
  *
- * NOTE: Designed as a self-contained admin UI layer matching the storefront
- * theme. Does not open or override the database connection; sample preview
- * data is loaded strictly from admin/data/sample-data.php.
+ * Connected strictly to the live jewels_db MySQL database via admin_db_pdo().
  */
 
 if (!defined('ADMIN_APP')) {
@@ -141,13 +139,15 @@ function admin_currency($amount) {
  */
 function admin_asset_img($path) {
     if (empty($path)) {
-        return '../assets/images/demo-products/western-layered-necklace.jpg';
+        return '../assets/icons/logo.png?v=4';
     }
     if (strpos($path, 'http') === 0 || strpos($path, '../') === 0 || strpos($path, 'data:') === 0) {
         return $path;
     }
-    return '../' . ltrim($path, '/');
+    $clean = ltrim((string) $path, '/');
+    if (strpos($clean, 'images/') === 0) {
+        $clean = 'assets/' . $clean;
+    }
+    return '../' . $clean;
 }
-
-require_once __DIR__ . '/../data/sample-data.php';
 

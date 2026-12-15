@@ -121,9 +121,7 @@ if (!empty($_FILES['image']) && (int) ($_FILES['image']['error'] ?? UPLOAD_ERR_N
     }
 }
 
-if ($catImage === '') {
-    $catImage = 'assets/images/demo-products/western-layered-necklace.jpg';
-}
+// Category image remains empty until uploaded in Admin Panel (display layer renders cleanly)
 
 if ($existing) {
     $upd = $pdo->prepare('UPDATE categories SET category_name = :n, description = :d, category_image = :img, status = :s WHERE id = :id');

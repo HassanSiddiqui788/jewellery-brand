@@ -75,7 +75,7 @@ require_once __DIR__ . '/includes/header.php';
                     data-status="<?= e_admin($st) ?>"
                     data-search="<?= e_admin(strtolower(($rev['product_name'] ?? '') . ' ' . $rev['reviewer_name'] . ' ' . $rev['review_text'])) ?>">
                     <td>
-                        <a href="../shop/product/<?= e_admin((string) $rev['product_slug']) ?>/index.php" target="_blank" rel="noopener" class="table-primary-text" style="text-decoration:none;">
+                        <a href="../shop/product/view.php?slug=<?= e_admin(rawurlencode((string) $rev['product_slug'])) ?>" target="_blank" rel="noopener" class="table-primary-text" style="text-decoration:none;">
                             <?= e_admin((string) ($rev['product_name'] ?? ('Product #' . $rev['product_id']))) ?>
                         </a>
                     </td>

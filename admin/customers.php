@@ -8,7 +8,36 @@ $page_title = 'Customers';
 $page_subtitle = 'Client Directory & Purchase History';
 $active_nav = 'customers';
 
-$customers = get_sample_customers();
+$customers = [];
+try {
+    $pdo = admin_db_pdo();
+    $rows = $pdo->query(
+        'SELECT COALESCE(MAX(customer_name), "Guest") AS name,
+                customer_email AS email,
+                COALESCE(MAX(customer_phone), "") AS phone,
+                COALESCE(MAX(city), "") AS city,
+                MIN(created_at) AS joined,
+                COUNT(*) AS orders_count,
+                COALESCE(SUM(total_amount), 0) AS total_spent
+         FROM orders
+         WHERE customer_email IS NOT NULL AND customer_email != ""
+         GROUP BY customer_email
+         ORDER BY MAX(created_at) DESC'
+    )->fetchAll(\PDO::FETCH_ASSOC);
+    foreach ($rows as $r) {
+        $customers[] = [
+            'name'         => (string) $r['name'],
+            'email'        => (string) $r['email'],
+            'phone'        => (string) $r['phone'],
+            'city'         => (string) $r['city'],
+            'joined'       => date('Y-m-d', strtotime((string) $r['joined'])),
+            'orders_count' => (int) $r['orders_count'],
+            'total_spent'  => (float) $r['total_spent'],
+        ];
+    }
+} catch (\Throwable $e) {
+    $customers = [];
+}
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -20,7 +49,7 @@ require_once __DIR__ . '/includes/header.php';
         <input type="text" id="customerSearch" class="search-input" placeholder="Search customer by name, email, or phone..." />
     </div>
 
-    <span class="table-sub-text"><?= count($customers) ?> registered clients in preview</span>
+    <span class="table-sub-text"><?= count($customers) ?> customer profile(s) in database</span>
 </div>
 
 <!-- Customers Table Card -->

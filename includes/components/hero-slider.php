@@ -8,7 +8,7 @@ $base_path = $base_path ?? './';
 
 $hero_slides = [
     [
-        'image' => $base_path . 'images/home-banner-images/revslider_1.jpg',
+        'image' => $base_path . 'assets/images/home-banner-images/revslider_1.jpg',
         'eyebrow' => 'JARWAYA JEWELS & bull FINE HEIRLOOMS',
         'title' => 'The Art of<br>Pure Distinction',
         'desc' => 'Discover handcrafted necklaces, bracelets, and earrings shaped with sculptural elegance and enduring allure.',
@@ -16,7 +16,7 @@ $hero_slides = [
         'btn_link' => $base_path . 'shop/collections/index.php',
     ],
     [
-        'image' => $base_path . 'images/home-banner-images/revslider_2.jpg',
+        'image' => $base_path . 'assets/images/home-banner-images/revslider_2.jpg',
         'eyebrow' => 'SCULPTURAL GRACE',
         'title' => 'Modern Forms<br>& Radiant Poise',
         'desc' => 'Each signature piece embodies balanced geometry, organic warmth, and meticulous artisanal finishing.',
@@ -24,7 +24,7 @@ $hero_slides = [
         'btn_link' => $base_path . 'shop/categories/necklaces/index.php',
     ],
     [
-        'image' => $base_path . 'images/home-banner-images/revslider_3.jpg',
+        'image' => $base_path . 'assets/images/home-banner-images/revslider_3.jpg',
         'eyebrow' => 'CURATED ARTISTRY',
         'title' => 'Luminous Drops<br>& Contoured Cuffs',
         'desc' => 'Crafted for discerning collectors who cherish understated luxury and contemporary elegance.',

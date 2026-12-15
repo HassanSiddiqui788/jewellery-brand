@@ -4,21 +4,129 @@
  */
 require_once __DIR__ . '/includes/config.php';
 
+require_once __DIR__ . '/../app/Services/OrderService.php';
+
+use App\Services\OrderService;
+
 $page_title = 'Dashboard';
 $page_subtitle = 'Atelier Performance & Overview';
 $active_nav = 'dashboard';
 
-$stats         = get_sample_dashboard_stats();
-$monthly_sales = get_sample_monthly_sales();
-$products      = get_sample_products();
-$orders        = array_slice(get_sample_orders(), 0, 5);
+$products = [];
+$orders = [];
+$totalOrdersCount = 0;
+$totalRevenue = 0.0;
+$monthlyBuckets = [];
 
-// Sort products for Best Sellers (Top 4)
-$best_sellers = $products;
-usort($best_sellers, function ($a, $b) {
-    return $b['sales'] <=> $a['sales'];
-});
-$best_sellers = array_slice($best_sellers, 0, 4);
+try {
+    $pdo = admin_db_pdo();
+
+    $prodRows = $pdo->query(
+        "SELECT p.id, p.product_name AS name, p.price, p.discount_price, p.main_image, p.stock_quantity AS stock,
+                p.is_featured, c.category_name AS category,
+                COALESCE(oi.sold_qty, 0) AS sales
+         FROM products p
+         LEFT JOIN categories c ON c.id = p.category_id
+         LEFT JOIN (
+             SELECT product_id, SUM(quantity) AS sold_qty
+             FROM order_items
+             GROUP BY product_id
+         ) oi ON oi.product_id = p.id
+         ORDER BY p.is_featured DESC, oi.sold_qty DESC, p.id DESC"
+    )->fetchAll(\PDO::FETCH_ASSOC);
+
+    foreach ($prodRows as $pr) {
+        $products[] = [
+            'id'             => (int) $pr['id'],
+            'sku'            => 'JW-' . (int) $pr['id'],
+            'name'           => (string) $pr['name'],
+            'category'       => (string) ($pr['category'] ?? 'Jewellery'),
+            'price'          => (float) $pr['price'],
+            'discount_price' => $pr['discount_price'] !== null ? (float) $pr['discount_price'] : null,
+            'stock'          => (int) $pr['stock'],
+            'sales'          => (int) $pr['sales'],
+            'images'         => [!empty($pr['main_image']) ? (string) $pr['main_image'] : 'assets/icons/logo.png?v=4'],
+        ];
+    }
+
+    $catCount = (int) $pdo->query("SELECT COUNT(*) FROM categories WHERE status = 'active'")->fetchColumn();
+    $rawOrders = OrderService::getAllOrders();
+    $totalOrdersCount = count($rawOrders);
+    foreach ($rawOrders as $dbOrd) {
+        $totalRevenue += (float) ($dbOrd['total_amount'] ?? 0);
+        if (count($orders) < 5) {
+            $orders[] = [
+                'id'            => (string) $dbOrd['order_number'],
+                'customer_name' => (string) $dbOrd['customer_name'],
+                'date'          => date('Y-m-d', strtotime((string) $dbOrd['created_at'])),
+                'total'         => (float) $dbOrd['total_amount'],
+                'order_status'  => (string) $dbOrd['order_status'],
+            ];
+        }
+    }
+
+    // Build 12-month revenue series from actual `orders` table
+    $monthRows = $pdo->query(
+        "SELECT DATE_FORMAT(created_at, '%Y-%m') AS ym, DATE_FORMAT(created_at, '%b') AS mlabel,
+                COALESCE(SUM(total_amount), 0) AS rev, COUNT(*) AS cnt
+         FROM orders
+         WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 11 MONTH)
+         GROUP BY ym, mlabel
+         ORDER BY ym ASC"
+    )->fetchAll(\PDO::FETCH_ASSOC);
+
+    $monthMap = [];
+    foreach ($monthRows as $mr) {
+        $monthMap[$mr['ym']] = ['month' => $mr['mlabel'], 'revenue' => (float) $mr['rev'], 'orders' => (int) $mr['cnt']];
+    }
+    for ($i = 11; $i >= 0; $i--) {
+        $ts = strtotime("-{$i} months");
+        $ym = date('Y-m', $ts);
+        $monthlyBuckets[] = $monthMap[$ym] ?? ['month' => date('M', $ts), 'revenue' => 0.0, 'orders' => 0];
+    }
+} catch (\Throwable $e) {
+    $catCount = 0;
+}
+
+$monthly_sales = !empty($monthlyBuckets) ? $monthlyBuckets : [['month' => date('M'), 'revenue' => 0.0, 'orders' => 0]];
+
+$stats = [
+    [
+        'id'     => 'products',
+        'label'  => 'Catalog Products',
+        'value'  => (string) count($products),
+        'change' => ($catCount ?? 0) . ' active collections in DB',
+        'icon'   => 'fas fa-gem',
+        'href'   => 'products.php',
+    ],
+    [
+        'id'     => 'orders',
+        'label'  => 'Total Orders',
+        'value'  => (string) $totalOrdersCount,
+        'change' => 'Live MySQL orders',
+        'icon'   => 'fas fa-shopping-bag',
+        'href'   => 'orders.php',
+    ],
+    [
+        'id'     => 'revenue',
+        'label'  => 'Total Revenue',
+        'value'  => admin_currency($totalRevenue),
+        'change' => 'PKR gross order value',
+        'icon'   => 'fas fa-coins',
+        'href'   => 'orders.php',
+    ],
+    [
+        'id'     => 'categories',
+        'label'  => 'Categories',
+        'value'  => (string) ($catCount ?? 0),
+        'change' => 'Managed in Admin',
+        'icon'   => 'fas fa-tags',
+        'href'   => 'categories.php',
+    ],
+];
+
+// Best Sellers / Highlighted DB Products (Top 4)
+$best_sellers = array_slice($products, 0, 4);
 
 // Filter Low Stock Products (<= 5 units)
 $low_stock = array_values(array_filter($products, function ($p) {
@@ -29,6 +137,12 @@ $low_stock = array_values(array_filter($products, function ($p) {
 $max_rev = max(array_column($monthly_sales, 'revenue')) ?: 1;
 $sum_rev = array_sum(array_column($monthly_sales, 'revenue'));
 $sum_ord = array_sum(array_column($monthly_sales, 'orders'));
+$peakMonthLabel = 'Current';
+foreach ($monthly_sales as $ms) {
+    if ($ms['revenue'] === $max_rev && $max_rev > 0) {
+        $peakMonthLabel = $ms['month'];
+    }
+}
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -77,7 +191,7 @@ require_once __DIR__ . '/includes/header.php';
                             <div class="sales-bar-track">
                                 <div class="sales-bar-fill" style="height: <?= $height_pct ?>%;">
                                     <div class="sales-bar-tooltip">
-                                        <strong>$<?= number_format($m['revenue']) ?></strong>
+                                        <strong><?= admin_currency($m['revenue']) ?></strong>
                                         <?= (int)$m['orders'] ?> orders
                                     </div>
                                 </div>
@@ -87,9 +201,9 @@ require_once __DIR__ . '/includes/header.php';
                     <?php endforeach; ?>
                 </div>
                 <div class="chart-summary-strip">
-                    <span>Period Revenue: <strong id="chartTotalRevenue">$<?= number_format($sum_rev) ?></strong></span>
+                    <span>Period Revenue: <strong id="chartTotalRevenue"><?= admin_currency($sum_rev) ?></strong></span>
                     <span>Completed Volume: <strong id="chartTotalOrders"><?= (int)$sum_ord ?> orders</strong></span>
-                    <span>Peak Month: <strong>November ($<?= number_format($max_rev) ?>)</strong></span>
+                    <span>Peak Month: <strong><?= e_admin($peakMonthLabel) ?> (<?= admin_currency($max_rev) ?>)</strong></span>
                 </div>
             </div>
         </div>

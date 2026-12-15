@@ -10,6 +10,7 @@ $current_page = 'collections';
 require_once __DIR__ . '/../../../includes/header.php';
 
 // Fetch active earrings dynamically from MySQL database
+$all_categories = get_catalog_categories();
 $products = get_catalog_products('earrings');
 ?>
 
@@ -19,9 +20,9 @@ $products = get_catalog_products('earrings');
         <p class="about-page-subtitle">Architectural drops, organic hoops, and luminous golden studs.</p>
         <div class="site-category-pills">
             <a href="<?= $base_path ?>shop/index.php">All Pieces</a>
-            <a href="<?= $base_path ?>shop/categories/necklaces/index.php">Necklaces</a>
-            <a href="<?= $base_path ?>shop/categories/bracelets/index.php">Bracelets</a>
-            <a href="<?= $base_path ?>shop/categories/earrings/index.php" class="active">Earrings</a>
+            <?php foreach ($all_categories as $cat): ?>
+                <a href="<?= e(category_url($cat->slug)) ?>" class="<?= strtolower($cat->slug) === 'earrings' ? 'active' : '' ?>"><?= e($cat->name) ?></a>
+            <?php endforeach; ?>
         </div>
     </header>
 
@@ -29,9 +30,9 @@ $products = get_catalog_products('earrings');
         <div class="home-products-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
             <?php if (!empty($products)): ?>
                 <?php foreach ($products as $prod): ?>
-                    <a href="<?= $base_path ?>shop/product/<?= esc_attr($prod->slug) ?>/index.php" class="home-product-card">
+                    <a href="<?= e(product_url($prod->slug)) ?>" class="home-product-card">
                         <div class="home-product-thumb">
-                            <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image($prod)) ?>" alt="<?= esc_attr($prod->name) ?>" loading="lazy">
+                            <img src="<?= $base_path ?><?= esc_attr(get_product_main_image($prod)) ?>" alt="<?= esc_attr($prod->name) ?>" loading="lazy">
                         </div>
                         <div class="home-product-info">
                             <h3 class="home-product-title"><?= e($prod->name) ?></h3>
@@ -42,26 +43,7 @@ $products = get_catalog_products('earrings');
                     </a>
                 <?php endforeach; ?>
             <?php else: ?>
-                <a href="<?= $base_path ?>shop/product/curves-golden-earrings/index.php" class="home-product-card">
-                    <div class="home-product-thumb">
-                        <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image(6, 'earrings')) ?>" alt="Curves Golden Earrings" loading="lazy">
-                    </div>
-                    <div class="home-product-info">
-                        <h3 class="home-product-title">Curves Golden Earrings</h3>
-                        <div class="home-product-price">Rs. 14,500</div>
-                        <div class="home-product-meta">earrings &bull; handcrafted</div>
-                    </div>
-                </a>
-                <a href="<?= $base_path ?>shop/product/portlligat-golden-earrings/index.php" class="home-product-card">
-                    <div class="home-product-thumb">
-                        <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image(5, 'earrings')) ?>" alt="Portlligat Golden Earrings" loading="lazy">
-                    </div>
-                    <div class="home-product-info">
-                        <h3 class="home-product-title">Portlligat Golden Earrings</h3>
-                        <div class="home-product-price">Rs. 11,500</div>
-                        <div class="home-product-meta">earrings &bull; handcrafted</div>
-                    </div>
-                </a>
+                <p style="grid-column: 1 / -1; text-align: center; padding: 50px 20px; color: #69727D; font-size: 14px;">No active earrings are currently available.</p>
             <?php endif; ?>
         </div>
     </div>

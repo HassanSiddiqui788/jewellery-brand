@@ -8,7 +8,19 @@ $page_title = 'Settings';
 $page_subtitle = 'Store Identity & Atelier Preferences';
 $active_nav = 'settings';
 
-$settings = get_sample_settings();
+$adminObj = $GLOBALS['__current_admin'] ?? \App\Services\AdminAuthService::admin();
+$settings = [
+    'store_name'          => (string) (function_exists('config') ? config('app.name', 'JARWAYA JEWELS') : 'JARWAYA JEWELS'),
+    'store_tagline'       => (string) (function_exists('config') ? config('app.tagline', 'Exquisite Fine Jewellery & Modern Heirlooms') : 'Exquisite Fine Jewellery & Modern Heirlooms'),
+    'store_email'         => 'concierge@jarwayajewels.com',
+    'store_phone'         => '+92 300 0000000',
+    'low_stock_threshold' => 5,
+    'free_shipping_min'   => 5000,
+    'order_notifications' => true,
+    'low_stock_alerts'    => true,
+    'admin_name'          => ($adminObj && isset($adminObj->name)) ? $adminObj->name : 'Administrator',
+    'admin_email'         => ($adminObj && isset($adminObj->email)) ? $adminObj->email : 'admin@admin.com',
+];
 
 require_once __DIR__ . '/includes/header.php';
 ?>

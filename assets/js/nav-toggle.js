@@ -14,40 +14,22 @@
     function normalizeProductImg(img, url, title, base) {
         var b = (typeof base === 'string' && base.length) ? base : getBasePath();
         var raw = (img || '').trim();
-        var uploadMarker = 'assets/images/uploads/';
-        var uploadIdx = raw.indexOf(uploadMarker);
-        if (uploadIdx !== -1) {
-            return b + raw.substring(uploadIdx);
+        if (!raw) {
+            return b + 'assets/icons/logo.png?v=4';
         }
-        var demoMarker = 'assets/images/demo-products/';
-        var demoIdx = raw.indexOf(demoMarker);
-        if (demoIdx !== -1) {
-            return b + raw.substring(demoIdx);
+        if (raw.indexOf('http://') === 0 || raw.indexOf('https://') === 0 || raw.indexOf('data:') === 0) {
+            return raw;
         }
-        var ctx = ((url || '') + ' ' + (title || '') + ' ' + raw).toLowerCase();
-        var file = 'kundan-necklace.jpg';
-        if (ctx.indexOf('splash') !== -1 || ctx.indexOf('layered') !== -1) {
-            file = 'western-layered-necklace.jpg';
-        } else if (ctx.indexOf('exuberant') !== -1 || ctx.indexOf('kundan') !== -1) {
-            file = 'kundan-necklace.jpg';
-        } else if (ctx.indexOf('miro') !== -1 || ctx.indexOf('minimalist') !== -1) {
-            file = 'gold-minimalist-bracelet.jpg';
-        } else if (ctx.indexOf('blush') !== -1) {
-            file = 'ethnic-bracelet.jpg';
-        } else if (ctx.indexOf('arquitectura') !== -1 || ctx.indexOf('cuff') !== -1) {
-            file = 'western-cuff-bracelet.jpg';
-        } else if (ctx.indexOf('portlligat') !== -1 || ctx.indexOf('jhumka') !== -1) {
-            file = 'ethnic-jhumka-earrings.jpg';
-        } else if (ctx.indexOf('curves') !== -1) {
-            file = 'western-gold-earrings.jpg';
-        } else if (ctx.indexOf('earring') !== -1) {
-            file = 'western-gold-earrings.jpg';
-        } else if (ctx.indexOf('bracelet') !== -1) {
-            file = 'gold-minimalist-bracelet.jpg';
-        } else if (ctx.indexOf('necklace') !== -1) {
-            file = 'western-layered-necklace.jpg';
+        var assetsMarker = 'assets/images/';
+        var assetsIdx = raw.indexOf(assetsMarker);
+        if (assetsIdx !== -1) {
+            return b + raw.substring(assetsIdx);
         }
-        return b + demoMarker + file;
+        var clean = raw.replace(/^(\.\.\/)+/, '').replace(/^\/+/, '');
+        if (clean.indexOf('images/') === 0) {
+            clean = 'assets/' + clean;
+        }
+        return b + clean;
     }
 
     window.jarwayaNormalizeProductImg = normalizeProductImg;

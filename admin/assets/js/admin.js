@@ -785,7 +785,7 @@
                         const productObj = payload.product;
                         const firstRel = (productObj.images && productObj.images[0])
                             ? productObj.images[0]
-                            : 'assets/images/demo-products/western-layered-necklace.jpg';
+                            : 'assets/icons/logo.png?v=4';
                         const thumbSrc = firstRel.startsWith('http') || firstRel.startsWith('../')
                             ? firstRel
                             : '../' + firstRel.replace(/^\/+/, '');
@@ -1378,20 +1378,45 @@
                 }
                 if (saveBtn && input) {
                     const qty = Math.max(0, parseInt(input.value || '0', 10));
-                    row.setAttribute('data-stock', qty);
-                    const badgeCell = row.querySelector('.stock-status-cell');
-                    if (badgeCell) {
-                        if (qty === 0) {
-                            badgeCell.innerHTML = '<span class="badge badge-danger">Out of Stock</span>';
-                        } else if (qty <= 5) {
-                            badgeCell.innerHTML = '<span class="badge badge-warning">Low Stock</span>';
-                        } else {
-                            badgeCell.innerHTML = '<span class="badge badge-success">Healthy</span>';
-                        }
-                    }
+                    const prodId = row.getAttribute('data-id');
+                    const invCsrfEl = document.getElementById('adminInvCsrfToken');
                     const pName = row.getAttribute('data-name') || 'Item';
-                    this.toast(`Updated stock for "${pName}" to ${qty} units.`);
-                    filterStock();
+
+                    const applyUi = () => {
+                        row.setAttribute('data-stock', qty);
+                        const badgeCell = row.querySelector('.stock-status-cell');
+                        if (badgeCell) {
+                            if (qty === 0) {
+                                badgeCell.innerHTML = '<span class="badge badge-danger">Out of Stock</span>';
+                            } else if (qty <= 5) {
+                                badgeCell.innerHTML = '<span class="badge badge-warning">Low Stock</span>';
+                            } else {
+                                badgeCell.innerHTML = '<span class="badge badge-success">Healthy</span>';
+                            }
+                        }
+                        this.toast(`Updated stock for "${pName}" to ${qty} units.`);
+                        filterStock();
+                    };
+
+                    if (prodId && invCsrfEl) {
+                        const fd = new FormData();
+                        fd.append('action', 'update_stock');
+                        fd.append('id', prodId);
+                        fd.append('stock', String(qty));
+                        fd.append('_token', invCsrfEl.value);
+                        fetch('product-save.php', { method: 'POST', body: fd })
+                            .then((r) => r.json())
+                            .then((res) => {
+                                if (res && res.success) {
+                                    applyUi();
+                                } else {
+                                    this.toast((res && res.message) ? res.message : 'Stock update failed.', 'error');
+                                }
+                            })
+                            .catch(() => this.toast('Network error while updating stock.', 'error'));
+                    } else {
+                        applyUi();
+                    }
                 }
             });
         },

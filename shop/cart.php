@@ -119,7 +119,7 @@ require_once __DIR__ . '/../includes/header.php';
             const lineTotal = price * qty;
             subtotal += lineTotal;
 
-            const demoFallbackImg = '<?= $base_path ?>assets/images/demo-products/kundan-necklace.jpg';
+            const demoFallbackImg = '<?= $base_path ?>assets/icons/logo.png?v=4';
             let imgSrc = (typeof window.jarwayaNormalizeProductImg === 'function')
                 ? window.jarwayaNormalizeProductImg(item.img, item.url, item.title, '<?= $base_path ?>')
                 : (item.img || demoFallbackImg);

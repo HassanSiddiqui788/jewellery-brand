@@ -8,7 +8,7 @@ $page_title = 'Messages';
 $page_subtitle = 'Client Inquiries & Bespoke Requests';
 $active_nav = 'messages';
 
-$messages = get_sample_messages();
+$messages = [];
 
 require_once __DIR__ . '/includes/header.php';
 ?>

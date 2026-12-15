@@ -25,14 +25,14 @@ try {
             'id'          => (int) $r['id'],
             'name'        => (string) $r['name'],
             'slug'        => (string) $r['slug'],
-            'image'       => (string) ($r['image'] ?: 'assets/images/demo-products/western-layered-necklace.jpg'),
+            'image'       => (string) ($r['image'] ?: 'assets/icons/logo.png?v=4'),
             'description' => (string) ($r['description'] ?? ''),
             'count'       => (int) $r['prod_count'],
             'status'      => ucfirst(strtolower((string) $r['status'])),
         ];
     }
 } catch (\Throwable $e) {
-    $categories = get_sample_categories();
+    $categories = [];
 }
 
 require_once __DIR__ . '/includes/header.php';

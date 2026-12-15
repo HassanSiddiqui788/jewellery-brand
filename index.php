@@ -33,9 +33,9 @@ require_once __DIR__ . '/includes/header.php';
         <div class="home-products-grid">
             <?php if (!empty($featured_products)): ?>
                 <?php foreach ($featured_products as $prod): ?>
-                    <a href="<?= $base_path ?>shop/product/<?= esc_attr($prod->slug) ?>/index.php" class="home-product-card">
+                    <a href="<?= e(product_url($prod->slug)) ?>" class="home-product-card">
                         <div class="home-product-thumb">
-                            <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image($prod)) ?>" 
+                            <img src="<?= $base_path ?><?= esc_attr(get_product_main_image($prod)) ?>" 
                                  alt="<?= esc_attr($prod->name) ?>" 
                                  width="420" height="583" loading="lazy">
                         </div>
@@ -48,47 +48,7 @@ require_once __DIR__ . '/includes/header.php';
                     </a>
                 <?php endforeach; ?>
             <?php else: ?>
-                <!-- Fallback when catalog products are loading -->
-                <a href="<?= $base_path ?>shop/product/splash-golden-necklace/index.php" class="home-product-card">
-                    <div class="home-product-thumb">
-                        <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image(1, 'necklaces')) ?>" alt="Splash Golden Necklace" width="420" height="583" loading="lazy">
-                    </div>
-                    <div class="home-product-info">
-                        <h3 class="home-product-title">Splash Golden Necklace</h3>
-                        <div class="home-product-price">Rs. 28,500</div>
-                        <div class="home-product-meta">necklaces &bull; handcrafted</div>
-                    </div>
-                </a>
-                <a href="<?= $base_path ?>shop/product/curves-golden-earrings/index.php" class="home-product-card">
-                    <div class="home-product-thumb">
-                        <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image(6, 'earrings')) ?>" alt="Curves Golden Earrings" width="420" height="583" loading="lazy">
-                    </div>
-                    <div class="home-product-info">
-                        <h3 class="home-product-title">Curves Golden Earrings</h3>
-                        <div class="home-product-price">Rs. 14,500</div>
-                        <div class="home-product-meta">earrings &bull; handcrafted</div>
-                    </div>
-                </a>
-                <a href="<?= $base_path ?>shop/product/portlligat-golden-earrings/index.php" class="home-product-card">
-                    <div class="home-product-thumb">
-                        <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image(5, 'earrings')) ?>" alt="Portlligat Golden Earrings" width="420" height="583" loading="lazy">
-                    </div>
-                    <div class="home-product-info">
-                        <h3 class="home-product-title">Portlligat Golden Earrings</h3>
-                        <div class="home-product-price">Rs. 11,500</div>
-                        <div class="home-product-meta">earrings &bull; handcrafted</div>
-                    </div>
-                </a>
-                <a href="<?= $base_path ?>shop/product/miro-jewelry-golden-bracelet/index.php" class="home-product-card">
-                    <div class="home-product-thumb">
-                        <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image(3, 'bracelets')) ?>" alt="Miro Jewelry Golden Bracelet" width="420" height="583" loading="lazy">
-                    </div>
-                    <div class="home-product-info">
-                        <h3 class="home-product-title">Miro Jewelry Golden Bracelet</h3>
-                        <div class="home-product-price">Rs. 18,500</div>
-                        <div class="home-product-meta">bracelets &bull; handcrafted</div>
-                    </div>
-                </a>
+                <p style="grid-column: 1 / -1; text-align: center; padding: 36px 20px; color: #69727D; font-size: 14px;">No active featured creations are available in the catalog yet.</p>
             <?php endif; ?>
         </div>
     </section>
@@ -143,13 +103,6 @@ require_once __DIR__ . '/includes/header.php';
 
         <?php
         $home_categories = get_catalog_categories();
-        if (empty($home_categories)) {
-            $home_categories = [
-                (object) ['name' => 'Necklaces', 'slug' => 'necklaces', 'image' => 'assets/images/2020/09/iStock-1030302600-necklaces_category-420x641.jpg'],
-                (object) ['name' => 'Bracelets', 'slug' => 'bracelets', 'image' => 'assets/images/2020/10/m-9-9-9-9-p-o-1-5-3-2-0-0.pw-1280-420x381.jpg'],
-                (object) ['name' => 'Earrings', 'slug' => 'earrings', 'image' => 'assets/images/2020/04/iStock-1153651611-Earrings-420x641.jpg'],
-            ];
-        }
         ?>
         <div class="categories-slider-wrap" data-aos="fade-up">
             <div class="swiper categories-swiper" aria-label="Category Showcase Slider">
@@ -159,10 +112,10 @@ require_once __DIR__ . '/includes/header.php';
                         $catTitle = (string) ($cat->name ?? 'Jewellery');
                         $catSlug = (string) ($cat->slug ?? 'collections');
                         $catLetter = strtoupper(mb_substr(trim($catTitle), 0, 1, 'UTF-8'));
-                        $catImg = !empty($cat->image) ? $cat->image : 'assets/images/2020/09/iStock-1030302600-necklaces_category-420x641.jpg';
+                        $catImg = !empty($cat->image) ? ltrim((string) $cat->image, '/') : 'assets/icons/logo.png?v=4';
                         ?>
                         <div class="swiper-slide category-slide">
-                            <a href="<?= $base_path ?>shop/categories/<?= esc_attr($catSlug) ?>/index.php" class="category-card" aria-label="<?= esc_attr($catTitle) ?> Collection">
+                            <a href="<?= e(category_url($catSlug)) ?>" class="category-card" aria-label="<?= esc_attr($catTitle) ?> Collection">
                                 <div class="category-card-thumb">
                                     <img src="<?= $base_path ?><?= esc_attr($catImg) ?>" 
                                          alt="<?= esc_attr($catTitle) ?> Collection" 

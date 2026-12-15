@@ -50,6 +50,10 @@ if ($action === 'delete') {
     }
 
     try {
+        $slugQ = $pdo->prepare('SELECT product_slug FROM products WHERE id = :id LIMIT 1');
+        $slugQ->execute([':id' => $id]);
+        $delSlug = (string) ($slugQ->fetchColumn() ?: '');
+
         $stmt = $pdo->prepare('DELETE FROM products WHERE id = :id LIMIT 1');
         $stmt->execute([':id' => $id]);
         if ($stmt->rowCount() === 0) {
@@ -57,11 +61,41 @@ if ($action === 'delete') {
             echo json_encode(['success' => false, 'message' => 'Product not found.']);
             exit;
         }
+        if ($delSlug !== '' && preg_match('/^[a-z0-9\-]+$/', $delSlug)) {
+            $legacyDir = $projectRoot . '/shop/product/' . $delSlug;
+            if (is_dir($legacyDir)) {
+                @unlink($legacyDir . '/index.php');
+                @rmdir($legacyDir);
+            }
+        }
         echo json_encode(['success' => true, 'id' => $id, 'message' => 'Product deleted successfully.']);
     } catch (\PDOException $e) {
         http_response_code(409);
         echo json_encode(['success' => false, 'message' => 'Cannot delete product because it is referenced by existing order records. Set Status to Inactive instead.']);
     }
+    exit;
+}
+
+if ($action === 'update_stock') {
+    $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
+    $stock = isset($_POST['stock']) ? max(0, (int) $_POST['stock']) : 0;
+    if ($id <= 0) {
+        http_response_code(422);
+        echo json_encode(['success' => false, 'message' => 'Invalid product ID.']);
+        exit;
+    }
+    $upd = $pdo->prepare('UPDATE products SET stock_quantity = :q WHERE id = :id LIMIT 1');
+    $upd->execute([':q' => $stock, ':id' => $id]);
+    if ($upd->rowCount() === 0) {
+        $chk = $pdo->prepare('SELECT id FROM products WHERE id = :id LIMIT 1');
+        $chk->execute([':id' => $id]);
+        if (!$chk->fetchColumn()) {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'message' => 'Product not found.']);
+            exit;
+        }
+    }
+    echo json_encode(['success' => true, 'id' => $id, 'stock' => $stock, 'message' => 'Stock updated successfully.']);
     exit;
 }
 
@@ -502,7 +536,7 @@ try {
     exit;
 }
 
-jarwaya_ensure_pdp_route($slug, $name, $categoryName, $categorySlug, $price, $description, $projectRoot);
+// Dynamic storefront route shop/product/view.php?slug=<slug> resolves directly from database without manual folders
 
 // Fetch review summary for table refresh consistency
 $revSum = $pdo->prepare("SELECT COALESCE(ROUND(AVG(rating), 1), 0) AS avg_rating, COUNT(*) AS total_count FROM product_reviews WHERE product_id = :pid AND status = 'approved'");
@@ -528,6 +562,6 @@ echo json_encode([
         'rating_avg'     => round((float) $revRow['avg_rating'], 1),
         'review_count'   => (int) $revRow['total_count'],
         'images'         => $orderedGallery,
-        'url'            => '../shop/product/' . $slug . '/index.php',
+        'url'            => '../shop/product/view.php?slug=' . rawurlencode($slug),
     ],
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);

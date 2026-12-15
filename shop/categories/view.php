@@ -33,12 +33,8 @@ $products = get_catalog_products($matched_cat->slug, 100);
         <p class="about-page-subtitle"><?= e($matched_cat->description ?: ('Explore our curated ' . strtolower($matched_cat->name) . ' collection.')) ?></p>
         <div class="site-category-pills">
             <a href="<?= $base_path ?>shop/index.php">All Pieces</a>
-            <?php foreach ($all_categories as $c):
-                $cHref = is_file(__DIR__ . '/' . $c->slug . '/index.php')
-                    ? ($base_path . 'shop/categories/' . e($c->slug) . '/index.php')
-                    : ($base_path . 'shop/categories/view.php?slug=' . urlencode($c->slug));
-            ?>
-                <a href="<?= $cHref ?>" class="<?= strtolower($c->slug) === $req_slug ? 'active' : '' ?>"><?= e($c->name) ?></a>
+            <?php foreach ($all_categories as $c): ?>
+                <a href="<?= e(category_url($c->slug)) ?>" class="<?= strtolower($c->slug) === $req_slug ? 'active' : '' ?>"><?= e($c->name) ?></a>
             <?php endforeach; ?>
         </div>
     </header>
@@ -47,9 +43,9 @@ $products = get_catalog_products($matched_cat->slug, 100);
         <?php if (!empty($products)): ?>
         <div class="home-products-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
             <?php foreach ($products as $prod): ?>
-                <a href="<?= $base_path ?>shop/product/<?= esc_attr($prod->slug) ?>/index.php" class="home-product-card">
+                <a href="<?= e(product_url($prod->slug)) ?>" class="home-product-card">
                     <div class="home-product-thumb">
-                        <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image($prod)) ?>" alt="<?= esc_attr($prod->name) ?>" loading="lazy">
+                        <img src="<?= $base_path ?><?= esc_attr(get_product_main_image($prod)) ?>" alt="<?= esc_attr($prod->name) ?>" loading="lazy">
                     </div>
                     <div class="home-product-info">
                         <h3 class="home-product-title"><?= e($prod->name) ?></h3>

@@ -11,7 +11,7 @@ if (!defined('BIJOUX_APP')) {
 $base_path = $base_path ?? './';
 $p_title = htmlspecialchars($product['title'] ?? 'Jewelry Piece');
 $p_price = htmlspecialchars($product['price'] ?? '$0.00');
-$p_image = htmlspecialchars(ltrim($product['image'] ?? 'assets/images/placeholder.jpg', '/'));
+$p_image = htmlspecialchars(ltrim($product['image'] ?? 'assets/icons/logo.png?v=4', '/'));
 $p_url = htmlspecialchars($product['url'] ?? '#');
 $p_badge = htmlspecialchars($product['badge'] ?? '');
 ?>
