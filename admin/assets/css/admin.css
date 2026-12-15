@@ -1257,13 +1257,70 @@ textarea.form-control {
     position: absolute;
     bottom: 4px;
     left: 4px;
-    background: rgba(5, 31, 52, 0.85);
+    background: rgba(5, 31, 52, 0.9);
     color: #FFFFFF;
     font-size: 9px;
     text-transform: uppercase;
     letter-spacing: 0.8px;
     padding: 2px 6px;
     border-radius: 2px;
+    border: none;
+    cursor: pointer;
+}
+
+.preview-set-main {
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #051F34;
+    border: 1px solid rgba(5, 31, 52, 0.2);
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+.preview-set-main:hover {
+    background: #CB9274;
+    color: #FFFFFF;
+    border-color: #CB9274;
+}
+
+.preview-item.is-main {
+    border: 2px solid var(--color-primary);
+}
+
+.badge-featured {
+    background: rgba(203, 146, 116, 0.18);
+    color: #8b5438;
+}
+
+.badge-toggle-btn {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.badge-toggle-btn:hover {
+    opacity: 0.85;
+}
+
+.table-rating-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.table-rating-pill i {
+    color: #CB9274;
 }
 
 .preview-remove {

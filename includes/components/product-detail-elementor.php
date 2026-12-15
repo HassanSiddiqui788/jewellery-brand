@@ -1,73 +1,74 @@
 <?php
 /**
  * Shared Elementor / WooCommerce Product Detail View
- * Preserves the exact storefront product detail layout, gallery, add-to-cart,
- * specifications, and Related Products while reading dynamically from MySQL.
- *
- * Expects:
- * - $base_path (string)
- * - $db_product (\App\Models\Product|null)
- * - $fallback_name (string)
- * - $fallback_slug (string)
- * - $fallback_price (float)
- * - $fallback_description (string)
- * - $product_details_html (string)
+ * Preserves the exact storefront product detail layout, multi-image gallery,
+ * add-to-cart, genuine customer ratings & reviews, and Related Products
+ * loaded dynamically from MySQL.
  */
 
 $product_slug = $db_product ? $db_product->slug : ($fallback_slug ?? '');
 $product_name = $db_product ? $db_product->name : ($fallback_name ?? 'Fine Jewellery');
 $product_name_attr = e($product_name);
+$product_id = $db_product ? (int) $db_product->id : 0;
 $cat_name = ($db_product && $db_product->categoryName) ? $db_product->categoryName : ($fallback_category_name ?? 'Earrings');
 $cat_slug = ($db_product && $db_product->categorySlug) ? $db_product->categorySlug : ($fallback_category_slug ?? 'earrings');
 $effective_price = $db_product ? $db_product->effectivePrice() : (float) ($fallback_price ?? 1500);
+$regular_price = $db_product ? $db_product->price : $effective_price;
 $description_text = ($db_product && $db_product->description) ? $db_product->description : ($fallback_description ?? '');
+$stock_qty = $db_product ? (int) $db_product->stockQuantity : 10;
 $qty_input_id = 'quantity_' . substr(md5($product_slug), 0, 10);
+
+$rating_avg = $db_product ? (float) $db_product->ratingAvg : 0.0;
+$review_count = $db_product ? (int) $db_product->reviewCount : 0;
+$approved_reviews = $product_id > 0 ? get_product_reviews($product_id, 50) : [];
 
 $demo_gallery = get_product_demo_gallery(
     $product_slug,
-    $db_product->id ?? null,
+    $product_id > 0 ? $product_id : null,
     $cat_slug,
     $db_product ?? null
 );
+$main_gallery_url = $base_path . e($demo_gallery[0] ?? 'assets/images/demo-products/western-layered-necklace.jpg');
+$review_csrf = '';
+try {
+    $appInst = \Core\Application::getInstance();
+    if ($appInst) {
+        $review_csrf = $appInst->session()->csrfToken();
+    }
+} catch (\Throwable $e) {}
 ?>
 <div id="main" role="main" class="vamtam-main layout-full">
     <div class="woocommerce-notices-wrapper"></div>
-    <div data-elementor-type="product" data-elementor-id="5024" class="elementor elementor-5024 elementor-location-single post-<?= (int) ($db_product->id ?? 0) ?> product type-product status-publish has-post-thumbnail product_cat-<?= e($cat_slug) ?> first instock shipping-taxable purchasable product-type-simple product" data-elementor-post-type="elementor_library">
+    <div data-elementor-type="product" data-elementor-id="5024" class="elementor elementor-5024 elementor-location-single post-<?= $product_id ?> product type-product status-publish has-post-thumbnail product_cat-<?= e($cat_slug) ?> first instock shipping-taxable purchasable product-type-simple product" data-elementor-post-type="elementor_library">
         <section class="elementor-section elementor-top-section elementor-element elementor-element-4b162256 elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="4b162256" data-element_type="section" data-e-type="section">
             <div class="elementor-container elementor-column-gap-no">
                 <div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-131f71" data-id="131f71" data-element_type="column" data-e-type="column">
                     <div class="elementor-widget-wrap elementor-element-populated">
                         <div class="elementor-element elementor-element-5f360727 vamtam-has-full-sized-gallery vamtam-mbrowser-no-fsg elementor-widget elementor-widget-woocommerce-product-images" data-id="5f360727" data-element_type="widget" data-e-type="widget" data-widget_type="woocommerce-product-images.default">
                             <div class="elementor-widget-container">
-                                <div class="woocommerce-product-gallery woocommerce-product-gallery--with-images woocommerce-product-gallery--columns-1 images" data-columns="1" style="opacity: 1; transition: opacity .25s ease-in-out;">
-                                    <div class="woocommerce-product-gallery__wrapper">
+                                <div class="pdp-gallery-showcase">
+                                    <div class="woocommerce-product-gallery__image pdp-main-image-box">
+                                        <a id="pdp-main-gallery-link" href="<?= $main_gallery_url ?>" target="_blank" rel="noopener" style="display:block; background:#FAF8F5; aspect-ratio:3/4; overflow:hidden; border-radius:4px;">
+                                            <img id="pdp-main-image" fetchpriority="high" width="840" height="1120" src="<?= $main_gallery_url ?>" class="wp-post-image pdp-main-img" alt="<?= $product_name_attr ?>" decoding="async" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                                        </a>
+                                    </div>
+                                    <?php if (count($demo_gallery) > 1): ?>
+                                    <div class="pdp-gallery-thumbs" role="list" aria-label="Product gallery thumbnails">
                                         <?php foreach ($demo_gallery as $g_idx => $g_rel_path):
                                             $g_url = $base_path . e($g_rel_path);
                                             $g_alt = $g_idx === 0 ? $product_name_attr : $product_name_attr . ' - View ' . ($g_idx + 1);
                                         ?>
-                                        <div data-thumb="<?= $g_url ?>" data-thumb-alt="<?= $g_alt ?>" class="woocommerce-product-gallery__image">
-                                            <a href="<?= $g_url ?>" style="display:block; background:#FAF8F5; aspect-ratio:3/4; overflow:hidden;">
-                                                <img<?= $g_idx === 0 ? ' fetchpriority="high"' : '' ?> width="840" height="1120" src="<?= $g_url ?>" class="<?= $g_idx === 0 ? 'wp-post-image' : '' ?>" alt="<?= $g_alt ?>" data-caption="" data-src="<?= $g_url ?>" data-large_image="<?= $g_url ?>" data-large_image_width="840" data-large_image_height="1120" decoding="async" style="width:100%; height:100%; object-fit:cover; display:block;" />
-                                            </a>
-                                        </div>
+                                        <button type="button"
+                                                class="pdp-gallery-thumb <?= $g_idx === 0 ? 'is-active' : '' ?>"
+                                                data-gallery-src="<?= $g_url ?>"
+                                                data-gallery-alt="<?= $g_alt ?>"
+                                                aria-label="View <?= $g_alt ?>">
+                                            <img src="<?= $g_url ?>" alt="<?= $g_alt ?>" loading="lazy" />
+                                        </button>
                                         <?php endforeach; ?>
                                     </div>
+                                    <?php endif; ?>
                                 </div>
-                                <script>
-                                jQuery(document).ready(function () {
-                                    const $fsGalls = jQuery('.vamtam-has-full-sized-gallery');
-                                    jQuery.each($fsGalls, function (i, widget) {
-                                        const $galEl = jQuery(widget).find('div.woocommerce-product-gallery'),
-                                            mBrNoFsg = jQuery(widget).hasClass('vamtam-mbrowser-no-fsg');
-                                        if (window.VAMTAM && window.VAMTAM.isMobileBrowser && mBrNoFsg) {
-                                            jQuery(widget).addClass('vamtam-mobile-gallery');
-                                            return;
-                                        } else {
-                                            $galEl.removeClass('woocommerce-product-gallery').addClass('woocommerce-product-gallery--vamtam');
-                                        }
-                                    });
-                                });
-                                </script>
                             </div>
                         </div>
                     </div>
@@ -92,9 +93,19 @@ $demo_gallery = get_product_demo_gallery(
                                                 <h1 class="product_title entry-title elementor-heading-title elementor-size-default"><?= $product_name_attr ?></h1>
                                             </div>
                                         </div>
+                                        <div id="pdpRatingBadgeWrap" style="margin: 6px 0 12px;">
+                                            <a href="#product-reviews" style="text-decoration:none; color:inherit;">
+                                                <?= render_product_stars_html($rating_avg, $review_count, true) ?>
+                                            </a>
+                                        </div>
                                         <div class="elementor-element elementor-element-59c40b4b elementor-widget elementor-widget-woocommerce-product-price" data-id="59c40b4b" data-element_type="widget" data-e-type="widget" data-widget_type="woocommerce-product-price.default">
                                             <div class="elementor-widget-container">
-                                                <p class="price"><span class="woocommerce-Price-amount amount"><?= format_price($effective_price) ?></span></p>
+                                                <p class="price">
+                                                    <span class="woocommerce-Price-amount amount"><?= format_price($effective_price) ?></span>
+                                                    <?php if ($regular_price > $effective_price): ?>
+                                                        <del style="font-size:0.75em; color:#8E8E93; margin-left:10px;"><?= format_price($regular_price) ?></del>
+                                                    <?php endif; ?>
+                                                </p>
                                             </div>
                                         </div>
                                         <div class="elementor-element elementor-element-1befffac vamtam-has-bijoux-alt elementor-add-to-cart-mobile--align-left e-add-to-cart--show-quantity-yes elementor-invisible elementor-widget elementor-widget-woocommerce-product-add-to-cart" data-id="1befffac" data-element_type="widget" data-e-type="widget" data-settings="{&quot;_animation&quot;:&quot;fadeIn&quot;,&quot;_animation_delay&quot;:350}" data-widget_type="woocommerce-product-add-to-cart.default">
@@ -111,13 +122,16 @@ $demo_gallery = get_product_demo_gallery(
                                                                 value="1"
                                                                 aria-label="Product quantity"
                                                                 min="1"
+                                                                max="<?= max(1, $stock_qty) ?>"
                                                                 step="1"
                                                                 placeholder=""
                                                                 inputmode="numeric"
                                                                 autocomplete="off"
                                                             />
                                                         </div>
-                                                        <button type="submit" name="add-to-cart" value="<?= (int) ($db_product->id ?? 0) ?>" class="single_add_to_cart_button button alt">Add to cart</button>
+                                                        <button type="submit" name="add-to-cart" value="<?= $product_id ?>" class="single_add_to_cart_button button alt" <?= $stock_qty <= 0 ? 'disabled' : '' ?>>
+                                                            <?= $stock_qty <= 0 ? 'Out of stock' : 'Add to cart' ?>
+                                                        </button>
                                                     </form>
                                                 </div>
                                             </div>
@@ -139,7 +153,7 @@ $demo_gallery = get_product_demo_gallery(
                                         </div>
                                         <div class="elementor-element elementor-element-32e60ed elementor-widget elementor-widget-woocommerce-product-content" data-id="32e60ed" data-element_type="widget" data-e-type="widget" data-widget_type="woocommerce-product-content.default">
                                             <div class="elementor-widget-container">
-                                                <div class="vgblk-rw-wrapper limit-wrapper"><?= $product_details_html ?? '' ?></div>
+                                                <div class="vgblk-rw-wrapper limit-wrapper"><?= $product_details_html ?? ('Category: ' . e($cat_name) . '<br />Availability: ' . ($stock_qty > 0 ? $stock_qty . ' in stock' : 'Out of stock')) ?></div>
                                             </div>
                                         </div>
                                         <div class="elementor-element elementor-element-a311a57 elementor-widget elementor-widget-heading" data-id="a311a57" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
@@ -170,6 +184,100 @@ $demo_gallery = get_product_demo_gallery(
                 </div>
             </div>
         </section>
+
+        <!-- Genuine Customer Reviews & Rating Submission Section -->
+        <?php if ($product_id > 0): ?>
+        <section id="product-reviews" class="pdp-reviews-section" aria-labelledby="pdpReviewsHeading">
+            <div class="pdp-reviews-container">
+                <div class="pdp-reviews-header">
+                    <div>
+                        <h3 id="pdpReviewsHeading" class="pdp-reviews-heading">Customer Reviews</h3>
+                        <div id="pdpReviewsSummaryLive">
+                            <?= render_product_stars_html($rating_avg, $review_count, true) ?>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pdp-reviews-layout">
+                    <!-- Review Submission Form -->
+                    <div class="pdp-review-form-card">
+                        <h4 class="pdp-review-form-title">Share Your Review</h4>
+                        <div id="pdpReviewAlert" class="pdp-review-alert" style="display:none;" role="status"></div>
+                        <form id="pdpReviewForm" novalidate>
+                            <input type="hidden" name="_token" value="<?= e($review_csrf) ?>" />
+                            <input type="hidden" name="product_id" value="<?= $product_id ?>" />
+                            <input type="hidden" name="rating" id="pdpReviewRatingInput" value="5" />
+
+                            <div class="pdp-rf-group">
+                                <label class="pdp-rf-label">Your Rating <span aria-hidden="true">*</span></label>
+                                <div class="star-picker" id="pdpStarPicker" role="radiogroup" aria-label="Select rating from 1 to 5 stars">
+                                    <?php for ($s = 1; $s <= 5; $s++): ?>
+                                    <button type="button" class="star-pick-btn is-selected" data-rating="<?= $s ?>" aria-label="<?= $s ?> star<?= $s > 1 ? 's' : '' ?>">
+                                        <i class="fas fa-star" aria-hidden="true"></i>
+                                    </button>
+                                    <?php endfor; ?>
+                                </div>
+                            </div>
+
+                            <div class="pdp-rf-group">
+                                <label class="pdp-rf-label" for="pdpReviewerName">Your Name <span aria-hidden="true">*</span></label>
+                                <input type="text" id="pdpReviewerName" name="reviewer_name" class="pdp-rf-input" placeholder="e.g., Ayesha Khan" required maxlength="100" />
+                            </div>
+
+                            <div class="pdp-rf-group">
+                                <label class="pdp-rf-label" for="pdpReviewerEmail">Email (Optional, kept private)</label>
+                                <input type="email" id="pdpReviewerEmail" name="reviewer_email" class="pdp-rf-input" placeholder="you@example.com" maxlength="180" />
+                            </div>
+
+                            <div class="pdp-rf-group">
+                                <label class="pdp-rf-label" for="pdpReviewTitle">Review Title (Optional)</label>
+                                <input type="text" id="pdpReviewTitle" name="review_title" class="pdp-rf-input" placeholder="e.g., Stunning everyday finish" maxlength="160" />
+                            </div>
+
+                            <div class="pdp-rf-group">
+                                <label class="pdp-rf-label" for="pdpReviewText">Your Comment <span aria-hidden="true">*</span></label>
+                                <textarea id="pdpReviewText" name="review_text" class="pdp-rf-textarea" rows="4" placeholder="Tell others about the craftsmanship, finish, or comfort..." required maxlength="1500"></textarea>
+                            </div>
+
+                            <button type="submit" id="pdpReviewSubmitBtn" class="pdp-rf-submit">Submit Review</button>
+                        </form>
+                    </div>
+
+                    <!-- Real Customer Reviews List -->
+                    <div class="pdp-reviews-list-wrap">
+                        <div id="pdpReviewsList" class="pdp-reviews-list">
+                            <?php if (empty($approved_reviews)): ?>
+                                <div class="pdp-reviews-empty" id="pdpReviewsEmptyState">
+                                    No customer reviews yet. Be the first to review <strong><?= $product_name_attr ?></strong>.
+                                </div>
+                            <?php else: ?>
+                                <?php foreach ($approved_reviews as $rev): ?>
+                                    <article class="pdp-review-card">
+                                        <div class="pdp-review-top">
+                                            <div>
+                                                <strong class="pdp-reviewer-name"><?= e((string) $rev['reviewer_name']) ?></strong>
+                                                <span class="pdp-review-date"><?= e(date('M j, Y', strtotime((string) $rev['created_at']))) ?></span>
+                                            </div>
+                                            <span class="rating-stars" aria-label="<?= (int) $rev['rating'] ?> out of 5 stars">
+                                                <?php for ($i = 1; $i <= 5; $i++): ?>
+                                                    <i class="<?= $i <= (int) $rev['rating'] ? 'fas' : 'far' ?> fa-star" aria-hidden="true"></i>
+                                                <?php endfor; ?>
+                                            </span>
+                                        </div>
+                                        <?php if (!empty($rev['review_title'])): ?>
+                                            <h5 class="pdp-review-card-title"><?= e((string) $rev['review_title']) ?></h5>
+                                        <?php endif; ?>
+                                        <p class="pdp-review-card-body"><?= nl2br(e((string) $rev['review_text'])) ?></p>
+                                    </article>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <?php endif; ?>
+
         <section class="elementor-section elementor-top-section elementor-element elementor-element-193548ee elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="193548ee" data-element_type="section" data-e-type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
             <div class="elementor-container elementor-column-gap-no">
                 <div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-67380f10" data-id="67380f10" data-element_type="column" data-e-type="column">
@@ -184,6 +292,11 @@ $demo_gallery = get_product_demo_gallery(
                                 <?php
                                 $related_products = array_filter(get_catalog_products(), static function ($p) use ($db_product): bool {
                                     return ($p->id ?? 0) != ($db_product->id ?? 0);
+                                });
+                                usort($related_products, static function ($a, $b) use ($cat_slug): int {
+                                    $aSame = strtolower((string) ($a->categorySlug ?? '')) === strtolower($cat_slug) ? 0 : 1;
+                                    $bSame = strtolower((string) ($b->categorySlug ?? '')) === strtolower($cat_slug) ? 0 : 1;
+                                    return $aSame <=> $bSame;
                                 });
                                 $related_products = array_slice($related_products, 0, 3);
                                 ?>
@@ -204,6 +317,7 @@ $demo_gallery = get_product_demo_gallery(
                                                         <span class="woocommerce-Price-amount amount"><?= format_price($rp->effectivePrice()) ?></span>
                                                     </span>
                                                 </a>
+                                                <?= render_product_stars_html($rp->ratingAvg, $rp->reviewCount) ?>
                                                 <div class="vamtam-product-tags" style="font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#A89060; margin-top:4px;">
                                                     <span><?= e($rp->categoryName ?? 'Jewellery') ?></span>
                                                 </div>
@@ -220,3 +334,137 @@ $demo_gallery = get_product_demo_gallery(
         </section>
     </div>
 </div><!-- #main -->
+
+<script>
+(function() {
+    'use strict';
+    var mainImg = document.getElementById('pdp-main-image');
+    var mainLink = document.getElementById('pdp-main-gallery-link');
+    var thumbs = document.querySelectorAll('.pdp-gallery-thumb');
+    thumbs.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var src = btn.getAttribute('data-gallery-src');
+            var alt = btn.getAttribute('data-gallery-alt') || '';
+            if (mainImg && src) {
+                mainImg.src = src;
+                if (alt) mainImg.alt = alt;
+            }
+            if (mainLink && src) {
+                mainLink.href = src;
+            }
+            thumbs.forEach(function(b) { b.classList.remove('is-active'); });
+            btn.classList.add('is-active');
+        });
+    });
+
+    // Interactive 1-5 star selector & customer review submission
+    var starPicker = document.getElementById('pdpStarPicker');
+    var ratingInput = document.getElementById('pdpReviewRatingInput');
+    if (starPicker && ratingInput) {
+        var starBtns = starPicker.querySelectorAll('.star-pick-btn');
+        var paintStars = function(val) {
+            starBtns.forEach(function(b) {
+                var r = parseInt(b.getAttribute('data-rating') || '0', 10);
+                b.classList.toggle('is-selected', r <= val);
+            });
+        };
+        starBtns.forEach(function(b) {
+            b.addEventListener('click', function() {
+                var val = parseInt(b.getAttribute('data-rating') || '5', 10);
+                ratingInput.value = String(val);
+                paintStars(val);
+            });
+        });
+    }
+
+    var reviewForm = document.getElementById('pdpReviewForm');
+    if (reviewForm) {
+        var alertBox = document.getElementById('pdpReviewAlert');
+        var submitBtn = document.getElementById('pdpReviewSubmitBtn');
+        var reviewsList = document.getElementById('pdpReviewsList');
+        var emptyState = document.getElementById('pdpReviewsEmptyState');
+        var badgeWrap = document.getElementById('pdpRatingBadgeWrap');
+        var summaryWrap = document.getElementById('pdpReviewsSummaryLive');
+
+        var esc = function(s) {
+            return String(s || '').replace(/[&<>"']/g, function(m) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+            });
+        };
+        var buildStars = function(avg, count) {
+            var rounded = Math.round(avg);
+            var h = '<div class="product-rating-summary"><span class="rating-stars">';
+            for (var i = 1; i <= 5; i++) {
+                h += '<i class="' + (i <= rounded ? 'fas' : 'far') + ' fa-star" aria-hidden="true"></i>';
+            }
+            var lbl = count === 1 ? '1 review' : count + ' reviews';
+            h += '</span><span class="rating-avg-num">' + Number(avg).toFixed(1) + '</span>';
+            h += '<span class="rating-count-text">(' + lbl + ')</span></div>';
+            return h;
+        };
+
+        reviewForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (alertBox) alertBox.style.display = 'none';
+            var fd = new FormData(reviewForm);
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Submitting...';
+            }
+            try {
+                var res = await fetch('<?= $base_path ?>api/reviews.php', {
+                    method: 'POST',
+                    body: fd,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                var payload = await res.json();
+                if (!res.ok || !payload.success) {
+                    throw new Error(payload.message || 'Could not submit review.');
+                }
+                if (emptyState) emptyState.remove();
+                if (reviewsList && payload.review) {
+                    var rev = payload.review;
+                    var stars = '';
+                    for (var i = 1; i <= 5; i++) {
+                        stars += '<i class="' + (i <= rev.rating ? 'fas' : 'far') + ' fa-star" aria-hidden="true"></i>';
+                    }
+                    var card = document.createElement('article');
+                    card.className = 'pdp-review-card';
+                    card.innerHTML =
+                        '<div class="pdp-review-top"><div><strong class="pdp-reviewer-name">' + esc(rev.reviewer_name) + '</strong><span class="pdp-review-date">Just now</span></div>' +
+                        '<span class="rating-stars">' + stars + '</span></div>' +
+                        (rev.review_title ? '<h5 class="pdp-review-card-title">' + esc(rev.review_title) + '</h5>' : '') +
+                        '<p class="pdp-review-card-body">' + esc(rev.review_text).replace(/\n/g, '<br>') + '</p>';
+                    reviewsList.prepend(card);
+                }
+                if (payload.summary) {
+                    var sumHtml = buildStars(payload.summary.avg, payload.summary.count);
+                    if (summaryWrap) summaryWrap.innerHTML = sumHtml;
+                    if (badgeWrap) badgeWrap.innerHTML = '<a href="#product-reviews" style="text-decoration:none; color:inherit;">' + sumHtml + '</a>';
+                }
+                if (alertBox) {
+                    alertBox.className = 'pdp-review-alert is-success';
+                    alertBox.textContent = payload.message || 'Thank you! Your review has been published.';
+                    alertBox.style.display = 'block';
+                }
+                reviewForm.reset();
+                if (ratingInput) { ratingInput.value = '5'; }
+                if (starPicker) {
+                    starPicker.querySelectorAll('.star-pick-btn').forEach(function(b) { b.classList.add('is-selected'); });
+                }
+            } catch (err) {
+                if (alertBox) {
+                    alertBox.className = 'pdp-review-alert is-error';
+                    alertBox.textContent = err.message || 'Unable to submit review.';
+                    alertBox.style.display = 'block';
+                }
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Submit Review';
+                }
+            }
+        });
+    }
+})();
+</script>

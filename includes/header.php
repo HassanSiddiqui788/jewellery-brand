@@ -92,7 +92,7 @@ $body_class = $body_class ?? '';
     <link rel="stylesheet" href="<?= $base_path ?>assets/css/e-animation-shrink.min.css" media="all" />
     <link rel="stylesheet" href="<?= $base_path ?>assets/css/e-animation-float.min.css" media="all" />
     <link rel="stylesheet" href="<?= $base_path ?>assets/css/nav-toggle.css?v=3" media="all" />
-    <link rel="stylesheet" href="<?= $base_path ?>assets/css/theme-custom.css?v=9" media="all" />
+    <link rel="stylesheet" href="<?= $base_path ?>assets/css/theme-custom.css?v=10" media="all" />
 
     <!-- Page Specific Stylesheets -->
     <?php if (!empty($page_css)): ?>

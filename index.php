@@ -22,7 +22,7 @@ require_once __DIR__ . '/includes/header.php';
 
     <!-- 3. Selected Works / Featured Products Grid -->
     <?php
-    $featured_products = get_catalog_products(null, 4);
+    $featured_products = get_featured_products(4);
     ?>
     <section id="position1" class="home-featured-section" aria-label="Featured Creations">
         <div class="home-section-header">
@@ -42,6 +42,7 @@ require_once __DIR__ . '/includes/header.php';
                         <div class="home-product-info">
                             <h3 class="home-product-title"><?= e($prod->name) ?></h3>
                             <div class="home-product-price"><?= format_price($prod->effectivePrice()) ?></div>
+                            <?= render_product_stars_html($prod->ratingAvg, $prod->reviewCount) ?>
                             <div class="home-product-meta"><?= e($prod->categoryName ?? 'Jewellery') ?> &bull; handcrafted</div>
                         </div>
                     </a>

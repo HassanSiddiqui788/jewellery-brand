@@ -38,7 +38,7 @@
 <div id="adminToastContainer" class="toast-container" aria-live="polite"></div>
 
 <!-- Admin JavaScript Engine -->
-<script src="assets/js/admin.js" defer></script>
+<script src="assets/js/admin.js?v=3" defer></script>
 <!-- Universal Text Copy & Toast Notification Engine -->
 <script src="../assets/js/copy-notification.js" defer></script>
 </body>

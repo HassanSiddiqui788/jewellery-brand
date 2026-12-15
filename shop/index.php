@@ -48,6 +48,7 @@ $products = get_catalog_products(null, 100, $search_query !== '' ? $search_query
                         <div class="home-product-info">
                             <h3 class="home-product-title"><?= e($prod->name) ?></h3>
                             <div class="home-product-price"><?= format_price($prod->effectivePrice()) ?></div>
+                            <?= render_product_stars_html($prod->ratingAvg, $prod->reviewCount) ?>
                             <div class="home-product-meta"><?= e($prod->categoryName ?? 'Fine Jewellery') ?> &bull; handcrafted</div>
                         </div>
                     </a>

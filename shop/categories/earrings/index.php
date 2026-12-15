@@ -36,6 +36,7 @@ $products = get_catalog_products('earrings');
                         <div class="home-product-info">
                             <h3 class="home-product-title"><?= e($prod->name) ?></h3>
                             <div class="home-product-price"><?= format_price($prod->effectivePrice()) ?></div>
+                            <?= render_product_stars_html($prod->ratingAvg, $prod->reviewCount) ?>
                             <div class="home-product-meta"><?= e($prod->categoryName ?? 'Earrings') ?> &bull; handcrafted</div>
                         </div>
                     </a>

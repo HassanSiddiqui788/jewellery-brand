@@ -11,7 +11,7 @@ use Core\Helpers\Security;
  */
 final class CatalogQueryValidator extends BaseValidator
 {
-    private const ALLOWED_SORTS = ['newest', 'price_asc', 'price_desc', 'name_asc'];
+    private const ALLOWED_SORTS = ['newest', 'featured', 'price_asc', 'price_desc', 'name_asc'];
 
     /**
      * @param array<string, mixed> $input

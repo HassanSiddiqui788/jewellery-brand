@@ -22,7 +22,10 @@ final class Product
         public readonly string $status = 'active',
         public readonly ?string $categoryName = null,
         public readonly ?string $categorySlug = null,
-        public readonly ?string $createdAt = null
+        public readonly ?string $createdAt = null,
+        public readonly bool $isFeatured = false,
+        public readonly float $ratingAvg = 0.0,
+        public readonly int $reviewCount = 0
     ) {
     }
 
@@ -49,6 +52,9 @@ final class Product
             categoryName: isset($row['category_name']) ? (string) $row['category_name'] : null,
             categorySlug: isset($row['category_slug']) ? (string) $row['category_slug'] : null,
             createdAt: isset($row['created_at']) ? (string) $row['created_at'] : null,
+            isFeatured: !empty($row['is_featured']),
+            ratingAvg: isset($row['rating_avg']) ? round((float) $row['rating_avg'], 1) : 0.0,
+            reviewCount: isset($row['review_count']) ? (int) $row['review_count'] : 0,
         );
     }
 
@@ -81,6 +87,9 @@ final class Product
             'category_name' => $this->categoryName,
             'category_slug' => $this->categorySlug,
             'created_at' => $this->createdAt,
+            'is_featured' => $this->isFeatured,
+            'rating_avg' => $this->ratingAvg,
+            'review_count' => $this->reviewCount,
         ];
     }
 }

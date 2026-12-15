@@ -32,7 +32,7 @@ $active_nav = $active_nav ?? 'dashboard';
     <link rel="stylesheet" href="../assets/css/all.min.css" media="all" />
 
     <!-- Luxury Admin Panel Stylesheet -->
-    <link rel="stylesheet" href="assets/css/admin.css" media="all" />
+    <link rel="stylesheet" href="assets/css/admin.css?v=3" media="all" />
 </head>
 <body>
 <div class="admin-shell">

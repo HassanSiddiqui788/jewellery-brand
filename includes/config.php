@@ -90,13 +90,16 @@ if (!function_exists('format_price')) {
  * @return list<\App\Models\Product>
  */
 if (!function_exists('get_catalog_products')) {
-    function get_catalog_products(?string $categorySlug = null, int $limit = 100, ?string $search = null): array {
+    function get_catalog_products(?string $categorySlug = null, int $limit = 100, ?string $search = null, bool $featuredFirst = false): array {
         try {
             $app = \Core\Application::getInstance();
             if ($app) {
                 /** @var \App\Services\CatalogService $service */
                 $service = $app->make(\App\Services\CatalogService::class);
                 $filters = ['limit' => $limit];
+                if ($featuredFirst) {
+                    $filters['sort'] = 'featured';
+                }
                 if ($categorySlug !== null && $categorySlug !== '') {
                     $filters['category'] = $categorySlug;
                 }
@@ -112,6 +115,77 @@ if (!function_exists('get_catalog_products')) {
             }
         }
         return [];
+    }
+}
+
+/**
+ * Fetch Featured Creations (prioritizes Admin-marked Featured products, falls back to newest active pieces)
+ *
+ * @return list<\App\Models\Product>
+ */
+if (!function_exists('get_featured_products')) {
+    function get_featured_products(int $limit = 4): array {
+        return get_catalog_products(null, $limit, null, true);
+    }
+}
+
+/**
+ * Fetch approved customer reviews for a product
+ *
+ * @return list<array<string, mixed>>
+ */
+if (!function_exists('get_product_reviews')) {
+    function get_product_reviews(int $productId, int $limit = 50): array {
+        if ($productId <= 0) {
+            return [];
+        }
+        try {
+            $app = \Core\Application::getInstance();
+            if ($app) {
+                $pdo = $app->make(\Core\Database\Connection::class)->pdo();
+                $stmt = $pdo->prepare(
+                    "SELECT id, product_id, reviewer_name, rating, review_title, review_text, created_at
+                     FROM product_reviews
+                     WHERE product_id = :pid AND status = 'approved'
+                     ORDER BY id DESC
+                     LIMIT :lim"
+                );
+                $stmt->bindValue(':pid', $productId, \PDO::PARAM_INT);
+                $stmt->bindValue(':lim', max(1, min(100, $limit)), \PDO::PARAM_INT);
+                $stmt->execute();
+                $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+                return is_array($rows) ? $rows : [];
+            }
+        } catch (\Throwable $e) {
+            // Gracefully return empty if table unavailable
+        }
+        return [];
+    }
+}
+
+/**
+ * Render compact star rating HTML only when genuine approved reviews exist (or optionally show empty state on PDP)
+ */
+if (!function_exists('render_product_stars_html')) {
+    function render_product_stars_html(float $avg, int $count, bool $showEmptyText = false): string {
+        if ($count <= 0) {
+            return $showEmptyText
+                ? '<div class="product-rating-summary is-empty"><span class="rating-count-text">No customer reviews yet</span></div>'
+                : '';
+        }
+        $rounded = (int) round(max(0.0, min(5.0, $avg)));
+        $stars = '';
+        for ($i = 1; $i <= 5; $i++) {
+            $cls = ($i <= $rounded) ? 'fas fa-star' : 'far fa-star';
+            $stars .= '<i class="' . $cls . '" aria-hidden="true"></i>';
+        }
+        $avgFmt = number_format($avg, 1);
+        $lbl = $count === 1 ? '1 review' : $count . ' reviews';
+        return '<div class="product-rating-summary" aria-label="Rated ' . e($avgFmt) . ' out of 5 based on ' . e($lbl) . '">'
+            . '<span class="rating-stars">' . $stars . '</span>'
+            . '<span class="rating-avg-num">' . e($avgFmt) . '</span>'
+            . '<span class="rating-count-text">(' . e($lbl) . ')</span>'
+            . '</div>';
     }
 }
 
@@ -268,23 +342,43 @@ if (!function_exists('get_product_demo_gallery')) {
         $galleries = (array) ($cfg['gallery_by_slug'] ?? []);
         $key = strtolower(trim($slug));
 
-        $files = [];
-        if (isset($galleries[$key]) && is_array($galleries[$key])) {
-            $files = $galleries[$key];
-        }
-
         $target = $product ?? ($productId ?? ['slug' => $slug, 'category_slug' => $categorySlug]);
         $primary = get_product_demo_image($target, $categorySlug);
         $resolved = [$primary];
 
-        foreach ($files as $file) {
-            $cleanFile = ltrim((string) $file, '/');
-            $directPath = $cleanFile;
-            $demoPath = $baseDir . $cleanFile;
-            $chosen = is_file(dirname(__DIR__) . '/' . $directPath) ? $directPath : $demoPath;
+        // 1. Load additional database-stored images from `product_images` if available
+        $pid = $productId ?? (is_object($product) ? ($product->id ?? null) : null);
+        if ($pid !== null && (int) $pid > 0) {
+            try {
+                $app = \Core\Application::getInstance();
+                if ($app) {
+                    $pdo = $app->make(\Core\Database\Connection::class)->pdo();
+                    $stmt = $pdo->prepare('SELECT image_path FROM product_images WHERE product_id = :pid ORDER BY is_main DESC, sort_order ASC, id ASC');
+                    $stmt->execute([':pid' => (int) $pid]);
+                    $dbImages = $stmt->fetchAll(\PDO::FETCH_COLUMN);
+                    foreach ($dbImages as $imgPath) {
+                        $clean = ltrim((string) $imgPath, '/');
+                        if ($clean !== '' && !in_array($clean, $resolved, true) && is_file(dirname(__DIR__) . '/' . $clean)) {
+                            $resolved[] = $clean;
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Fall back to config gallery cleanly
+            }
+        }
 
-            if ($chosen !== $primary && is_file(dirname(__DIR__) . '/' . $chosen)) {
-                $resolved[] = $chosen;
+        // 2. Merge static demo gallery entries if configured
+        if (isset($galleries[$key]) && is_array($galleries[$key])) {
+            foreach ($galleries[$key] as $file) {
+                $cleanFile = ltrim((string) $file, '/');
+                $directPath = $cleanFile;
+                $demoPath = $baseDir . $cleanFile;
+                $chosen = is_file(dirname(__DIR__) . '/' . $directPath) ? $directPath : $demoPath;
+
+                if (!in_array($chosen, $resolved, true) && is_file(dirname(__DIR__) . '/' . $chosen)) {
+                    $resolved[] = $chosen;
+                }
             }
         }
 

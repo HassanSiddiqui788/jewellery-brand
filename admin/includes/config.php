@@ -63,6 +63,12 @@ function get_admin_nav_items() {
             'icon'  => 'fas fa-tags',
         ],
         [
+            'id'    => 'reviews',
+            'label' => 'Reviews',
+            'href'  => 'reviews.php',
+            'icon'  => 'fas fa-star',
+        ],
+        [
             'id'    => 'orders',
             'label' => 'Orders',
             'href'  => 'orders.php',
@@ -113,6 +119,16 @@ function e_admin($value) {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
+function admin_db_pdo(): \PDO {
+    $app = \Core\Application::getInstance();
+    if (!$app) {
+        throw new \RuntimeException('Application bootstrap unavailable.');
+    }
+    /** @var \Core\Database\Connection $conn */
+    $conn = $app->make(\Core\Database\Connection::class);
+    return $conn->pdo();
+}
+
 /**
  * Format currency nicely for display
  */
@@ -125,9 +141,9 @@ function admin_currency($amount) {
  */
 function admin_asset_img($path) {
     if (empty($path)) {
-        return '../assets/images/2020/10/j3376co023200.pw-1280-420x583.jpg';
+        return '../assets/images/demo-products/western-layered-necklace.jpg';
     }
-    if (strpos($path, 'http') === 0 || strpos($path, '../') === 0) {
+    if (strpos($path, 'http') === 0 || strpos($path, '../') === 0 || strpos($path, 'data:') === 0) {
         return $path;
     }
     return '../' . ltrim($path, '/');

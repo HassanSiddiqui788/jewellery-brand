@@ -45,6 +45,7 @@ $earrings  = get_catalog_products('earrings');
                             <div class="home-product-info">
                                 <h3 class="home-product-title"><?= e($prod->name) ?></h3>
                                 <div class="home-product-price"><?= format_price($prod->effectivePrice()) ?></div>
+                                <?= render_product_stars_html($prod->ratingAvg, $prod->reviewCount) ?>
                                 <div class="home-product-meta"><?= e($prod->categoryName ?? 'Necklaces') ?> &bull; handcrafted</div>
                             </div>
                         </a>
@@ -90,6 +91,7 @@ $earrings  = get_catalog_products('earrings');
                             <div class="home-product-info">
                                 <h3 class="home-product-title"><?= e($prod->name) ?></h3>
                                 <div class="home-product-price"><?= format_price($prod->effectivePrice()) ?></div>
+                                <?= render_product_stars_html($prod->ratingAvg, $prod->reviewCount) ?>
                                 <?php if (!empty($prod->description)): ?>
                                     <p style="font-size: 11.5px; line-height: 1.5; color: #69727D; margin: 6px 0 8px;"><?= nl2br(e($prod->description)) ?></p>
                                 <?php endif; ?>
@@ -138,6 +140,7 @@ $earrings  = get_catalog_products('earrings');
                             <div class="home-product-info">
                                 <h3 class="home-product-title"><?= e($prod->name) ?></h3>
                                 <div class="home-product-price"><?= format_price($prod->effectivePrice()) ?></div>
+                                <?= render_product_stars_html($prod->ratingAvg, $prod->reviewCount) ?>
                                 <div class="home-product-meta"><?= e($prod->categoryName ?? 'Earrings') ?> &bull; handcrafted</div>
                             </div>
                         </a>
@@ -163,9 +166,46 @@ $earrings  = get_catalog_products('earrings');
                             <div class="home-product-meta">earrings &bull; handcrafted</div>
                         </div>
                     </a>
-                <?php endif; ?>
+        <?php endif; ?>
             </div>
         </section>
+
+        <!-- Dynamic Extra Categories Created via Admin Panel -->
+        <?php
+        $extra_categories = array_filter(get_catalog_categories(), static function ($c): bool {
+            return !in_array(strtolower((string) $c->slug), ['necklaces', 'bracelets', 'earrings'], true);
+        });
+        foreach ($extra_categories as $extraCat):
+            $extraProducts = get_catalog_products($extraCat->slug, 100);
+            if (empty($extraProducts)) {
+                continue;
+            }
+            $extraUrl = is_file(__DIR__ . '/../categories/' . $extraCat->slug . '/index.php')
+                ? ($base_path . 'shop/categories/' . e($extraCat->slug) . '/index.php')
+                : ($base_path . 'shop/categories/view.php?slug=' . urlencode($extraCat->slug));
+        ?>
+        <section id="<?= e($extraCat->slug) ?>" class="home-featured-section" style="padding: 30px 0 70px;" aria-label="<?= e($extraCat->name) ?> Collection">
+            <div class="home-section-header">
+                <h2 class="home-section-heading"><?= e($extraCat->name) ?></h2>
+                <a href="<?= $extraUrl ?>" class="home-section-link">View Category &rarr;</a>
+            </div>
+            <div class="home-products-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+                <?php foreach ($extraProducts as $prod): ?>
+                    <a href="<?= $base_path ?>shop/product/<?= esc_attr($prod->slug) ?>/index.php" class="home-product-card">
+                        <div class="home-product-thumb">
+                            <img src="<?= $base_path ?><?= esc_attr(get_product_demo_image($prod)) ?>" alt="<?= esc_attr($prod->name) ?>" loading="lazy">
+                        </div>
+                        <div class="home-product-info">
+                            <h3 class="home-product-title"><?= e($prod->name) ?></h3>
+                            <div class="home-product-price"><?= format_price($prod->effectivePrice()) ?></div>
+                            <?= render_product_stars_html($prod->ratingAvg, $prod->reviewCount) ?>
+                            <div class="home-product-meta"><?= e($prod->categoryName ?? $extraCat->name) ?> &bull; handcrafted</div>
+                        </div>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </section>
+        <?php endforeach; ?>
     </div>
 </main>
 

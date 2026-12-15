@@ -33,6 +33,7 @@ final class ProductRepository extends BaseRepository
         }
 
         $orderSql = match ($filters['sort'] ?? 'newest') {
+            'featured' => 'p.is_featured DESC, p.id DESC',
             'price_asc' => 'COALESCE(NULLIF(p.discount_price, 0), p.price) ASC, p.id DESC',
             'price_desc' => 'COALESCE(NULLIF(p.discount_price, 0), p.price) DESC, p.id DESC',
             'name_asc' => 'p.product_name ASC, p.id DESC',
@@ -54,11 +55,20 @@ final class ProductRepository extends BaseRepository
                 p.main_image,
                 p.stock_quantity,
                 p.status,
+                p.is_featured,
                 p.created_at,
                 c.category_name,
-                c.category_slug
+                c.category_slug,
+                COALESCE(rev.rating_avg, 0) AS rating_avg,
+                COALESCE(rev.review_count, 0) AS review_count
             FROM products p
             LEFT JOIN categories c ON c.id = p.category_id
+            LEFT JOIN (
+                SELECT product_id, ROUND(AVG(rating), 1) AS rating_avg, COUNT(*) AS review_count
+                FROM product_reviews
+                WHERE status = 'approved'
+                GROUP BY product_id
+            ) rev ON rev.product_id = p.id
             WHERE {$whereSql}
             ORDER BY {$orderSql}
             LIMIT :limit
@@ -89,11 +99,20 @@ final class ProductRepository extends BaseRepository
                 p.main_image,
                 p.stock_quantity,
                 p.status,
+                p.is_featured,
                 p.created_at,
                 c.category_name,
-                c.category_slug
+                c.category_slug,
+                COALESCE(rev.rating_avg, 0) AS rating_avg,
+                COALESCE(rev.review_count, 0) AS review_count
             FROM products p
             LEFT JOIN categories c ON c.id = p.category_id
+            LEFT JOIN (
+                SELECT product_id, ROUND(AVG(rating), 1) AS rating_avg, COUNT(*) AS review_count
+                FROM product_reviews
+                WHERE status = 'approved'
+                GROUP BY product_id
+            ) rev ON rev.product_id = p.id
             WHERE p.product_slug = :slug AND p.status = :status
             LIMIT 1
         SQL;

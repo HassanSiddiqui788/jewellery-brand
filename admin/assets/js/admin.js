@@ -19,6 +19,7 @@
             this.initDropzones();
             this.initProductsPage();
             this.initCategoriesPage();
+            this.initReviewsPage();
             this.initOrdersPage();
             this.initCustomersPage();
             this.initInventoryPage();
@@ -212,6 +213,7 @@
         initDropzones: function () {
             document.querySelectorAll('[data-dropzone]').forEach((zone) => {
                 const inputId = zone.getAttribute('data-dropzone');
+                if (inputId === 'prodImagesInput') return; // Managed with multi-image gallery state in initProductsPage
                 const previewId = zone.getAttribute('data-preview');
                 const multiple = zone.getAttribute('data-multiple') === 'true';
                 const input = document.getElementById(inputId);
@@ -234,7 +236,15 @@
                     e.preventDefault();
                     zone.classList.remove('dragover');
                     if (e.dataTransfer && e.dataTransfer.files.length) {
-                        this.handleFiles(e.dataTransfer.files, previewBox, multiple);
+                        if (typeof DataTransfer !== 'undefined') {
+                            const dt = new DataTransfer();
+                            Array.from(e.dataTransfer.files).forEach((f, idx) => {
+                                if (!multiple && idx > 0) return;
+                                dt.items.add(f);
+                            });
+                            input.files = dt.files;
+                        }
+                        this.handleFiles(input.files, previewBox, multiple);
                     }
                 });
 
@@ -353,7 +363,11 @@
 
             const openForm = (mode = 'add', data = null) => {
                 if (!formPanel || !productForm) return;
+                const savedToken = csrfInput ? csrfInput.value : '';
                 productForm.reset();
+                if (csrfInput && savedToken) csrfInput.value = savedToken;
+                if (fileInput) fileInput.value = '';
+                galleryItems = [];
                 previewBox.innerHTML = '';
                 document.getElementById('editingProductId').value = '';
 
@@ -366,23 +380,114 @@
                     document.getElementById('prodDiscountPrice').value = data.discount_price || '';
                     document.getElementById('prodStock').value = data.stock;
                     document.getElementById('prodStatus').value = data.status;
+                    if (featuredInput) featuredInput.value = data.is_featured ? '1' : '0';
                     document.getElementById('prodDescription').value = data.description || '';
 
-                    (data.images || []).forEach((imgPath) => {
-                        const resolved = imgPath.startsWith('data:') || imgPath.startsWith('../')
+                    (data.images || []).forEach((imgPath, idx) => {
+                        const rel = imgPath.startsWith('../') ? imgPath.slice(3) : imgPath;
+                        const src = imgPath.startsWith('data:') || imgPath.startsWith('../') || imgPath.startsWith('http')
                             ? imgPath
-                            : '../' + imgPath;
-                        this.appendPreviewThumb(previewBox, resolved, data.name);
+                            : '../' + rel;
+                        galleryItems.push({
+                            type: 'existing',
+                            path: rel,
+                            src,
+                            label: data.name,
+                            isMain: idx === 0,
+                        });
                     });
+                    renderGalleryPreviews();
                 } else {
                     formTitle.textContent = 'Add New Jewellery Product';
                     document.getElementById('prodStatus').value = 'Active';
-                    document.getElementById('prodStock').value = '10';
+                    if (featuredInput) featuredInput.value = '0';
+                    document.getElementById('prodStock').value = '15';
                 }
 
                 formPanel.classList.add('active');
                 formPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
             };
+
+            const fileInput = document.getElementById('prodImagesInput');
+            const dropzone = document.querySelector('[data-dropzone="prodImagesInput"]');
+            const csrfInput = document.getElementById('adminCsrfToken');
+            const featuredInput = document.getElementById('prodFeatured');
+            const countLabel = document.getElementById('productsCountLabel');
+            let galleryItems = [];
+
+            const formatPkr = (amount) => 'Rs. ' + Math.round(Number(amount) || 0).toLocaleString('en-US');
+
+            const renderGalleryPreviews = () => {
+                previewBox.innerHTML = '';
+                if (galleryItems.length && !galleryItems.some((it) => it.isMain)) {
+                    galleryItems[0].isMain = true;
+                }
+                galleryItems.forEach((item, idx) => {
+                    const box = document.createElement('div');
+                    box.className = 'preview-item' + (item.isMain ? ' is-main' : '');
+                    box.innerHTML = `
+                        <img src="${this.escapeHtml(item.src)}" alt="${this.escapeHtml(item.label || 'Product image')}">
+                        ${item.isMain
+                            ? '<span class="preview-badge">Main</span>'
+                            : '<button type="button" class="preview-set-main" title="Set as main thumbnail">Set Main</button>'}
+                        <button type="button" class="preview-remove" title="Remove image" aria-label="Remove image">&times;</button>
+                    `;
+                    const setMainBtn = box.querySelector('.preview-set-main');
+                    if (setMainBtn) {
+                        setMainBtn.addEventListener('click', (ev) => {
+                            ev.stopPropagation();
+                            galleryItems.forEach((g, i) => { g.isMain = (i === idx); });
+                            renderGalleryPreviews();
+                        });
+                    }
+                    box.querySelector('.preview-remove').addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        galleryItems.splice(idx, 1);
+                        renderGalleryPreviews();
+                    });
+                    previewBox.appendChild(box);
+                });
+            };
+
+            const addNewFiles = (fileList) => {
+                Array.from(fileList || []).forEach((file) => {
+                    if (!file.type.startsWith('image/')) {
+                        this.toast(`"${file.name}" is not a valid image file.`, 'error');
+                        return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        galleryItems.push({
+                            type: 'new',
+                            file,
+                            src: ev.target.result,
+                            label: file.name,
+                            isMain: galleryItems.length === 0,
+                        });
+                        renderGalleryPreviews();
+                    };
+                    reader.readAsDataURL(file);
+                });
+            };
+
+            if (dropzone && fileInput) {
+                dropzone.addEventListener('click', () => fileInput.click());
+                dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+                dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+                dropzone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropzone.classList.remove('dragover');
+                    if (e.dataTransfer && e.dataTransfer.files.length) {
+                        addNewFiles(e.dataTransfer.files);
+                    }
+                });
+                fileInput.addEventListener('change', () => {
+                    if (fileInput.files && fileInput.files.length) {
+                        addNewFiles(fileInput.files);
+                        fileInput.value = '';
+                    }
+                });
+            }
 
             if (openAddBtn) openAddBtn.addEventListener('click', () => openForm('add'));
             if (emptyAddBtn) emptyAddBtn.addEventListener('click', () => openForm('add'));
@@ -398,37 +503,108 @@
                 openForm('add');
             }
 
-            // Delegate Edit / Delete row clicks
-            tableBody.addEventListener('click', (e) => {
+            const updateRowCountLabel = () => {
+                if (countLabel) {
+                    const total = tableBody.querySelectorAll('tr').length;
+                    countLabel.textContent = `${total} live products in database`;
+                }
+            };
+
+            // Delegate Edit / Delete / Quick Toggles on table rows
+            tableBody.addEventListener('click', async (e) => {
                 const editBtn = e.target.closest('.btn-edit-product');
                 const deleteBtn = e.target.closest('.btn-delete-product');
+                const featBtn = e.target.closest('.btn-toggle-featured');
+                const statBtn = e.target.closest('.btn-toggle-status');
 
                 if (editBtn) {
                     const row = editBtn.closest('tr');
                     const data = JSON.parse(row.getAttribute('data-product') || '{}');
                     openForm('edit', data);
+                    return;
+                }
+
+                if (featBtn) {
+                    const row = featBtn.closest('tr');
+                    const prodId = row.getAttribute('data-id') || '';
+                    try {
+                        const fd = new FormData();
+                        fd.append('action', 'toggle_featured');
+                        fd.append('id', prodId);
+                        if (csrfInput) fd.append('_token', csrfInput.value);
+                        const res = await fetch('product-save.php', { method: 'POST', body: fd });
+                        const payload = await res.json();
+                        if (!res.ok || !payload.success) throw new Error(payload.message || 'Failed');
+                        featBtn.textContent = payload.is_featured ? 'Featured' : 'Standard';
+                        featBtn.className = 'badge badge-toggle-btn btn-toggle-featured ' + (payload.is_featured ? 'badge-featured' : 'badge-neutral');
+                        const d = JSON.parse(row.getAttribute('data-product') || '{}');
+                        d.is_featured = !!payload.is_featured;
+                        row.setAttribute('data-product', JSON.stringify(d));
+                        this.toast(payload.is_featured ? 'Marked as Featured product.' : 'Removed from Featured.');
+                    } catch (err) {
+                        this.toast(err.message || 'Unable to update featured status.', 'error');
+                    }
+                    return;
+                }
+
+                if (statBtn) {
+                    const row = statBtn.closest('tr');
+                    const prodId = row.getAttribute('data-id') || '';
+                    try {
+                        const fd = new FormData();
+                        fd.append('action', 'toggle_status');
+                        fd.append('id', prodId);
+                        if (csrfInput) fd.append('_token', csrfInput.value);
+                        const res = await fetch('product-save.php', { method: 'POST', body: fd });
+                        const payload = await res.json();
+                        if (!res.ok || !payload.success) throw new Error(payload.message || 'Failed');
+                        statBtn.textContent = payload.status;
+                        statBtn.className = 'badge badge-toggle-btn btn-toggle-status ' + (payload.status === 'Active' ? 'badge-success' : 'badge-neutral');
+                        row.setAttribute('data-status', payload.status);
+                        const d = JSON.parse(row.getAttribute('data-product') || '{}');
+                        d.status = payload.status;
+                        row.setAttribute('data-product', JSON.stringify(d));
+                        this.toast(`Status updated to ${payload.status}.`);
+                    } catch (err) {
+                        this.toast(err.message || 'Unable to update status.', 'error');
+                    }
+                    return;
                 }
 
                 if (deleteBtn) {
                     const row = deleteBtn.closest('tr');
+                    const prodId = row.getAttribute('data-id') || '';
                     const name = row.getAttribute('data-name') || 'this product';
                     this.confirmDelete({
                         title: 'Delete Product',
-                        message: `Are you sure you want to delete "${name}"? It will be removed from your catalog preview.`,
-                        onConfirm: () => {
-                            row.remove();
-                            this.toast(`"${name}" has been deleted.`);
-                            this.updateEmptyState('#productsTableBody tr', 'productsEmptyState');
+                        message: `Are you sure you want to delete "${name}" from the database?`,
+                        onConfirm: async () => {
+                            try {
+                                const fd = new FormData();
+                                fd.append('action', 'delete');
+                                fd.append('id', prodId);
+                                if (csrfInput) fd.append('_token', csrfInput.value);
+                                const res = await fetch('product-save.php', { method: 'POST', body: fd });
+                                const payload = await res.json();
+                                if (!res.ok || !payload.success) throw new Error(payload.message || 'Delete failed.');
+                                row.remove();
+                                this.toast(payload.message || `"${name}" deleted.`);
+                                this.updateEmptyState('#productsTableBody tr', 'productsEmptyState');
+                                updateRowCountLabel();
+                            } catch (err) {
+                                this.showAlert('productsAlertBox', err.message || 'Unable to delete product.', 'error');
+                                this.toast(err.message || 'Unable to delete product.', 'error');
+                            }
                         },
                     });
                 }
             });
 
-            // Save Add/Edit Product Preview
+            // Save Add/Edit Product + Multi-Image Gallery to Database
             if (productForm) {
-                productForm.addEventListener('submit', (e) => {
+                productForm.addEventListener('submit', async (e) => {
                     e.preventDefault();
-                    const editId = document.getElementById('editingProductId').value;
+                    const editId = document.getElementById('editingProductId').value.trim();
                     const name = document.getElementById('prodName').value.trim();
                     const category = document.getElementById('prodCategory').value;
                     const price = parseFloat(document.getElementById('prodPrice').value);
@@ -436,102 +612,156 @@
                     const discountPrice = discountRaw !== '' ? parseFloat(discountRaw) : null;
                     const stock = parseInt(document.getElementById('prodStock').value, 10);
                     const status = document.getElementById('prodStatus').value;
+                    const isFeatured = featuredInput ? featuredInput.value : '0';
                     const description = document.getElementById('prodDescription').value.trim();
 
                     if (!name || isNaN(price) || price <= 0) {
-                        this.showAlert('productsAlertBox', 'Please enter a valid Product Name and Price.', 'error');
+                        this.showAlert('productsAlertBox', 'Please enter a valid Product Name and Price (PKR).', 'error');
                         return;
                     }
-                    if (discountPrice !== null && discountPrice >= price) {
-                        this.showAlert('productsAlertBox', 'Discount Price should be lower than the Regular Price.', 'error');
+                    if (discountPrice !== null && (discountPrice <= 0 || discountPrice >= price)) {
+                        this.showAlert('productsAlertBox', 'Discount Price should be greater than 0 and lower than the Regular Price.', 'error');
+                        return;
+                    }
+                    if (!galleryItems.length && !editId) {
+                        this.showAlert('productsAlertBox', 'Please upload at least one product image.', 'error');
                         return;
                     }
 
-                    const firstImgEl = previewBox.querySelector('img');
-                    const thumbSrc = firstImgEl
-                        ? firstImgEl.src
-                        : '../assets/images/2020/10/j3376co023200.pw-1280-420x583.jpg';
+                    const submitBtn = productForm.querySelector('button[type="submit"]');
+                    const origHtml = submitBtn ? submitBtn.innerHTML : '';
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+                    }
 
-                    const allImgs = Array.from(previewBox.querySelectorAll('img')).map((im) => im.src);
-                    if (!allImgs.length) allImgs.push(thumbSrc);
+                    try {
+                        const fd = new FormData();
+                        if (csrfInput) fd.append('_token', csrfInput.value);
+                        fd.append('action', 'save');
+                        if (editId) fd.append('id', editId);
+                        fd.append('name', name);
+                        fd.append('category', category);
+                        fd.append('price', String(price));
+                        fd.append('discount_price', discountRaw);
+                        fd.append('stock', String(isNaN(stock) ? 0 : Math.max(0, stock)));
+                        fd.append('status', status);
+                        fd.append('is_featured', isFeatured);
+                        fd.append('description', description);
 
-                    const productObj = {
-                        id: editId || Math.floor(200 + Math.random() * 799),
-                        sku: 'JWL-' + Math.floor(100 + Math.random() * 899),
-                        name,
-                        category,
-                        price,
-                        discount_price: discountPrice,
-                        stock: isNaN(stock) ? 0 : stock,
-                        status,
-                        description,
-                        images: allImgs,
-                    };
+                        let newFileIdx = 0;
+                        let mainChoice = '';
+                        galleryItems.forEach((item) => {
+                            if (item.type === 'existing') {
+                                fd.append('existing_images[]', item.path);
+                                if (item.isMain) mainChoice = 'existing:' + item.path;
+                            } else if (item.type === 'new' && item.file) {
+                                fd.append('images[]', item.file);
+                                if (item.isMain) mainChoice = 'new:' + newFileIdx;
+                                newFileIdx++;
+                            }
+                        });
+                        if (mainChoice) fd.append('main_choice', mainChoice);
 
-                    const priceHtml = discountPrice
-                        ? `<span class="price-sale">$${discountPrice.toFixed(2)}</span><span class="price-strike">$${price.toFixed(2)}</span>`
-                        : `<span class="price-current">$${price.toFixed(2)}</span>`;
-
-                    const stockBadge = productObj.stock <= 0
-                        ? `<span class="badge badge-danger">Out of Stock (0)</span>`
-                        : productObj.stock <= 5
-                            ? `<span class="badge badge-warning">Low Stock (${productObj.stock})</span>`
-                            : `<span class="badge badge-success">In Stock (${productObj.stock})</span>`;
-
-                    const statusBadge = status === 'Active'
-                        ? `<span class="badge badge-success">Active</span>`
-                        : `<span class="badge badge-neutral">Inactive</span>`;
-
-                    const buildRowHtml = (obj) => `
-                        <td>
-                            <div class="table-product-cell">
-                                <img src="${this.escapeHtml(thumbSrc)}" alt="${this.escapeHtml(obj.name)}" class="table-thumb">
-                                <div>
-                                    <span class="table-primary-text">${this.escapeHtml(obj.name)}</span>
-                                    <span class="table-sub-text">SKU: ${this.escapeHtml(obj.sku)}</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td>${this.escapeHtml(obj.category)}</td>
-                        <td>${priceHtml}</td>
-                        <td>${stockBadge}</td>
-                        <td>${statusBadge}</td>
-                        <td>
-                            <div class="table-actions">
-                                <button type="button" class="btn-icon btn-edit-product" title="Edit Product"><i class="fas fa-edit"></i></button>
-                                <button type="button" class="btn-icon delete btn-delete-product" title="Delete Product"><i class="fas fa-trash-alt"></i></button>
-                            </div>
-                        </td>
-                    `;
-
-                    if (editId) {
-                        const existingRow = tableBody.querySelector(`tr[data-id="${editId}"]`);
-                        if (existingRow) {
-                            productObj.sku = existingRow.getAttribute('data-sku') || productObj.sku;
-                            existingRow.setAttribute('data-name', productObj.name);
-                            existingRow.setAttribute('data-category', productObj.category);
-                            existingRow.setAttribute('data-status', productObj.status);
-                            existingRow.setAttribute('data-product', JSON.stringify(productObj));
-                            existingRow.innerHTML = buildRowHtml(productObj);
+                        const res = await fetch('product-save.php', { method: 'POST', body: fd });
+                        const payload = await res.json();
+                        if (!res.ok || !payload.success || !payload.product) {
+                            throw new Error(payload.message || 'Unable to save product.');
                         }
-                        this.showAlert('productsAlertBox', `"${name}" updated successfully.`, 'success');
-                        this.toast(`"${name}" updated successfully.`);
-                    } else {
-                        const tr = document.createElement('tr');
-                        tr.setAttribute('data-id', productObj.id);
-                        tr.setAttribute('data-sku', productObj.sku);
-                        tr.setAttribute('data-name', productObj.name);
-                        tr.setAttribute('data-category', productObj.category);
-                        tr.setAttribute('data-status', productObj.status);
-                        tr.setAttribute('data-product', JSON.stringify(productObj));
-                        tr.innerHTML = buildRowHtml(productObj);
-                        tableBody.prepend(tr);
-                        this.showAlert('productsAlertBox', `"${name}" added to your jewelry catalog.`, 'success');
-                        this.toast(`"${name}" added successfully.`);
-                    }
 
-                    formPanel.classList.remove('active');
-                    filterRows();
+                        const productObj = payload.product;
+                        const firstRel = (productObj.images && productObj.images[0])
+                            ? productObj.images[0]
+                            : 'assets/images/demo-products/western-layered-necklace.jpg';
+                        const thumbSrc = firstRel.startsWith('http') || firstRel.startsWith('../')
+                            ? firstRel
+                            : '../' + firstRel.replace(/^\/+/, '');
+
+                        const priceHtml = productObj.discount_price
+                            ? `<span class="price-sale">${formatPkr(productObj.discount_price)}</span><span class="price-strike">${formatPkr(productObj.price)}</span>`
+                            : `<span class="price-current">${formatPkr(productObj.price)}</span>`;
+
+                        const stockBadge = productObj.stock <= 0
+                            ? `<span class="badge badge-danger">Out of Stock (0)</span>`
+                            : productObj.stock <= 5
+                                ? `<span class="badge badge-warning">Low Stock (${productObj.stock})</span>`
+                                : `<span class="badge badge-success">In Stock (${productObj.stock})</span>`;
+
+                        const featBadge = productObj.is_featured
+                            ? `<button type="button" class="badge badge-toggle-btn btn-toggle-featured badge-featured" title="Click to toggle Featured">Featured</button>`
+                            : `<button type="button" class="badge badge-toggle-btn btn-toggle-featured badge-neutral" title="Click to toggle Featured">Standard</button>`;
+
+                        const statusBadge = productObj.status === 'Active'
+                            ? `<button type="button" class="badge badge-toggle-btn btn-toggle-status badge-success" title="Click to toggle Active / Inactive">Active</button>`
+                            : `<button type="button" class="badge badge-toggle-btn btn-toggle-status badge-neutral" title="Click to toggle Active / Inactive">Inactive</button>`;
+
+                        const ratingHtml = productObj.review_count > 0
+                            ? `<span class="table-rating-pill"><i class="fas fa-star"></i> ${Number(productObj.rating_avg).toFixed(1)} (${productObj.review_count})</span>`
+                            : `<span class="table-sub-text">No reviews</span>`;
+
+                        const buildRowHtml = (obj) => `
+                            <td>
+                                <div class="table-product-cell">
+                                    <img src="${this.escapeHtml(thumbSrc)}" alt="${this.escapeHtml(obj.name)}" class="table-thumb">
+                                    <div>
+                                        <span class="table-primary-text">${this.escapeHtml(obj.name)}</span>
+                                        <span class="table-sub-text">SKU: ${this.escapeHtml(obj.sku)} &bull; ${(obj.images || []).length} photo(s)</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>${this.escapeHtml(obj.category)}</td>
+                            <td>${priceHtml}</td>
+                            <td>${stockBadge}</td>
+                            <td>${featBadge}</td>
+                            <td>${statusBadge}</td>
+                            <td>${ratingHtml}</td>
+                            <td>
+                                <div class="table-actions">
+                                    <a href="${this.escapeHtml(obj.url)}" target="_blank" rel="noopener" class="btn-icon" title="View on Storefront"><i class="fas fa-external-link-alt"></i></a>
+                                    <button type="button" class="btn-icon btn-edit-product" title="Edit Product"><i class="fas fa-edit"></i></button>
+                                    <button type="button" class="btn-icon delete btn-delete-product" title="Delete Product"><i class="fas fa-trash-alt"></i></button>
+                                </div>
+                            </td>
+                        `;
+
+                        if (editId) {
+                            const existingRow = tableBody.querySelector(`tr[data-id="${editId}"]`);
+                            if (existingRow) {
+                                existingRow.setAttribute('data-sku', productObj.sku);
+                                existingRow.setAttribute('data-name', productObj.name);
+                                existingRow.setAttribute('data-category', productObj.category);
+                                existingRow.setAttribute('data-status', productObj.status);
+                                existingRow.setAttribute('data-product', JSON.stringify(productObj));
+                                existingRow.innerHTML = buildRowHtml(productObj);
+                            }
+                            this.showAlert('productsAlertBox', payload.message, 'success');
+                            this.toast(payload.message);
+                        } else {
+                            const tr = document.createElement('tr');
+                            tr.setAttribute('data-id', productObj.id);
+                            tr.setAttribute('data-sku', productObj.sku);
+                            tr.setAttribute('data-name', productObj.name);
+                            tr.setAttribute('data-category', productObj.category);
+                            tr.setAttribute('data-status', productObj.status);
+                            tr.setAttribute('data-product', JSON.stringify(productObj));
+                            tr.innerHTML = buildRowHtml(productObj);
+                            tableBody.prepend(tr);
+                            this.showAlert('productsAlertBox', payload.message, 'success');
+                            this.toast(payload.message);
+                        }
+
+                        formPanel.classList.remove('active');
+                        filterRows();
+                        updateRowCountLabel();
+                    } catch (err) {
+                        this.showAlert('productsAlertBox', err.message || 'Unable to save product.', 'error');
+                        this.toast(err.message || 'Unable to save product.', 'error');
+                    } finally {
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = origHtml;
+                        }
+                    }
                 });
             }
         },
@@ -548,9 +778,13 @@
             const catForm = document.getElementById('categoryForm');
             const modalTitle = document.getElementById('categoryModalTitle');
             const previewBox = document.getElementById('categoryImagePreview');
+            const catFileInput = document.getElementById('catImageInput');
+            const catStatusEl = document.getElementById('catStatus');
+            const catCsrfEl = document.getElementById('adminCatCsrfToken');
 
             const openCatModal = (mode = 'add', card = null) => {
                 catForm.reset();
+                if (catFileInput) catFileInput.value = '';
                 previewBox.innerHTML = '';
                 document.getElementById('editingCategoryId').value = '';
 
@@ -559,6 +793,7 @@
                     modalTitle.textContent = 'Edit Category';
                     document.getElementById('editingCategoryId').value = data.id;
                     document.getElementById('catName').value = data.name || '';
+                    if (catStatusEl) catStatusEl.value = data.status || 'Active';
                     document.getElementById('catDescription').value = data.description || '';
                     if (data.image) {
                         const src = data.image.startsWith('data:') || data.image.startsWith('../')
@@ -568,6 +803,7 @@
                     }
                 } else {
                     modalTitle.textContent = 'Add New Category';
+                    if (catStatusEl) catStatusEl.value = 'Active';
                 }
 
                 this.openModal('categoryModal');
@@ -588,80 +824,191 @@
                     const data = JSON.parse(card.getAttribute('data-category') || '{}');
                     this.confirmDelete({
                         title: 'Delete Category',
-                        message: `Delete "${data.name}"? Products in this category will remain unassigned until moved.`,
-                        onConfirm: () => {
-                            card.remove();
-                            this.toast(`Category "${data.name}" removed.`);
-                            this.updateEmptyState('#categoriesGrid .category-admin-card', 'categoriesEmptyState');
+                        message: `Delete "${data.name}"? Categories with existing products cannot be deleted.`,
+                        onConfirm: async () => {
+                            try {
+                                const fd = new FormData();
+                                fd.append('action', 'delete');
+                                fd.append('id', data.id);
+                                if (catCsrfEl) fd.append('_token', catCsrfEl.value);
+                                const res = await fetch('category-save.php', { method: 'POST', body: fd });
+                                const payload = await res.json();
+                                if (!res.ok || !payload.success) throw new Error(payload.message || 'Delete failed.');
+                                card.remove();
+                                this.toast(payload.message || `Category "${data.name}" removed.`);
+                                this.updateEmptyState('#categoriesGrid .category-admin-card', 'categoriesEmptyState');
+                            } catch (err) {
+                                this.showAlert('categoriesAlertBox', err.message || 'Cannot delete category.', 'error');
+                                this.toast(err.message || 'Cannot delete category.', 'error');
+                            }
                         },
                     });
                 }
             });
 
             if (catForm) {
-                catForm.addEventListener('submit', (e) => {
+                catForm.addEventListener('submit', async (e) => {
                     e.preventDefault();
-                    const editId = document.getElementById('editingCategoryId').value;
+                    const editId = document.getElementById('editingCategoryId').value.trim();
                     const name = document.getElementById('catName').value.trim();
                     const desc = document.getElementById('catDescription').value.trim();
+                    const status = catStatusEl ? catStatusEl.value : 'Active';
 
                     if (!name) {
                         this.toast('Category Name is required.', 'error');
                         return;
                     }
 
-                    const imgEl = previewBox.querySelector('img');
-                    const imgSrc = imgEl
-                        ? imgEl.src
-                        : '../assets/images/2020/10/j3376co023200.pw-1280-420x583.jpg';
-
-                    if (editId) {
-                        const card = grid.querySelector(`.category-admin-card[data-id="${editId}"]`);
-                        if (card) {
-                            const oldData = JSON.parse(card.getAttribute('data-category') || '{}');
-                            oldData.name = name;
-                            oldData.description = desc;
-                            oldData.image = imgSrc;
-                            card.setAttribute('data-category', JSON.stringify(oldData));
-                            card.querySelector('.category-card-title').textContent = name;
-                            card.querySelector('.category-card-desc').textContent = desc || 'Curated luxury jewellery collection.';
-                            card.querySelector('.category-card-media img').src = imgSrc;
+                    try {
+                        const fd = new FormData();
+                        if (catCsrfEl) fd.append('_token', catCsrfEl.value);
+                        fd.append('action', 'save');
+                        if (editId) fd.append('id', editId);
+                        fd.append('name', name);
+                        fd.append('description', desc);
+                        fd.append('status', status);
+                        if (catFileInput && catFileInput.files && catFileInput.files[0]) {
+                            fd.append('image', catFileInput.files[0]);
                         }
-                        this.toast(`Category "${name}" updated.`);
-                    } else {
-                        const id = Math.floor(10 + Math.random() * 900);
-                        const catObj = { id, name, description: desc || 'Curated luxury jewellery collection.', image: imgSrc, count: 0 };
-                        const card = document.createElement('div');
-                        card.className = 'category-admin-card';
-                        card.setAttribute('data-id', id);
-                        card.setAttribute('data-category', JSON.stringify(catObj));
-                        card.innerHTML = `
-                            <div class="category-card-media">
-                                <img src="${this.escapeHtml(imgSrc)}" alt="${this.escapeHtml(name)}">
-                                <span class="category-count-pill">0 Pieces</span>
-                            </div>
-                            <div class="category-card-body">
-                                <div>
-                                    <h3 class="category-card-title">${this.escapeHtml(name)}</h3>
-                                    <p class="category-card-desc">${this.escapeHtml(catObj.description)}</p>
+
+                        const res = await fetch('category-save.php', { method: 'POST', body: fd });
+                        const payload = await res.json();
+                        if (!res.ok || !payload.success || !payload.category) {
+                            throw new Error(payload.message || 'Could not save category.');
+                        }
+
+                        const catObj = payload.category;
+                        const imgSrc = catObj.image.startsWith('../') || catObj.image.startsWith('http')
+                            ? catObj.image
+                            : '../' + catObj.image.replace(/^\/+/, '');
+                        const badgeCls = catObj.status === 'Active' ? 'badge-success' : 'badge-neutral';
+
+                        if (editId) {
+                            const card = grid.querySelector(`.category-admin-card[data-id="${editId}"]`);
+                            if (card) {
+                                card.setAttribute('data-category', JSON.stringify(catObj));
+                                card.querySelector('.category-card-title').textContent = catObj.name;
+                                card.querySelector('.category-card-desc').textContent = catObj.description;
+                                card.querySelector('.category-card-media img').src = imgSrc;
+                                const badge = card.querySelector('.badge');
+                                if (badge) {
+                                    badge.className = 'badge ' + badgeCls;
+                                    badge.textContent = catObj.status;
+                                }
+                            }
+                            this.showAlert('categoriesAlertBox', payload.message, 'success');
+                            this.toast(payload.message);
+                        } else {
+                            const card = document.createElement('article');
+                            card.className = 'category-admin-card';
+                            card.setAttribute('data-id', catObj.id);
+                            card.setAttribute('data-category', JSON.stringify(catObj));
+                            card.innerHTML = `
+                                <div class="category-card-media">
+                                    <img src="${this.escapeHtml(imgSrc)}" alt="${this.escapeHtml(catObj.name)}">
+                                    <span class="category-count-pill">${catObj.count} Pieces</span>
                                 </div>
-                                <div class="category-card-actions">
-                                    <span class="badge badge-success">Active</span>
-                                    <div class="table-actions">
-                                        <button type="button" class="btn-icon btn-edit-category" title="Edit Category"><i class="fas fa-edit"></i></button>
-                                        <button type="button" class="btn-icon delete btn-delete-category" title="Delete Category"><i class="fas fa-trash-alt"></i></button>
+                                <div class="category-card-body">
+                                    <div>
+                                        <h2 class="category-card-title">${this.escapeHtml(catObj.name)}</h2>
+                                        <p class="category-card-desc">${this.escapeHtml(catObj.description)}</p>
+                                    </div>
+                                    <div class="category-card-actions">
+                                        <span class="badge ${badgeCls}">${this.escapeHtml(catObj.status)}</span>
+                                        <div class="table-actions">
+                                            <button type="button" class="btn-icon btn-edit-category" title="Edit Category"><i class="fas fa-edit"></i></button>
+                                            <button type="button" class="btn-icon delete btn-delete-category" title="Delete Category"><i class="fas fa-trash-alt"></i></button>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        `;
-                        grid.appendChild(card);
-                        this.toast(`Category "${name}" added.`);
-                    }
+                            `;
+                            grid.appendChild(card);
+                            this.showAlert('categoriesAlertBox', payload.message, 'success');
+                            this.toast(payload.message);
+                        }
 
-                    this.closeModal('categoryModal');
-                    this.updateEmptyState('#categoriesGrid .category-admin-card', 'categoriesEmptyState');
+                        this.closeModal('categoryModal');
+                        this.updateEmptyState('#categoriesGrid .category-admin-card', 'categoriesEmptyState');
+                    } catch (err) {
+                        this.showAlert('categoriesAlertBox', err.message || 'Save failed.', 'error');
+                        this.toast(err.message || 'Save failed.', 'error');
+                    }
                 });
             }
+        },
+
+        /* ------------------------------------------------------------------
+           Customer Reviews Moderation Page
+           ------------------------------------------------------------------ */
+        initReviewsPage: function () {
+            const tableBody = document.getElementById('reviewsTableBody');
+            if (!tableBody) return;
+
+            const searchInput = document.getElementById('reviewSearch');
+            const statusFilter = document.getElementById('reviewStatusFilter');
+            const csrfEl = document.getElementById('adminRevCsrfToken');
+
+            const filterReviews = () => {
+                const q = (searchInput?.value || '').trim().toLowerCase();
+                const st = statusFilter?.value || 'all';
+                tableBody.querySelectorAll('tr').forEach((row) => {
+                    const hay = row.getAttribute('data-search') || '';
+                    const rSt = row.getAttribute('data-status') || '';
+                    const okQ = !q || hay.includes(q);
+                    const okSt = st === 'all' || rSt === st;
+                    row.style.display = (okQ && okSt) ? '' : 'none';
+                });
+                this.updateEmptyState('#reviewsTableBody tr', 'reviewsEmptyState');
+            };
+
+            if (searchInput) searchInput.addEventListener('input', filterReviews);
+            if (statusFilter) statusFilter.addEventListener('change', filterReviews);
+
+            tableBody.addEventListener('click', async (e) => {
+                const btn = e.target.closest('.btn-mod-review');
+                if (!btn) return;
+                const row = btn.closest('tr');
+                const id = row.getAttribute('data-id') || '';
+                const action = btn.getAttribute('data-action') || '';
+
+                const runAction = async () => {
+                    try {
+                        const fd = new FormData();
+                        fd.append('action', action);
+                        fd.append('id', id);
+                        if (csrfEl) fd.append('_token', csrfEl.value);
+                        const res = await fetch('review-save.php', { method: 'POST', body: fd });
+                        const payload = await res.json();
+                        if (!res.ok || !payload.success) throw new Error(payload.message || 'Action failed.');
+
+                        if (action === 'delete') {
+                            row.remove();
+                        } else {
+                            row.setAttribute('data-status', payload.status);
+                            const badge = row.querySelector('.review-status-badge');
+                            if (badge) {
+                                badge.textContent = payload.status.charAt(0).toUpperCase() + payload.status.slice(1);
+                                badge.className = 'badge review-status-badge ' + (payload.status === 'approved' ? 'badge-success' : (payload.status === 'pending' ? 'badge-warning' : 'badge-danger'));
+                            }
+                        }
+                        this.showAlert('reviewsAlertBox', payload.message, 'success');
+                        this.toast(payload.message);
+                        filterReviews();
+                    } catch (err) {
+                        this.toast(err.message || 'Moderation failed.', 'error');
+                    }
+                };
+
+                if (action === 'delete') {
+                    this.confirmDelete({
+                        title: 'Delete Review',
+                        message: 'Permanently delete this customer review?',
+                        onConfirm: runAction,
+                    });
+                } else {
+                    await runAction();
+                }
+            });
         },
 
         /* ------------------------------------------------------------------

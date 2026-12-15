@@ -1,35 +1,109 @@
 <?php
 /**
  * Admin Page: Product Management
+ * Full Dynamic Catalog CRUD, Multi-Image Gallery Management, Featured Toggle, and Ratings View
  */
 require_once __DIR__ . '/includes/config.php';
 
 $page_title = 'Products';
-$page_subtitle = 'Manage Jewellery Catalog & Pricing';
+$page_subtitle = 'Manage Jewellery Catalog, Multi-Image Galleries & Pricing';
 $active_nav = 'products';
 
 $dbProducts = [];
+$categories = [];
+
 try {
-    $dbRaw = get_catalog_products(null, 100);
-    foreach ($dbRaw as $p) {
-        $dbProducts[] = [
-            'id'             => $p->id,
-            'sku'            => 'JW-' . $p->id,
-            'name'           => $p->name,
-            'description'    => $p->description,
-            'category'       => $p->categoryName ?? 'Jewellery',
-            'price'          => $p->price,
-            'discount_price' => $p->discountPrice,
-            'stock'          => $p->stockQuantity,
-            'sales'          => 0,
-            'status'         => ucfirst($p->status),
-            'images'         => [$p->mainImage],
+    $pdo = admin_db_pdo();
+
+    // Load all categories dynamically with live product counts
+    $catRows = $pdo->query(
+        'SELECT id, category_name AS name, category_slug AS slug, category_image AS image, description, status
+         FROM categories
+         ORDER BY id ASC'
+    )->fetchAll(\PDO::FETCH_ASSOC);
+    foreach ($catRows as $cr) {
+        $categories[] = [
+            'id'     => (int) $cr['id'],
+            'name'   => (string) $cr['name'],
+            'slug'   => (string) $cr['slug'],
+            'status' => ucfirst((string) $cr['status']),
         ];
     }
-} catch (\Throwable $e) {}
 
-$products   = !empty($dbProducts) ? $dbProducts : get_sample_products();
-$categories = get_sample_categories();
+    // Load all product images grouped by product_id
+    $imgsByProd = [];
+    $imgRows = $pdo->query('SELECT product_id, image_path, is_main FROM product_images ORDER BY is_main DESC, sort_order ASC, id ASC')->fetchAll(\PDO::FETCH_ASSOC);
+    foreach ($imgRows as $ir) {
+        $pid = (int) $ir['product_id'];
+        $imgsByProd[$pid][] = (string) $ir['image_path'];
+    }
+
+    // Load ALL products (active + inactive) with category, featured flag & review stats
+    $prodRows = $pdo->query(
+        "SELECT
+            p.id,
+            p.category_id,
+            p.product_name,
+            p.product_slug,
+            p.description,
+            p.price,
+            p.discount_price,
+            p.main_image,
+            p.stock_quantity,
+            p.status,
+            p.is_featured,
+            c.category_name,
+            COALESCE(rev.rating_avg, 0) AS rating_avg,
+            COALESCE(rev.review_count, 0) AS review_count
+         FROM products p
+         LEFT JOIN categories c ON c.id = p.category_id
+         LEFT JOIN (
+             SELECT product_id, ROUND(AVG(rating), 1) AS rating_avg, COUNT(*) AS review_count
+             FROM product_reviews
+             WHERE status = 'approved'
+             GROUP BY product_id
+         ) rev ON rev.product_id = p.id
+         ORDER BY p.id DESC"
+    )->fetchAll(\PDO::FETCH_ASSOC);
+
+    foreach ($prodRows as $p) {
+        $pid = (int) $p['id'];
+        $gallery = $imgsByProd[$pid] ?? [];
+        $mainPath = (string) ($p['main_image'] ?? '');
+        if ($mainPath !== '' && !in_array($mainPath, $gallery, true)) {
+            array_unshift($gallery, $mainPath);
+        }
+        if (empty($gallery)) {
+            $gallery = ['assets/images/demo-products/western-layered-necklace.jpg'];
+        }
+
+        $dbProducts[] = [
+            'id'             => $pid,
+            'sku'            => 'JW-' . $pid,
+            'slug'           => (string) $p['product_slug'],
+            'name'           => (string) $p['product_name'],
+            'description'    => (string) ($p['description'] ?? ''),
+            'category'       => (string) ($p['category_name'] ?? 'Jewellery'),
+            'category_id'    => (int) $p['category_id'],
+            'price'          => (float) $p['price'],
+            'discount_price' => $p['discount_price'] !== null ? (float) $p['discount_price'] : null,
+            'stock'          => (int) $p['stock_quantity'],
+            'status'         => ucfirst(strtolower((string) $p['status'])),
+            'is_featured'    => !empty($p['is_featured']),
+            'rating_avg'     => round((float) $p['rating_avg'], 1),
+            'review_count'   => (int) $p['review_count'],
+            'images'         => $gallery,
+            'url'            => '../shop/product/' . (string) $p['product_slug'] . '/index.php',
+        ];
+    }
+} catch (\Throwable $e) {
+    // Graceful fallback
+}
+
+if (empty($categories)) {
+    $categories = get_sample_categories();
+}
+$products = $dbProducts;
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -63,12 +137,12 @@ require_once __DIR__ . '/includes/header.php';
     </button>
 </div>
 
-<!-- Beginner-Friendly Add / Edit Product Form Panel -->
+<!-- Add / Edit Product Form Panel -->
 <section id="productFormPanel" class="admin-card admin-form-panel" aria-labelledby="productFormTitle">
     <div class="admin-card-header">
         <div>
             <h2 id="productFormTitle" class="admin-card-title">Add New Jewellery Product</h2>
-            <div class="admin-card-subtitle">Fill in the simple details below to publish or update a piece in your store</div>
+            <div class="admin-card-subtitle">All saved changes, images, and pricing reflect immediately across your storefront</div>
         </div>
         <button type="button" id="cancelProductFormBtn" class="btn btn-outline btn-sm">
             <i class="fas fa-times" aria-hidden="true"></i> Close
@@ -77,11 +151,12 @@ require_once __DIR__ . '/includes/header.php';
 
     <form id="productForm" class="admin-card-body admin-form" novalidate>
         <input type="hidden" id="editingProductId" value="" />
+        <input type="hidden" id="adminCsrfToken" name="_token" value="<?= e_admin(\App\Services\AdminAuthService::csrfToken()) ?>" />
 
         <div class="form-grid">
             <div class="form-group">
                 <label for="prodName" class="form-label">Product Name <span class="req">*</span></label>
-                <input type="text" id="prodName" class="form-control" placeholder="e.g., Exuberant Golden Necklace" required />
+                <input type="text" id="prodName" class="form-control" placeholder="e.g., Emerald Geometric Gold Studs" required />
                 <span class="form-help">Give this piece a clear, memorable title for customers.</span>
             </div>
 
@@ -92,46 +167,54 @@ require_once __DIR__ . '/includes/header.php';
                         <option value="<?= e_admin($cat['name']) ?>"><?= e_admin($cat['name']) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <span class="form-help">Choose which collection section this piece appears in.</span>
+                <span class="form-help">Need another category like Studs? Add it in Categories.</span>
             </div>
 
             <div class="form-group">
-                <label for="prodPrice" class="form-label">Price (USD $) <span class="req">*</span></label>
-                <input type="number" id="prodPrice" class="form-control" step="0.01" min="0" placeholder="e.g., 299.00" required />
+                <label for="prodPrice" class="form-label">Price (PKR Rs.) <span class="req">*</span></label>
+                <input type="number" id="prodPrice" class="form-control" step="1" min="1" placeholder="e.g., 1500" required />
             </div>
 
             <div class="form-group">
-                <label for="prodDiscountPrice" class="form-label">Discount Price (USD $)</label>
-                <input type="number" id="prodDiscountPrice" class="form-control" step="0.01" min="0" placeholder="Optional sale price (e.g., 249.00)" />
-                <span class="form-help">Optional: Leave empty if this piece is not currently discounted.</span>
+                <label for="prodDiscountPrice" class="form-label">Discount Price (PKR Rs.)</label>
+                <input type="number" id="prodDiscountPrice" class="form-control" step="1" min="0" placeholder="Optional sale price (e.g., 1250)" />
+                <span class="form-help">Optional: Must be lower than the regular price.</span>
             </div>
 
             <div class="form-group">
                 <label for="prodStock" class="form-label">Stock Quantity <span class="req">*</span></label>
-                <input type="number" id="prodStock" class="form-control" min="0" value="10" required />
-                <span class="form-help">Number of pieces currently ready for purchase.</span>
+                <input type="number" id="prodStock" class="form-control" min="0" value="15" required />
             </div>
 
             <div class="form-group">
                 <label for="prodStatus" class="form-label">Product Status</label>
                 <select id="prodStatus" class="form-control">
-                    <option value="Active">Active (Visible in Store)</option>
+                    <option value="Active">Active (Visible on Website)</option>
                     <option value="Inactive">Inactive (Hidden Draft)</option>
                 </select>
             </div>
 
-            <div class="form-group full">
-                <label for="prodDescription" class="form-label">Description</label>
-                <textarea id="prodDescription" class="form-control" placeholder="Describe the craftsmanship, gold karat, dimensions, and inspiration behind this piece..."></textarea>
+            <div class="form-group">
+                <label for="prodFeatured" class="form-label">Featured Product</label>
+                <select id="prodFeatured" class="form-control">
+                    <option value="0">No (Standard Catalog Item)</option>
+                    <option value="1">Yes (Show in Featured Creations)</option>
+                </select>
+                <span class="form-help">Featured items appear first in Featured Creations on the homepage.</span>
             </div>
 
             <div class="form-group full">
-                <label class="form-label">Product Images (Upload Multiple)</label>
-                <input type="file" id="prodImagesInput" accept="image/*" multiple class="sr-only" />
+                <label for="prodDescription" class="form-label">Product Description</label>
+                <textarea id="prodDescription" class="form-control" rows="4" placeholder="Describe craftsmanship, steel/metal finish, dimensions, and care notes..."></textarea>
+            </div>
+
+            <div class="form-group full">
+                <label class="form-label">Product Images (Main + Additional Gallery Photos)</label>
+                <input type="file" id="prodImagesInput" accept="image/jpeg,image/png,image/webp" multiple class="sr-only" />
                 <div class="upload-dropzone" data-dropzone="prodImagesInput" data-preview="productImagePreviews" data-multiple="true">
                     <i class="fas fa-cloud-upload-alt" aria-hidden="true"></i>
-                    <div class="upload-dropzone-title">Click to choose photos or drag &amp; drop here</div>
-                    <div class="upload-dropzone-sub">Select one or multiple JPG / PNG photos. The first photo becomes the Main thumbnail.</div>
+                    <div class="upload-dropzone-title">Click to choose photos or drag &amp; drop here (Multiple Supported)</div>
+                    <div class="upload-dropzone-sub">Select JPG, PNG, or WebP images (max 8 MB each). Click "Set Main" on any thumbnail to choose the primary storefront image, or "&times;" to remove.</div>
                 </div>
                 <div id="productImagePreviews" class="upload-previews"></div>
             </div>
@@ -151,9 +234,9 @@ require_once __DIR__ . '/includes/header.php';
     <div class="admin-card-header">
         <div>
             <h2 class="admin-card-title">All Jewellery Pieces</h2>
-            <div class="admin-card-subtitle">Click edit to update pricing, stock, or photos anytime</div>
+            <div class="admin-card-subtitle">Create, edit, feature, activate/deactivate, or delete live database products</div>
         </div>
-        <span class="table-sub-text"><?= count($products) ?> sample pieces loaded</span>
+        <span class="table-sub-text" id="productsCountLabel"><?= count($products) ?> live products in database</span>
     </div>
 
     <div class="admin-table-wrap">
@@ -164,7 +247,9 @@ require_once __DIR__ . '/includes/header.php';
                     <th>Category</th>
                     <th>Price</th>
                     <th>Stock</th>
+                    <th>Featured</th>
                     <th>Status</th>
+                    <th>Rating</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -175,6 +260,7 @@ require_once __DIR__ . '/includes/header.php';
                     $stock_cls = ($stock <= 0) ? 'badge-danger' : (($stock <= 5) ? 'badge-warning' : 'badge-success');
                     $stock_lbl = ($stock <= 0) ? 'Out of Stock (0)' : (($stock <= 5) ? "Low Stock ({$stock})" : "In Stock ({$stock})");
                     $status_cls = ($prod['status'] === 'Active') ? 'badge-success' : 'badge-neutral';
+                    $isFeat = !empty($prod['is_featured']);
                 ?>
                     <tr data-id="<?= (int)$prod['id'] ?>"
                         data-sku="<?= e_admin($prod['sku']) ?>"
@@ -201,9 +287,28 @@ require_once __DIR__ . '/includes/header.php';
                             <?php endif; ?>
                         </td>
                         <td><span class="badge <?= $stock_cls ?>"><?= e_admin($stock_lbl) ?></span></td>
-                        <td><span class="badge <?= $status_cls ?>"><?= e_admin($prod['status']) ?></span></td>
+                        <td>
+                            <button type="button" class="badge badge-toggle-btn btn-toggle-featured <?= $isFeat ? 'badge-featured' : 'badge-neutral' ?>" title="Click to toggle Featured">
+                                <?= $isFeat ? 'Featured' : 'Standard' ?>
+                            </button>
+                        </td>
+                        <td>
+                            <button type="button" class="badge badge-toggle-btn btn-toggle-status <?= $status_cls ?>" title="Click to toggle Active / Inactive">
+                                <?= e_admin($prod['status']) ?>
+                            </button>
+                        </td>
+                        <td>
+                            <?php if ($prod['review_count'] > 0): ?>
+                                <span class="table-rating-pill"><i class="fas fa-star"></i> <?= number_format($prod['rating_avg'], 1) ?> (<?= (int)$prod['review_count'] ?>)</span>
+                            <?php else: ?>
+                                <span class="table-sub-text">No reviews</span>
+                            <?php endif; ?>
+                        </td>
                         <td>
                             <div class="table-actions">
+                                <a href="<?= e_admin($prod['url']) ?>" target="_blank" rel="noopener" class="btn-icon" title="View on Storefront" aria-label="View on Storefront">
+                                    <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                                </a>
                                 <button type="button" class="btn-icon btn-edit-product" title="Edit Product" aria-label="Edit Product">
                                     <i class="fas fa-edit" aria-hidden="true"></i>
                                 </button>
@@ -233,4 +338,3 @@ require_once __DIR__ . '/includes/header.php';
 <?php
 require_once __DIR__ . '/includes/footer.php';
 ?>
-
