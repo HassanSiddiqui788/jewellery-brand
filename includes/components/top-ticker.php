@@ -3,7 +3,33 @@
  * Top Announcement Marquee Ticker
  * Seamless scrolling bar at the very top of the website.
  */
+$base_path = $base_path ?? './';
+$is_luxury_shell = (strpos($_SERVER['PHP_SELF'] ?? '', '/admin/') === false);
+if ($is_luxury_shell):
+    $tickerLoggedIn = class_exists('\App\Services\AuthService') && \App\Services\AuthService::check();
+    $tickerUser = $tickerLoggedIn ? \App\Services\AuthService::user() : null;
 ?>
+<div class="hl-topbar" role="region" aria-label="Announcements">
+    <div class="hl-topbar-inner">
+        <div class="hl-topbar-center">
+            <span class="hl-topbar-spark" aria-hidden="true">&#9670;</span>
+            Complimentary Insured Delivery Across Pakistan <span class="hl-topbar-sep">&bull;</span> Western &amp; Heritage Fine Jewellery
+            <span class="hl-topbar-spark" aria-hidden="true">&#9670;</span>
+        </div>
+        <div class="hl-topbar-right">
+            <?php if ($tickerLoggedIn): ?>
+                <span><?= e($tickerUser['full_name'] ?? 'My Account') ?></span>
+                <span class="hl-topbar-sep">|</span>
+                <button type="button" class="header-logout-trigger">Logout</button>
+            <?php else: ?>
+                <a href="<?= $base_path ?>pages/login.php">Login</a>
+                <span class="hl-topbar-sep">|</span>
+                <a href="<?= $base_path ?>pages/register.php">Register</a>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+<?php else: ?>
 <div class="site-top-ticker" role="region" aria-label="Announcements">
     <div class="site-top-ticker-track">
         <!-- First Group -->
@@ -111,3 +137,4 @@
         </div>
     </div>
 </div>
+<?php endif; ?>

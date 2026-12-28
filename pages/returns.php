@@ -7,7 +7,7 @@ require_once __DIR__ . '/../includes/config.php';
 $base_path = '../';
 $page_title = 'Returns & Cancellations – JARWAYA JEWELS';
 $body_class = 'page page-returns';
-$current_page = 'about';
+$current_page = 'returns';
 
 require_once __DIR__ . '/../includes/header.php';
 ?>

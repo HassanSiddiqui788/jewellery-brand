@@ -16,27 +16,31 @@ $base_path = $base_path ?? './';
             <!-- Brand Logo -->
             <div class="footer-logo-wrap">
                 <a href="<?= $base_path ?>index.php" aria-label="Home">
-                    <img width="107" height="82" src="<?= $base_path ?>assets/icons/logo.png?v=4" alt="JARWAYA JEWELS" class="footer-logo-img">
+                    <?php if (strpos($_SERVER['PHP_SELF'] ?? '', '/admin/') === false): ?>
+                        <img width="110" height="104" src="<?= $base_path ?>assets/icons/logo-luxury.png?v=1" alt="JARWAYA JEWELS" class="footer-logo-img">
+                    <?php else: ?>
+                        <img width="107" height="82" src="<?= $base_path ?>assets/icons/logo.png?v=4" alt="JARWAYA JEWELS" class="footer-logo-img">
+                    <?php endif; ?>
                 </a>
             </div>
 
-            <!-- 3 Balanced Navigation Columns -->
-            <div class="footer-columns-container">
+            <!-- Balanced Navigation Columns -->
+            <div class="footer-columns-container<?= (strpos($_SERVER['PHP_SELF'] ?? '', '/admin/') === false) ? ' hl-footer-grid-4' : '' ?>">
                 <!-- Column 1: About -->
                 <div class="footer-col">
                     <h5 class="footer-col-title">About</h5>
                     <ul class="footer-nav-list">
-                        <li><a href="<?= $base_path ?>pages/about.php">About Us</a></li>
-                        <li><a href="<?= $base_path ?>blog/index.php">Journal</a></li>
+                        <li><a href="<?= $base_path ?>pages/about.php">Our Atelier Story</a></li>
+                        <li><a href="<?= $base_path ?>blog/index.php">Editorial Journal</a></li>
                         <li><a href="<?= $base_path ?>pages/contact.php">Contact Us</a></li>
                     </ul>
                 </div>
 
                 <!-- Column 2: Store -->
                 <div class="footer-col">
-                    <h5 class="footer-col-title">Store</h5>
+                    <h5 class="footer-col-title">Collections</h5>
                     <ul class="footer-nav-list">
-                        <li><a href="<?= $base_path ?>shop/collections/index.php">Collections</a></li>
+                        <li><a href="<?= $base_path ?>shop/collections/index.php">All Collections</a></li>
                         <li><a href="<?= $base_path ?>shop/categories/necklaces/index.php">Necklaces</a></li>
                         <li><a href="<?= $base_path ?>shop/categories/bracelets/index.php">Bracelets</a></li>
                         <li><a href="<?= $base_path ?>shop/categories/earrings/index.php">Earrings</a></li>
@@ -45,14 +49,24 @@ $base_path = $base_path ?? './';
 
                 <!-- Column 3: Care -->
                 <div class="footer-col">
-                    <h5 class="footer-col-title">Care</h5>
+                    <h5 class="footer-col-title">Client Care</h5>
                     <ul class="footer-nav-list">
-                        <li><a href="<?= $base_path ?>pages/shipping.php">Delivery</a></li>
-                        <li><a href="<?= $base_path ?>pages/returns.php">Return &amp; Cancellations</a></li>
+                        <li><a href="<?= $base_path ?>pages/shipping.php">Insured Delivery</a></li>
+                        <li><a href="<?= $base_path ?>pages/returns.php">Returns &amp; Exchanges</a></li>
                         <li><a href="<?= $base_path ?>pages/faq.php">FAQ</a></li>
                         <li><a href="<?= $base_path ?>pages/privacy-policy.php">Privacy Policy</a></li>
                     </ul>
                 </div>
+
+                <?php if (strpos($_SERVER['PHP_SELF'] ?? '', '/admin/') === false): ?>
+                <!-- Column 4: Concierge Contact (Verified Existing Info) -->
+                <div class="footer-col">
+                    <h5 class="footer-col-title">Concierge</h5>
+                    <p class="hl-footer-contact-line"><a href="tel:+923001234567">+92 (300) 123-4567</a></p>
+                    <p class="hl-footer-contact-line"><a href="mailto:concierge@jarwayajewels.com">concierge@jarwayajewels.com</a></p>
+                    <p class="hl-footer-contact-line">Mon&ndash;Fri: 10:00 AM &ndash; 7:00 PM<br>Saturday: 11:00 AM &ndash; 5:00 PM (PKT)</p>
+                </div>
+                <?php endif; ?>
             </div>
         </div>
 

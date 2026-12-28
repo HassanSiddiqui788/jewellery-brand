@@ -18,6 +18,111 @@ $logged_user = \App\Services\AuthService::user();
 ?>
 
 <header class="site-header">
+<?php if (strpos($_SERVER['PHP_SELF'] ?? '', '/admin/') === false): ?>
+    <?php
+    $navCategories = function_exists('get_catalog_categories') ? get_catalog_categories() : [];
+    $is_contact_nav = ($current_page ?? '') === 'contact';
+    $is_shop_nav = in_array(($current_page ?? ''), ['collections', 'shop'], true) && strpos($current_uri, '/categories/') === false;
+    $is_earrings_nav = strpos($current_uri, '/earrings') !== false;
+    $is_necklaces_nav = strpos($current_uri, '/necklaces') !== false;
+    $is_bracelets_nav = strpos($current_uri, '/bracelets') !== false;
+    ?>
+    <div class="hl-header-inner">
+        <a href="<?= $base_path ?>index.php" class="hl-brand-link" aria-label="JARWAYA JEWELS Home">
+            <img src="<?= $base_path ?>assets/icons/logo-luxury.png?v=1" alt="JARWAYA JEWELS" class="hl-brand-mark" width="48" height="46">
+            <span class="hl-brand-wordmark">
+                <span class="hl-brand-name">Jarwaya</span>
+                <span class="hl-brand-sub">Fine Jewellery</span>
+            </span>
+        </a>
+
+        <nav class="hl-nav-center" aria-label="Main Navigation">
+            <ul class="hl-nav-list">
+                <li class="hl-nav-item">
+                    <a href="<?= $base_path ?>index.php" class="hl-nav-link <?= $is_home ? 'active' : '' ?>">Home</a>
+                </li>
+                <li class="hl-nav-item">
+                    <a href="<?= $base_path ?>shop/index.php" class="hl-nav-link <?= $is_shop_nav ? 'active' : '' ?>">
+                        Shop <span aria-hidden="true" style="font-size: 9px; opacity: 0.75;">&#9662;</span>
+                    </a>
+                    <ul class="hl-nav-dropdown">
+                        <li><a href="<?= $base_path ?>shop/index.php">All Jewellery</a></li>
+                        <li><a href="<?= $base_path ?>shop/collections/index.php">Curated Collections</a></li>
+                        <?php foreach ($navCategories as $navCat): ?>
+                            <li><a href="<?= e(category_url((string)($navCat->slug ?? ''))) ?>"><?= e((string)($navCat->name ?? '')) ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </li>
+                <li class="hl-nav-item">
+                    <a href="<?= e(category_url('earrings')) ?>" class="hl-nav-link <?= $is_earrings_nav ? 'active' : '' ?>">Earrings</a>
+                </li>
+                <li class="hl-nav-item">
+                    <a href="<?= e(category_url('necklaces')) ?>" class="hl-nav-link <?= $is_necklaces_nav ? 'active' : '' ?>">Necklaces</a>
+                </li>
+                <li class="hl-nav-item">
+                    <a href="<?= e(category_url('bracelets')) ?>" class="hl-nav-link <?= $is_bracelets_nav ? 'active' : '' ?>">Bracelets</a>
+                </li>
+                <li class="hl-nav-item">
+                    <a href="<?= $base_path ?>pages/about.php" class="hl-nav-link <?= $is_about ? 'active' : '' ?>">Our Story</a>
+                </li>
+                <li class="hl-nav-item">
+                    <a href="<?= $base_path ?>pages/contact.php" class="hl-nav-link <?= $is_contact_nav ? 'active' : '' ?>">Concierge</a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="hl-header-right">
+            <div id="site-header-search" class="hl-inline-search-wrap" data-base-path="<?= $base_path ?>">
+                <form action="<?= $base_path ?>shop/index.php" method="GET" class="hl-inline-search-form" role="search">
+                    <input
+                        type="search"
+                        name="q"
+                        id="header-search-input"
+                        class="hl-inline-search-input"
+                        placeholder="Search jewellery..."
+                        autocomplete="off"
+                        aria-label="Search jewellery"
+                    >
+                    <button type="submit" class="hl-inline-search-btn" aria-label="Search">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7.5"></circle>
+                            <line x1="21" y1="21" x2="16.5" y2="16.5"></line>
+                        </svg>
+                    </button>
+                </form>
+                <div id="header-search-results" class="site-header-search-results" aria-live="polite"></div>
+            </div>
+
+            <a href="<?= $base_path ?>shop/collections/index.php" class="site-action-btn wishlist-btn" aria-label="Wishlist" title="Collections &amp; Wishlist">
+                <i class="far fa-heart" aria-hidden="true"></i>
+            </a>
+
+            <?php if ($is_logged_in): ?>
+                <button type="button" class="site-action-btn logout-btn header-logout-trigger" id="header-logout-btn" aria-label="Logout" title="Logout (<?= e($logged_user['full_name'] ?? 'Account') ?>)">
+                    <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                </button>
+            <?php else: ?>
+                <a href="<?= $base_path ?>pages/login.php" class="site-action-btn login-btn account-btn" aria-label="Sign In / Account" title="Sign In / Account">
+                    <i class="far fa-user" aria-hidden="true"></i>
+                </a>
+            <?php endif; ?>
+
+            <div class="elementor-menu-cart__toggle cart-toggle-wrap">
+                <a id="elementor-menu-cart__toggle_button" href="<?= $base_path ?>shop/cart.php" class="cart-toggle-btn elementor-menu-cart__toggle_button" aria-label="Shopping Cart" aria-expanded="false" title="Shopping Bag">
+                    <span class="cart-icon-wrap elementor-button-icon">
+                        <span class="cart-badge elementor-button-icon-qty" data-counter="0">0</span>
+                        <i class="e-toggle-cart-custom-icon vamtamtheme- vamtam-theme-shopping-bag" aria-hidden="true"></i>
+                    </span>
+                </a>
+            </div>
+
+            <button type="button" class="elementor-menu-toggle mobile-nav-toggle" aria-label="Toggle Mobile Menu" aria-expanded="false">
+                <i class="elementor-menu-toggle__icon--open fas fa-bars" aria-hidden="true"></i>
+                <i class="elementor-menu-toggle__icon--close fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+<?php else: ?>
     <div class="site-header-inner">
         <!-- 1. Left: Desktop Navigation Menu -->
         <nav class="site-nav-desktop" aria-label="Main Navigation">
@@ -117,6 +222,7 @@ $logged_user = \App\Services\AuthService::user();
         <!-- Live Instant Search Dropdown Results -->
         <div id="header-search-results" class="site-header-search-results" aria-live="polite"></div>
     </div>
+<?php endif; ?>
 
     <!-- 4. Mobile & Tablet Navigation Dropdown Drawer -->
     <nav class="elementor-nav-menu--dropdown elementor-nav-menu__container" aria-hidden="true">

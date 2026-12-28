@@ -7,7 +7,7 @@ require_once __DIR__ . '/../includes/config.php';
 $base_path = '../';
 $page_title = 'Delivery & Shipping – JARWAYA JEWELS';
 $body_class = 'page page-delivery';
-$current_page = 'about';
+$current_page = 'shipping';
 
 require_once __DIR__ . '/../includes/header.php';
 ?>

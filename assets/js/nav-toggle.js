@@ -359,6 +359,8 @@
 
                 var id = addToCartBtn.getAttribute('value') || (stockBox ? stockBox.getAttribute('data-product-id') : '') || title.toLowerCase().replace(/[^a-z0-9]/g, '-');
                 var slug = addToCartBtn.getAttribute('data-product-slug') || (stockBox ? stockBox.getAttribute('data-product-slug') : '') || '';
+                var cardLinkEl = productContainer.querySelector('a.hl-product-card-link') || productContainer.querySelector('a.woocommerce-LoopProduct-link');
+                var productUrl = addToCartBtn.getAttribute('data-product-url') || (cardLinkEl ? cardLinkEl.href : window.location.href);
 
                 var currentCart = getCart();
                 var existingIndex = -1;
@@ -389,7 +391,7 @@
                         img: img,
                         qty: qty,
                         maxStock: maxStock,
-                        url: window.location.href
+                        url: productUrl
                     });
                 }
 
@@ -579,6 +581,8 @@
             // Close search overlay if clicked outside header
             if (isSearchOpen() && !e.target.closest('.site-header')) {
                 closeSearch();
+            } else if (searchResults && searchResults.classList.contains('has-results') && !e.target.closest('.hl-inline-search-wrap')) {
+                searchResults.classList.remove('has-results');
             }
         });
 

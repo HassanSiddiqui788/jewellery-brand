@@ -1,91 +1,165 @@
 <?php
 /**
- * Page: Journal & Blog – Lorem Ipsum
+ * Page: Editorial Journal – JARWAYA JEWELS
+ * Magazine-style blog listing with category filtering, search, and pagination.
  */
+
+declare(strict_types=1);
+
 require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/posts-data.php';
+
 $base_path = '../';
-$page_title = 'Journal & Blog – Lorem Ipsum';
+$page_title = 'Editorial Journal – JARWAYA JEWELS';
+$body_class = 'page page-journal page-home-luxury page-luxury-sub';
 $current_page = 'journal';
+$page_css = ['home-luxury.css?v=6', 'pages-luxury.css?v=1'];
+$page_scripts = ['home-luxury.js?v=1'];
+
+$allPosts = get_journal_articles();
+$categories = array_values(array_unique(array_map(static fn($p) => (string) $p['category'], $allPosts)));
+
+$selectedCategory = trim((string) ($_GET['category'] ?? ''));
+$searchQuery = trim((string) ($_GET['q'] ?? ''));
+$page = max(1, (int) ($_GET['page'] ?? 1));
+
+$filtered = array_values(array_filter($allPosts, static function (array $post) use ($selectedCategory, $searchQuery): bool {
+    if ($selectedCategory !== '' && strcasecmp($post['category'], $selectedCategory) !== 0) {
+        return false;
+    }
+    if ($searchQuery !== '') {
+        $haystack = strtolower($post['title'] . ' ' . $post['excerpt'] . ' ' . $post['category']);
+        if (!str_contains($haystack, strtolower($searchQuery))) {
+            return false;
+        }
+    }
+    return true;
+}));
+
+$featuredPost = ($selectedCategory === '' && $searchQuery === '' && $page === 1 && !empty($filtered))
+    ? $filtered[0]
+    : null;
+$gridSource = $featuredPost ? array_slice($filtered, 1) : $filtered;
+
+$perPage = 3;
+$totalItems = count($gridSource);
+$totalPages = max(1, (int) ceil($totalItems / $perPage));
+$page = min($page, $totalPages);
+$offset = ($page - 1) * $perPage;
+$pagedPosts = array_slice($gridSource, $offset, $perPage);
 
 require_once __DIR__ . '/../includes/header.php';
-
-$posts = [
-    [
-        'title' => 'Lorem Ipsum: 5 Steps to Reawaken Inspiration',
-        'url' => 'blog/posts/the-creative-journey-5-steps-to-reawaken-inspiration/index.php',
-        'image' => 'assets/images/2020/04/tamara-bellis-nbC4EyCxhb8-unsplash-1024x683.jpg',
-        'excerpt' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.',
-        'category' => 'Inspiration &bull; Tips'
-    ],
-    [
-        'title' => 'Consectetur Adipiscing: In Honor of Autumn',
-        'url' => 'blog/posts/introducing-the-beautiful-you-in-honor-of-autism-awareness/index.php',
-        'image' => 'assets/images/2020/04/brooke-cagle-kElEigko7PU-unsplash-1024x630.jpg',
-        'excerpt' => 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident.',
-        'category' => 'Spotlight'
-    ],
-    [
-        'title' => 'The Inspiration Behind The Universal Collection',
-        'url' => 'blog/posts/the-inspiration-behind-the-universal-strength-collection/index.php',
-        'image' => 'assets/images/2020/04/rashid-khreiss-My2R_GyYnvg-unsplash-1024x630.jpg',
-        'excerpt' => 'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo.',
-        'category' => 'Design &bull; Heritage'
-    ],
-    [
-        'title' => 'Inspiration Behind the New Collection',
-        'url' => 'blog/posts/inspiration-behind-the-new-chakras-collection/index.php',
-        'image' => 'assets/images/2020/04/carmen-lopez-oeFneUxJya4-unsplash-706x1024.jpg',
-        'excerpt' => 'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem.',
-        'category' => 'Gemstones'
-    ],
-    [
-        'title' => 'Holiday Inspiration: The Night Sky',
-        'url' => 'blog/posts/holiday-inspiration-the-night-sky/index.php',
-        'image' => 'assets/images/2020/04/wu-yi-1eLUs_frRpU-unsplash-1024x630.jpg',
-        'excerpt' => 'Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt.',
-        'category' => 'Inspiration'
-    ],
-    [
-        'title' => 'End of Year Reflections',
-        'url' => 'blog/posts/end-of-year-reflections/index.php',
-        'image' => 'assets/images/2020/04/andreea-ch-sg04qE6u5kU-unsplash-1024x683.jpg',
-        'excerpt' => 'Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur.',
-        'category' => 'Journal'
-    ]
-];
 ?>
 
 <main id="main-content" class="site-main">
-    <header class="about-page-header">
-        <h1 class="about-page-title">Journal &amp; Editorial</h1>
-        <p class="about-page-subtitle">Lorem Ipsum &bull; Consectetur Adipiscing &bull; Sed Do Eiusmod</p>
-    </header>
-
-    <div class="site-container" style="max-width: 1100px; padding: 0 24px 80px;">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px;">
-            <?php foreach ($posts as $post): ?>
-                <article style="background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--radius-sm); overflow: hidden; display: flex; flex-direction: column;">
-                    <div style="aspect-ratio: 16/10; overflow: hidden; background: var(--color-cream);">
-                        <img src="<?= $base_path . e($post['image']) ?>" alt="<?= e($post['title']) ?>" style="width: 100%; height: 100%; object-fit: cover;">
-                    </div>
-                    <div style="padding: 24px; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
-                        <div>
-                            <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--color-accent); font-weight: 600; display: block; margin-bottom: 8px;">
-                                <?= $post['category'] ?>
-                            </span>
-                            <h2 style="font-size: 20px; font-weight: 400; line-height: 1.35; margin: 0 0 12px 0;">
-                                <a href="<?= site_url($post['url'], $base_path) ?>" style="color: var(--color-primary);"><?= e($post['title']) ?></a>
-                            </h2>
-                            <p style="font-size: 14px; color: var(--color-muted); line-height: 1.6; margin: 0 0 16px 0;">
-                                <?= e($post['excerpt']) ?>
-                            </p>
-                        </div>
-                        <a href="<?= site_url($post['url'], $base_path) ?>" style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; color: var(--color-primary);">Read Article &rarr;</a>
-                    </div>
-                </article>
-            <?php endforeach; ?>
+    <!-- Hero -->
+    <section class="lp-hero" aria-label="Editorial Journal Header">
+        <div class="lp-hero-bg" style="background-image: url('<?= $base_path ?>assets/images/home-luxury/hero-western-ethnic.jpg');" aria-hidden="true"></div>
+        <div class="lp-hero-scrim" aria-hidden="true"></div>
+        <div class="lp-container">
+            <div class="lp-hero-inner hl-reveal">
+                <span class="lp-eyebrow">The Jarwaya Journal</span>
+                <h1 class="lp-hero-title">Notes on Craft, Styling &amp; Form</h1>
+                <p class="lp-hero-sub">Essays, styling reflections, and atelier perspectives celebrating understated luxury and timeless jewellery.</p>
+            </div>
         </div>
-    </div>
+    </section>
+
+    <!-- Category Filters & Search Bar -->
+    <section class="lp-blog-controls" aria-label="Journal Filters">
+        <div class="lp-container">
+            <div class="lp-blog-bar">
+                <div class="lp-blog-cats">
+                    <a href="<?= $base_path ?>blog/index.php" class="lp-pill <?= $selectedCategory === '' ? 'active' : '' ?>">All Stories</a>
+                    <?php foreach ($categories as $cat): ?>
+                        <a href="<?= $base_path ?>blog/index.php?category=<?= urlencode($cat) ?><?= $searchQuery !== '' ? '&q=' . urlencode($searchQuery) : '' ?>"
+                           class="lp-pill <?= strcasecmp($selectedCategory, $cat) === 0 ? 'active' : '' ?>">
+                            <?= e($cat) ?>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+
+                <form action="<?= $base_path ?>blog/index.php" method="get" class="lp-blog-search" role="search">
+                    <?php if ($selectedCategory !== ''): ?>
+                        <input type="hidden" name="category" value="<?= e($selectedCategory) ?>">
+                    <?php endif; ?>
+                    <input type="search" name="q" value="<?= e($searchQuery) ?>" placeholder="Search articles..." aria-label="Search journal articles">
+                    <button type="submit" aria-label="Search journal"><i class="fas fa-search" aria-hidden="true"></i></button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Lead Article -->
+    <?php if ($featuredPost): ?>
+    <section class="lp-featured-article-band" aria-label="Featured Article">
+        <div class="lp-container">
+            <article class="lp-featured-article hl-reveal">
+                <div class="lp-featured-article-media">
+                    <a href="<?= $base_path ?>blog/posts/<?= e($featuredPost['slug']) ?>/index.php">
+                        <img src="<?= $base_path . e($featuredPost['image']) ?>" alt="<?= e($featuredPost['title']) ?>" loading="lazy">
+                    </a>
+                </div>
+                <div class="lp-featured-article-body">
+                    <span class="lp-article-meta">Featured &bull; <?= e($featuredPost['category']) ?> &bull; <?= e($featuredPost['date']) ?></span>
+                    <h2><?= e($featuredPost['title']) ?></h2>
+                    <p><?= e($featuredPost['excerpt']) ?></p>
+                    <div>
+                        <a href="<?= $base_path ?>blog/posts/<?= e($featuredPost['slug']) ?>/index.php" class="hl-btn-champagne">Read Editorial &rarr;</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+    <?php endif; ?>
+
+    <!-- Article Grid -->
+    <section class="lp-blog-grid-band" style="<?= !$featuredPost ? 'padding-top: 56px;' : '' ?>" aria-label="Journal Articles">
+        <div class="lp-container">
+            <?php if (!empty($pagedPosts)): ?>
+                <div class="lp-blog-grid">
+                    <?php foreach ($pagedPosts as $post): ?>
+                        <?php $postUrl = $base_path . 'blog/posts/' . $post['slug'] . '/index.php'; ?>
+                        <article class="lp-blog-card hl-reveal">
+                            <a href="<?= e($postUrl) ?>" class="lp-blog-thumb" aria-label="<?= e($post['title']) ?>">
+                                <img src="<?= $base_path . e($post['image']) ?>" alt="<?= e($post['title']) ?>" loading="lazy">
+                            </a>
+                            <div class="lp-blog-card-body">
+                                <div>
+                                    <span class="lp-article-meta" style="color: var(--hl-navy-900);"><?= e($post['category']) ?> &bull; <?= e($post['date']) ?></span>
+                                    <h2 class="lp-blog-card-title">
+                                        <a href="<?= e($postUrl) ?>"><?= e($post['title']) ?></a>
+                                    </h2>
+                                    <p class="lp-blog-card-excerpt"><?= e($post['excerpt']) ?></p>
+                                </div>
+                                <a href="<?= e($postUrl) ?>" class="hl-inline-link" style="color: var(--hl-espresso-900) !important; border-bottom-color: rgba(27,17,12,0.3);">Read Article &rarr;</a>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+
+                <?php if ($totalPages > 1): ?>
+                    <nav class="lp-pagination" aria-label="Journal Pagination">
+                        <?php for ($p = 1; $p <= $totalPages; $p++):
+                            $params = [];
+                            if ($selectedCategory !== '') $params['category'] = $selectedCategory;
+                            if ($searchQuery !== '') $params['q'] = $searchQuery;
+                            $params['page'] = $p;
+                            $href = $base_path . 'blog/index.php?' . http_build_query($params);
+                        ?>
+                            <a href="<?= e($href) ?>" class="lp-page-num <?= $p === $page ? 'active' : '' ?>"><?= $p ?></a>
+                        <?php endfor; ?>
+                    </nav>
+                <?php endif; ?>
+            <?php else: ?>
+                <div style="text-align: center; padding: 64px 20px;">
+                    <h2 style="font-family: var(--hl-font-serif); color: var(--hl-ink-dark);">No matching stories found</h2>
+                    <p style="font-size: 14px; color: var(--hl-ink-muted); margin-bottom: 24px;">No articles matched your filter or search query.</p>
+                    <a href="<?= $base_path ?>blog/index.php" class="hl-btn-espresso">View All Stories</a>
+                </div>
+            <?php endif; ?>
+        </div>
+    </section>
 </main>
 
 <?php

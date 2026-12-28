@@ -7,7 +7,7 @@ require_once __DIR__ . '/../includes/config.php';
 $base_path = '../';
 $page_title = 'Terms & Conditions – JARWAYA JEWELS';
 $body_class = 'page page-terms';
-$current_page = 'about';
+$current_page = 'terms';
 
 require_once __DIR__ . '/../includes/header.php';
 ?>

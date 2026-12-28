@@ -6,7 +6,7 @@
 require_once __DIR__ . '/../includes/config.php';
 $base_path = '../';
 $page_title = 'Customer Reviews – JARWAYA JEWELS';
-$current_page = 'about';
+$current_page = 'reviews';
 
 require_once __DIR__ . '/../includes/header.php';
 

@@ -11,10 +11,10 @@ require_once __DIR__ . '/../app/Services/AuthService.php';
 
 $base_path = '../';
 $page_title = 'Sign In – JARWAYA JEWELS';
-$body_class = 'page page-auth page-login';
+$body_class = 'page page-auth page-login page-home-luxury page-luxury-sub';
 $current_page = 'login';
 
-$page_css = ['auth.css'];
+$page_css = ['home-luxury.css?v=6', 'pages-luxury.css?v=1', 'auth.css'];
 $page_scripts = ['auth.js'];
 
 // If already authenticated, redirect to home
@@ -58,15 +58,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<main id="main-content" class="auth-wrapper">
+<main id="main-content" class="auth-wrapper lp-auth-shell">
     <div class="auth-card">
         <!-- Brand Header -->
         <header class="auth-header">
             <a href="<?= $base_path ?>index.php" class="auth-logo-link" aria-label="Home">
-                <img src="<?= $base_path ?>assets/icons/logo.png?v=4" alt="JARWAYA JEWELS" class="auth-logo-img">
+                <img src="<?= $base_path ?>assets/icons/logo-luxury.png?v=1" alt="JARWAYA JEWELS" class="auth-logo-img">
             </a>
             <h1 class="auth-title">Welcome Back</h1>
-            <p class="auth-subtitle">Sign in to access your saved wishlist, exclusive pieces, and personal orders.</p>
+            <p class="auth-subtitle">Sign in to access your saved wishlist, curated pieces, and personal orders.</p>
             <div class="auth-divider">
                 <span>&#9671;</span>
             </div>
@@ -97,7 +97,7 @@ require_once __DIR__ . '/../includes/header.php';
             <div class="form-group">
                 <label for="login-email">Email Address <span style="color: var(--color-accent);">&bull;</span></label>
                 <div class="input-wrap">
-                    <input type="email" id="login-email" name="email" required class="form-input <?= isset($form_errors['email']) ? 'is-invalid' : '' ?>" placeholder="e.g. client@loremipsum.com" autocomplete="email" value="<?= e($old_email) ?>">
+                    <input type="email" id="login-email" name="email" required class="form-input <?= isset($form_errors['email']) ? 'is-invalid' : '' ?>" placeholder="e.g. ayesha@example.com" autocomplete="email" value="<?= e($old_email) ?>">
                 </div>
                 <div class="field-error <?= isset($form_errors['email']) ? 'show' : '' ?>" id="error-login-email"><?= e($form_errors['email'] ?? '') ?></div>
             </div>

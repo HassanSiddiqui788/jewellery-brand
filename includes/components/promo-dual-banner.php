@@ -4,7 +4,50 @@
  * Features assets/images/2024/h1_bn-1.jpg and assets/images/2024/h1_bn-2.jpg
  */
 $base_path = $base_path ?? './';
+if (($current_page ?? '') === 'home'):
 ?>
+<section class="promo-dual-banners-section" aria-label="Curated Showcase Mosaic">
+    <div class="hl-mosaic-grid">
+        <!-- Left: Tall Arched Gift Atelier Showcase -->
+        <article class="hl-mosaic-arch hl-reveal"
+                 style="background-image: url('<?= htmlspecialchars($base_path . 'assets/images/home-luxury/promo-gift.jpg', ENT_QUOTES, 'UTF-8') ?>');">
+            <div class="hl-mosaic-arch-body">
+                <span class="hl-mosaic-eyebrow">Concierge Gifting</span>
+                <h2 class="hl-mosaic-title">A Keepsake Wrapped in Distinction</h2>
+                <p class="hl-mosaic-desc">Presented in dark velvet boxes with satin coffee ribbon—ready for milestones, celebrations, and timeless gestures.</p>
+                <a href="<?= htmlspecialchars($base_path . 'shop/index.php', ENT_QUOTES, 'UTF-8') ?>" class="hl-btn-champagne">Shop Gift Collection &rarr;</a>
+            </div>
+        </article>
+
+        <!-- Right: Staggered Editorial Splits -->
+        <div class="hl-mosaic-stack">
+            <article class="hl-mosaic-row-card hl-reveal">
+                <div class="hl-mosaic-row-content">
+                    <span class="hl-mosaic-eyebrow">Necklace Vault</span>
+                    <h2 class="hl-mosaic-title">Sculpted Necklines</h2>
+                    <p class="hl-mosaic-desc">Layered chains, statement pendants, and refined silhouettes crafted for quiet luminosity.</p>
+                    <a href="<?= htmlspecialchars(category_url('necklaces'), ENT_QUOTES, 'UTF-8') ?>" class="hl-inline-link">Explore Necklaces &rarr;</a>
+                </div>
+                <div class="hl-mosaic-row-media">
+                    <img src="<?= htmlspecialchars($base_path . 'assets/images/home-luxury/hero-ethnic-gold.jpg', ENT_QUOTES, 'UTF-8') ?>" alt="Sculpted Necklines Collection" loading="lazy">
+                </div>
+            </article>
+
+            <article class="hl-mosaic-row-card is-silver hl-reveal">
+                <div class="hl-mosaic-row-content">
+                    <span class="hl-mosaic-eyebrow">Western Luminance</span>
+                    <h2 class="hl-mosaic-title">Poised at Every Angle</h2>
+                    <p class="hl-mosaic-desc">From crisp silver silhouettes and minimalist cuffs to luminous crystals that catch every glint of evening light.</p>
+                    <a href="<?= htmlspecialchars(category_url('earrings'), ENT_QUOTES, 'UTF-8') ?>" class="hl-inline-link">Explore Earrings &rarr;</a>
+                </div>
+                <div class="hl-mosaic-row-media">
+                    <img src="<?= htmlspecialchars($base_path . 'assets/images/home-luxury/promo-western.jpg', ENT_QUOTES, 'UTF-8') ?>" alt="Western Luminance Jewellery Collection" loading="lazy">
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+<?php else: ?>
 
 <section class="promo-dual-banners-section" aria-label="Featured Promotions">
     <div class="promo-banners-container">
@@ -118,3 +161,4 @@ $base_path = $base_path ?? './';
         </div>
     </div>
 </section>
+<?php endif; ?>

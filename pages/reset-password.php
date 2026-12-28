@@ -6,21 +6,21 @@
 require_once __DIR__ . '/../includes/config.php';
 $base_path = '../';
 $page_title = 'Reset Password – JARWAYA JEWELS';
-$body_class = 'page page-auth page-reset-password';
+$body_class = 'page page-auth page-reset-password page-home-luxury page-luxury-sub';
 $current_page = 'reset-password';
 
-$page_css = ['auth.css'];
+$page_css = ['home-luxury.css?v=6', 'pages-luxury.css?v=1', 'auth.css'];
 $page_scripts = ['auth.js'];
 
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<main id="main-content" class="auth-wrapper">
+<main id="main-content" class="auth-wrapper lp-auth-shell">
     <div class="auth-card">
         <!-- Brand Header -->
         <header class="auth-header">
             <a href="<?= $base_path ?>index.php" class="auth-logo-link" aria-label="Home">
-                <img src="<?= $base_path ?>assets/icons/logo.png?v=4" alt="JARWAYA JEWELS" class="auth-logo-img">
+                <img src="<?= $base_path ?>assets/icons/logo-luxury.png?v=1" alt="JARWAYA JEWELS" class="auth-logo-img">
             </a>
             <h1 class="auth-title">Reset Password</h1>
             <p class="auth-subtitle">Choose a new, secure password to protect your account and personal collection.</p>

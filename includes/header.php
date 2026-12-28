@@ -9,6 +9,13 @@ if (!defined('BIJOUX_APP')) {
 $base_path = $base_path ?? './';
 $page_title = $page_title ?? (SITE_NAME . ' – ' . SITE_TAGLINE);
 $body_class = $body_class ?? '';
+$is_sub_luxury = (!in_array(($current_page ?? ''), ['home', 'about'], true))
+    && (strpos($_SERVER['PHP_SELF'] ?? '', '/admin/') === false);
+if ($is_sub_luxury) {
+    $body_class = trim($body_class . ' page-home-luxury page-luxury-sub');
+    $existingCss = isset($page_css) ? (is_array($page_css) ? $page_css : [$page_css]) : [];
+    $page_css = array_values(array_unique(array_merge($existingCss, ['home-luxury.css?v=6', 'pages-luxury.css?v=1'])));
+}
 ?>
 <!DOCTYPE html>
 <html lang="en-US" class="no-js">

@@ -1,20 +1,15 @@
 <?php
 /**
- * Blog Article Helper & Dispatcher
- * Lorem Ipsum Store
+ * Blog Article Dispatcher – JARWAYA JEWELS
  */
 require_once __DIR__ . '/../includes/config.php';
 $base_path = '../';
-$slug = $_GET['post'] ?? '';
+$articleSlug = trim((string) ($_GET['post'] ?? ''));
 
-if ($slug) {
-    $target = __DIR__ . '/posts/' . basename($slug) . '/index.php';
-    if (file_exists($target)) {
-        include $target;
-        exit;
-    }
+if ($articleSlug !== '') {
+    include __DIR__ . '/article-template.php';
+    exit;
 }
 
-// Default redirect to blog index if no post specified or found
 header('Location: ' . site_url('blog/index.php', $base_path));
 exit;

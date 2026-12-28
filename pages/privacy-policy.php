@@ -7,7 +7,7 @@ require_once __DIR__ . '/../includes/config.php';
 $base_path = '../';
 $page_title = 'Privacy Policy – JARWAYA JEWELS';
 $body_class = 'page page-privacy';
-$current_page = 'about';
+$current_page = 'privacy';
 
 require_once __DIR__ . '/../includes/header.php';
 ?>

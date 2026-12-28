@@ -11,10 +11,10 @@ require_once __DIR__ . '/../app/Services/RegistrationService.php';
 
 $base_path = '../';
 $page_title = 'Create an Account – JARWAYA JEWELS';
-$body_class = 'page page-auth page-register';
+$body_class = 'page page-auth page-register page-home-luxury page-luxury-sub';
 $current_page = 'register';
 
-$page_css = ['auth.css'];
+$page_css = ['home-luxury.css?v=6', 'pages-luxury.css?v=1', 'auth.css'];
 $page_scripts = ['auth.js'];
 
 $success_message = '';
@@ -57,15 +57,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<main id="main-content" class="auth-wrapper">
+<main id="main-content" class="auth-wrapper lp-auth-shell">
     <div class="auth-card">
         <!-- Brand Header -->
         <header class="auth-header">
             <a href="<?= $base_path ?>index.php" class="auth-logo-link" aria-label="Home">
-                <img src="<?= $base_path ?>assets/icons/logo.png?v=4" alt="JARWAYA JEWELS" class="auth-logo-img">
+                <img src="<?= $base_path ?>assets/icons/logo-luxury.png?v=1" alt="JARWAYA JEWELS" class="auth-logo-img">
             </a>
             <h1 class="auth-title">Create Account</h1>
-            <p class="auth-subtitle">Join our circle of connoisseurs for private previews, bespoke advice & privileges.</p>
+            <p class="auth-subtitle">Join JARWAYA JEWELS for streamlined orders, personal wishlist, and private previews.</p>
             <div class="auth-divider">
                 <span>&#9671;</span>
             </div>
@@ -92,7 +92,7 @@ require_once __DIR__ . '/../includes/header.php';
             <div class="form-group">
                 <label for="reg-full-name">Full Name <span style="color: var(--color-accent);">&bull;</span></label>
                 <div class="input-wrap">
-                    <input type="text" id="reg-full-name" name="full_name" required class="form-input <?= isset($form_errors['full_name']) ? 'is-invalid' : '' ?>" placeholder="e.g. Eleanor Vance" autocomplete="name" value="<?= e($old_inputs['full_name']) ?>">
+                    <input type="text" id="reg-full-name" name="full_name" required class="form-input <?= isset($form_errors['full_name']) ? 'is-invalid' : '' ?>" placeholder="e.g. Ayesha Khan" autocomplete="name" value="<?= e($old_inputs['full_name']) ?>">
                 </div>
                 <div class="field-error <?= isset($form_errors['full_name']) ? 'show' : '' ?>" id="error-full_name"><?= e($form_errors['full_name'] ?? '') ?></div>
             </div>
@@ -101,7 +101,7 @@ require_once __DIR__ . '/../includes/header.php';
             <div class="form-group">
                 <label for="reg-email">Email Address <span style="color: var(--color-accent);">&bull;</span></label>
                 <div class="input-wrap">
-                    <input type="email" id="reg-email" name="email" required class="form-input <?= isset($form_errors['email']) ? 'is-invalid' : '' ?>" placeholder="e.g. client@loremipsum.com" autocomplete="email" value="<?= e($old_inputs['email']) ?>">
+                    <input type="email" id="reg-email" name="email" required class="form-input <?= isset($form_errors['email']) ? 'is-invalid' : '' ?>" placeholder="e.g. ayesha@example.com" autocomplete="email" value="<?= e($old_inputs['email']) ?>">
                 </div>
                 <div class="field-error <?= isset($form_errors['email']) ? 'show' : '' ?>" id="error-email"><?= e($form_errors['email'] ?? '') ?></div>
             </div>
@@ -142,6 +142,12 @@ require_once __DIR__ . '/../includes/header.php';
                 <span class="btn-text">Register</span>
                 <i class="fas fa-arrow-right btn-icon" aria-hidden="true" style="font-size: 11px;"></i>
             </button>
+
+            <p class="lp-auth-legal">
+                By creating an account you agree to our
+                <a href="<?= $base_path ?>pages/terms.php">Terms &amp; Conditions</a> and
+                <a href="<?= $base_path ?>pages/privacy-policy.php">Privacy Policy</a>.
+            </p>
         </form>
 
         <!-- Card Footer Switch -->
