@@ -17,9 +17,9 @@ $base_path = $base_path ?? './';
             <div class="footer-logo-wrap">
                 <a href="<?= $base_path ?>index.php" aria-label="Home">
                     <?php if (strpos($_SERVER['PHP_SELF'] ?? '', '/admin/') === false): ?>
-                        <img width="110" height="104" src="<?= $base_path ?>assets/icons/logo-luxury.png?v=1" alt="JARWAYA JEWELS" class="footer-logo-img">
+                        <img width="110" height="103" src="<?= $base_path ?>assets/icons/logo-luxury.png?v=3" alt="JARWAYA JEWELS" class="footer-logo-img">
                     <?php else: ?>
-                        <img width="107" height="82" src="<?= $base_path ?>assets/icons/logo.png?v=4" alt="JARWAYA JEWELS" class="footer-logo-img">
+                        <img width="110" height="103" src="<?= $base_path ?>assets/icons/logo.png?v=5" alt="JARWAYA JEWELS" class="footer-logo-img">
                     <?php endif; ?>
                 </a>
             </div>

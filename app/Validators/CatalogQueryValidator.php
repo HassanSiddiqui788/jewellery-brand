@@ -15,7 +15,7 @@ final class CatalogQueryValidator extends BaseValidator
 
     /**
      * @param array<string, mixed> $input
-     * @return array{category:?string, search:?string, sort:string, limit:int}
+     * @return array{category:?string, search:?string, sort:string, limit:int, offset:int}
      */
     public function validate(array $input): array
     {
@@ -48,6 +48,12 @@ final class CatalogQueryValidator extends BaseValidator
             $this->addError('limit', 'Limit must be an integer between 1 and 100.');
         }
 
+        $offsetRaw = $input['offset'] ?? 0;
+        $offset = Security::sanitizeInt($offsetRaw, -1);
+        if ($offset < 0) {
+            $this->addError('offset', 'Offset must be a non-negative integer.');
+        }
+
         $this->throwIfInvalid();
 
         return [
@@ -55,6 +61,7 @@ final class CatalogQueryValidator extends BaseValidator
             'search' => $search,
             'sort' => $sort,
             'limit' => $limit,
+            'offset' => $offset,
         ];
     }
 }

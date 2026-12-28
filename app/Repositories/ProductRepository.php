@@ -12,10 +12,10 @@ use App\Models\Product;
 final class ProductRepository extends BaseRepository
 {
     /**
-     * @param array{category?:?string, search?:?string, sort?:string, limit?:int} $filters
-     * @return list<Product>
+     * @param array{category?:?string, search?:?string} $filters
+     * @return array{0:string, 1:array<string, string>}
      */
-    public function findActive(array $filters = []): array
+    private function buildActiveWhere(array $filters): array
     {
         $conditions = ['p.status = :status'];
         $params = [':status' => 'active'];
@@ -32,6 +32,40 @@ final class ProductRepository extends BaseRepository
             $params[':search_desc'] = $searchTerm;
         }
 
+        return [implode(' AND ', $conditions), $params];
+    }
+
+    /**
+     * @param array{category?:?string, search?:?string} $filters
+     */
+    public function countActive(array $filters = []): int
+    {
+        [$whereSql, $params] = $this->buildActiveWhere($filters);
+
+        $sql = <<<SQL
+            SELECT COUNT(*)
+            FROM products p
+            LEFT JOIN categories c ON c.id = p.category_id
+            WHERE {$whereSql}
+        SQL;
+
+        $stmt = $this->connection->pdo()->prepare($sql);
+        foreach ($params as $key => $value) {
+            $stmt->bindValue($key, $value, \PDO::PARAM_STR);
+        }
+        $stmt->execute();
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * @param array{category?:?string, search?:?string, sort?:string, limit?:int, offset?:int} $filters
+     * @return list<Product>
+     */
+    public function findActive(array $filters = []): array
+    {
+        [$whereSql, $params] = $this->buildActiveWhere($filters);
+
         $orderSql = match ($filters['sort'] ?? 'newest') {
             'featured' => 'p.is_featured DESC, p.id DESC',
             'price_asc' => 'COALESCE(NULLIF(p.discount_price, 0), p.price) ASC, p.id DESC',
@@ -41,7 +75,7 @@ final class ProductRepository extends BaseRepository
         };
 
         $limit = max(1, min(100, (int) ($filters['limit'] ?? 24)));
-        $whereSql = implode(' AND ', $conditions);
+        $offset = max(0, (int) ($filters['offset'] ?? 0));
 
         $sql = <<<SQL
             SELECT
@@ -75,7 +109,7 @@ final class ProductRepository extends BaseRepository
             ) rev ON rev.product_id = p.id
             WHERE {$whereSql}
             ORDER BY {$orderSql}
-            LIMIT :limit
+            LIMIT :limit OFFSET :offset
         SQL;
 
         $stmt = $this->connection->pdo()->prepare($sql);
@@ -83,6 +117,7 @@ final class ProductRepository extends BaseRepository
             $stmt->bindValue($key, $value, \PDO::PARAM_STR);
         }
         $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
         $stmt->execute();
 
         $rows = $stmt->fetchAll();

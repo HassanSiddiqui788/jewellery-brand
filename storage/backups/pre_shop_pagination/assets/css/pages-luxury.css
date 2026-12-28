@@ -1,0 +1,910 @@
+/**
+ * JARWAYA JEWELS — Public Subpages Luxury Design System
+ * Scoped strictly to `body.page-luxury-sub` (with shared header/footer from `home-luxury.css`).
+ * Leaves Home (`index.php`), About Us (`pages/about.php`), and Admin (`admin/`) untouched.
+ */
+
+body.page-luxury-sub {
+    background-color: var(--hl-ivory);
+    color: var(--hl-ink-dark);
+}
+
+body.page-luxury-sub #page,
+body.page-luxury-sub #main-content,
+body.page-luxury-sub .site-main {
+    background-color: var(--hl-ivory) !important;
+    background-image: none !important;
+    color: var(--hl-ink-dark);
+}
+
+body.page-luxury-sub #main-footer .hl-footer-contact-line a {
+    color: var(--hl-ivory) !important;
+    text-decoration: none;
+    transition: color 0.25s ease;
+}
+
+body.page-luxury-sub #main-footer .hl-footer-contact-line a:hover {
+    color: var(--hl-champagne) !important;
+}
+
+body.page-luxury-sub .lp-container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 36px;
+}
+
+body.page-luxury-sub .lp-container-narrow {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 28px;
+}
+
+@media (max-width: 768px) {
+    body.page-luxury-sub .lp-container,
+    body.page-luxury-sub .lp-container-narrow {
+        padding: 0 18px;
+    }
+}
+
+/* ==========================================================================
+   1. Shared Subpage Hero Banners (Espresso / Midnight Navy + Antique Silver)
+   ========================================================================== */
+body.page-luxury-sub .lp-hero {
+    position: relative;
+    background: linear-gradient(125deg, var(--hl-espresso-950) 0%, var(--hl-espresso-900) 52%, var(--hl-navy-900) 100%);
+    padding: 76px 0 80px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--hl-border-silver);
+    color: var(--hl-ivory);
+}
+
+body.page-luxury-sub .lp-hero.is-navy {
+    background: linear-gradient(135deg, var(--hl-navy-950) 0%, var(--hl-navy-900) 55%, var(--hl-espresso-900) 100%);
+}
+
+body.page-luxury-sub .lp-hero-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0.22;
+    pointer-events: none;
+}
+
+body.page-luxury-sub .lp-hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, rgba(18, 11, 8, 0.92) 0%, rgba(27, 17, 12, 0.78) 55%, rgba(10, 27, 49, 0.68) 100%);
+    pointer-events: none;
+}
+
+body.page-luxury-sub .lp-hero-inner {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 780px;
+    margin: 0 auto;
+}
+
+body.page-luxury-sub .lp-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 3.2px;
+    text-transform: uppercase;
+    color: var(--hl-silver);
+    margin-bottom: 14px;
+}
+
+body.page-luxury-sub .lp-eyebrow::before,
+body.page-luxury-sub .lp-eyebrow::after {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--hl-champagne);
+}
+
+body.page-luxury-sub .lp-hero-title {
+    font-family: var(--hl-font-serif) !important;
+    font-size: clamp(34px, 4.2vw, 54px) !important;
+    font-weight: 400 !important;
+    line-height: 1.1 !important;
+    color: var(--hl-ivory) !important;
+    margin: 0 0 16px 0 !important;
+}
+
+body.page-luxury-sub .lp-hero-sub {
+    font-family: var(--hl-font-serif);
+    font-size: 17.5px;
+    line-height: 1.6;
+    color: var(--hl-silver-bright);
+    margin: 0 auto;
+}
+
+body.page-luxury-sub .lp-filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 28px;
+}
+
+body.page-luxury-sub .lp-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 20px;
+    border-radius: var(--hl-radius-pill);
+    border: 1px solid var(--hl-border-silver-strong);
+    background: rgba(18, 11, 8, 0.45);
+    color: var(--hl-silver-bright) !important;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+body.page-luxury-sub .lp-pill:hover,
+body.page-luxury-sub .lp-pill.active {
+    background: linear-gradient(135deg, #E2C3A3 0%, #B88A62 100%);
+    border-color: transparent;
+    color: var(--hl-espresso-950) !important;
+}
+
+/* ==========================================================================
+   2. Contact Us Luxury Split (Warm Coffee Card + Ivory Concierge Details)
+   ========================================================================== */
+body.page-luxury-sub .lp-contact-band {
+    padding: 76px 0 88px;
+    background: var(--hl-ivory);
+}
+
+body.page-luxury-sub .lp-contact-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 48px;
+    align-items: start;
+}
+
+body.page-luxury-sub .lp-contact-sidebar {
+    background: linear-gradient(180deg, var(--hl-navy-900) 0%, var(--hl-espresso-950) 100%);
+    color: var(--hl-ivory);
+    border: 1px solid var(--hl-border-silver-strong);
+    border-radius: 16px;
+    padding: 40px 34px;
+    box-shadow: 0 24px 52px rgba(10, 27, 49, 0.22);
+}
+
+body.page-luxury-sub .lp-contact-sidebar h2 {
+    font-family: var(--hl-font-serif) !important;
+    font-size: 30px !important;
+    color: var(--hl-ivory) !important;
+    margin: 0 0 12px 0 !important;
+}
+
+body.page-luxury-sub .lp-contact-lead {
+    font-size: 13.5px;
+    line-height: 1.68;
+    color: var(--hl-silver);
+    margin: 0 0 28px 0;
+}
+
+body.page-luxury-sub .lp-info-list {
+    display: grid;
+    gap: 20px;
+    border-top: 1px solid var(--hl-border-silver);
+    padding-top: 24px;
+}
+
+body.page-luxury-sub .lp-info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+body.page-luxury-sub .lp-info-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--hl-border-silver-strong);
+    color: var(--hl-champagne);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+}
+
+body.page-luxury-sub .lp-info-row strong {
+    display: block;
+    font-size: 10.5px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: var(--hl-silver);
+    margin-bottom: 4px;
+}
+
+body.page-luxury-sub .lp-info-row p,
+body.page-luxury-sub .lp-info-row a {
+    font-size: 14px;
+    color: var(--hl-ivory);
+    text-decoration: none;
+    line-height: 1.55;
+    margin: 0;
+}
+
+body.page-luxury-sub .lp-info-row a:hover {
+    color: var(--hl-champagne);
+}
+
+body.page-luxury-sub .lp-social-strip {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--hl-border-silver);
+}
+
+body.page-luxury-sub .lp-social-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--hl-border-silver-strong);
+    color: var(--hl-silver-bright) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+body.page-luxury-sub .lp-social-btn:hover {
+    background: var(--hl-champagne);
+    border-color: var(--hl-champagne);
+    color: var(--hl-espresso-950) !important;
+}
+
+body.page-luxury-sub .lp-contact-card {
+    background: var(--hl-ivory-soft);
+    border: 1px solid rgba(33, 21, 15, 0.16);
+    border-top: 3px solid var(--hl-espresso-850);
+    border-radius: 16px;
+    padding: 40px 38px;
+    box-shadow: 0 22px 48px rgba(27, 17, 12, 0.08);
+}
+
+body.page-luxury-sub .lp-contact-card h2 {
+    font-family: var(--hl-font-serif) !important;
+    font-size: 30px !important;
+    color: var(--hl-ink-dark) !important;
+    margin: 0 0 8px 0 !important;
+}
+
+body.page-luxury-sub .lp-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+body.page-luxury-sub .lp-form-group {
+    margin-bottom: 18px;
+}
+
+body.page-luxury-sub .lp-form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--hl-ink-dark);
+    margin-bottom: 7px;
+}
+
+body.page-luxury-sub .lp-form-input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid rgba(33, 21, 15, 0.22);
+    border-radius: 6px;
+    background: #ffffff;
+    color: var(--hl-ink-dark);
+    font-family: var(--hl-font-sans);
+    font-size: 14px;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.page-luxury-sub .lp-form-input:focus {
+    outline: none;
+    border-color: var(--hl-espresso-800);
+    box-shadow: 0 0 0 3px rgba(51, 32, 23, 0.1);
+}
+
+body.page-luxury-sub .lp-form-input.is-invalid {
+    border-color: #b42318;
+}
+
+body.page-luxury-sub .lp-field-error {
+    color: #b42318;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+body.page-luxury-sub .lp-alert {
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 22px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+body.page-luxury-sub .lp-alert.is-success {
+    background: #ecfdf3;
+    border: 1px solid #a6f4c5;
+    color: #067647;
+}
+
+body.page-luxury-sub .lp-alert.is-error {
+    background: #fef3f2;
+    border: 1px solid #fecdca;
+    color: #b42318;
+}
+
+@media (max-width: 920px) {
+    body.page-luxury-sub .lp-contact-grid,
+    body.page-luxury-sub .lp-form-row {
+        grid-template-columns: 1fr;
+    }
+    body.page-luxury-sub .lp-contact-card,
+    body.page-luxury-sub .lp-contact-sidebar {
+        padding: 28px 22px;
+    }
+}
+
+/* ==========================================================================
+   3. Luxury Editorial Journal (Blog Listing & Article Reader)
+   ========================================================================== */
+body.page-luxury-sub .lp-blog-controls {
+    background: var(--hl-espresso-900);
+    padding: 22px 0;
+    border-bottom: 1px solid var(--hl-border-silver);
+}
+
+body.page-luxury-sub .lp-blog-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+body.page-luxury-sub .lp-blog-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+body.page-luxury-sub .lp-blog-search {
+    display: flex;
+    align-items: center;
+    background: rgba(18, 11, 8, 0.72);
+    border: 1px solid var(--hl-border-silver-strong);
+    border-radius: var(--hl-radius-pill);
+    padding: 6px 14px;
+    gap: 8px;
+}
+
+body.page-luxury-sub .lp-blog-search input {
+    background: transparent !important;
+    border: none !important;
+    color: var(--hl-ivory) !important;
+    font-size: 13px !important;
+    outline: none !important;
+    width: 190px;
+}
+
+body.page-luxury-sub .lp-blog-search button {
+    background: none;
+    border: none;
+    color: var(--hl-champagne);
+    cursor: pointer !important;
+    padding: 2px;
+}
+
+body.page-luxury-sub .lp-featured-article-band {
+    background: var(--hl-ivory);
+    padding: 64px 0 42px;
+}
+
+body.page-luxury-sub .lp-featured-article {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    background: var(--hl-espresso-900);
+    color: var(--hl-ivory);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--hl-border-silver-strong);
+    box-shadow: 0 26px 56px rgba(27, 17, 12, 0.16);
+}
+
+body.page-luxury-sub .lp-featured-article-media {
+    min-height: 380px;
+    overflow: hidden;
+}
+
+body.page-luxury-sub .lp-featured-article-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.65s ease;
+}
+
+body.page-luxury-sub .lp-featured-article:hover .lp-featured-article-media img {
+    transform: scale(1.04);
+}
+
+body.page-luxury-sub .lp-featured-article-body {
+    padding: 42px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+body.page-luxury-sub .lp-article-meta {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: var(--hl-champagne);
+    margin-bottom: 12px;
+}
+
+body.page-luxury-sub .lp-featured-article-body h2 {
+    font-family: var(--hl-font-serif) !important;
+    font-size: clamp(26px, 2.5vw, 34px) !important;
+    line-height: 1.2 !important;
+    color: var(--hl-ivory) !important;
+    margin: 0 0 14px 0 !important;
+}
+
+body.page-luxury-sub .lp-featured-article-body p {
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--hl-silver-bright);
+    margin: 0 0 26px 0;
+}
+
+body.page-luxury-sub .lp-blog-grid-band {
+    background: var(--hl-ivory);
+    padding: 20px 0 84px;
+}
+
+body.page-luxury-sub .lp-blog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+}
+
+body.page-luxury-sub .lp-blog-card {
+    background: var(--hl-ivory-soft);
+    border: 1px solid rgba(33, 21, 15, 0.14);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 14px 30px rgba(27, 17, 12, 0.06);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+body.page-luxury-sub .lp-blog-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 22px 44px rgba(27, 17, 12, 0.12);
+}
+
+body.page-luxury-sub .lp-blog-thumb {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--hl-espresso-900);
+}
+
+body.page-luxury-sub .lp-blog-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease;
+}
+
+body.page-luxury-sub .lp-blog-card:hover .lp-blog-thumb img {
+    transform: scale(1.05);
+}
+
+body.page-luxury-sub .lp-blog-card-body {
+    padding: 24px 24px 26px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+body.page-luxury-sub .lp-blog-card-title {
+    font-family: var(--hl-font-serif) !important;
+    font-size: 21px !important;
+    line-height: 1.3 !important;
+    margin: 0 0 10px 0 !important;
+}
+
+body.page-luxury-sub .lp-blog-card-title a {
+    color: var(--hl-ink-dark) !important;
+    text-decoration: none;
+}
+
+body.page-luxury-sub .lp-blog-card-excerpt {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--hl-ink-muted);
+    margin: 0 0 18px 0;
+}
+
+body.page-luxury-sub .lp-pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 48px;
+}
+
+body.page-luxury-sub .lp-page-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: var(--hl-radius-pill);
+    border: 1px solid rgba(33, 21, 15, 0.25);
+    color: var(--hl-ink-dark);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+body.page-luxury-sub .lp-page-num:hover,
+body.page-luxury-sub .lp-page-num.active {
+    background: var(--hl-espresso-900);
+    color: var(--hl-ivory);
+    border-color: var(--hl-espresso-900);
+}
+
+/* Article Detail Reader */
+body.page-luxury-sub .lp-article-cover-wrap {
+    max-width: 1080px;
+    margin: -48px auto 0;
+    position: relative;
+    z-index: 3;
+    padding: 0 24px;
+}
+
+body.page-luxury-sub .lp-article-cover {
+    border-radius: 16px;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--hl-border-silver-strong);
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.25);
+}
+
+body.page-luxury-sub .lp-article-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+body.page-luxury-sub .lp-article-body {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 52px 24px 72px;
+    font-size: 16.5px;
+    line-height: 1.85;
+    color: var(--hl-ink-dark);
+}
+
+body.page-luxury-sub .lp-article-body p.is-lead::first-letter {
+    float: left;
+    font-family: var(--hl-font-serif);
+    font-size: 62px;
+    line-height: 0.86;
+    padding-right: 12px;
+    padding-top: 6px;
+    color: var(--hl-navy-900);
+}
+
+body.page-luxury-sub .lp-article-body h2 {
+    font-family: var(--hl-font-serif) !important;
+    font-size: 28px !important;
+    color: var(--hl-espresso-900) !important;
+    margin: 34px 0 14px !important;
+}
+
+body.page-luxury-sub .lp-article-inline-img {
+    margin: 34px 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(33, 21, 15, 0.14);
+}
+
+body.page-luxury-sub .lp-article-inline-img img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+body.page-luxury-sub .lp-article-quote {
+    margin: 32px 0;
+    padding: 24px 28px;
+    background: var(--hl-navy-900);
+    color: var(--hl-ivory);
+    border-left: 3px solid var(--hl-champagne);
+    border-radius: 8px;
+    font-family: var(--hl-font-serif);
+    font-size: 21px;
+    font-style: italic;
+    line-height: 1.5;
+}
+
+body.page-luxury-sub .lp-article-footer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    border-top: 1px solid rgba(33, 21, 15, 0.16);
+    padding-top: 24px;
+    margin-top: 40px;
+}
+
+body.page-luxury-sub .lp-related-articles {
+    background: linear-gradient(180deg, var(--hl-navy-900) 0%, var(--hl-navy-950) 100%);
+    padding: 72px 0 84px;
+    border-top: 1px solid var(--hl-border-silver);
+}
+
+@media (max-width: 980px) {
+    body.page-luxury-sub .lp-featured-article {
+        grid-template-columns: 1fr;
+    }
+    body.page-luxury-sub .lp-blog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    body.page-luxury-sub .lp-blog-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================================================
+   4. Customer Auth Atelier Pages (Login / Register / Forgot / Reset)
+   ========================================================================== */
+body.page-luxury-sub main#main-content.lp-auth-shell,
+body.page-luxury-sub .lp-auth-shell {
+    min-height: calc(100vh - 220px);
+    background: radial-gradient(circle at 20% 25%, rgba(10, 27, 49, 0.65) 0%, transparent 55%),
+                linear-gradient(135deg, var(--hl-espresso-950) 0%, var(--hl-espresso-900) 55%, var(--hl-navy-950) 100%) !important;
+    padding: 64px 20px 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body.page-luxury-sub .lp-auth-shell .auth-card {
+    max-width: 530px;
+    width: 100%;
+    background: var(--hl-ivory-soft);
+    border: 1px solid var(--hl-border-silver-strong);
+    border-top: 4px solid var(--hl-champagne-deep);
+    border-radius: 16px;
+    padding: 44px 42px;
+    box-shadow: 0 32px 68px rgba(0, 0, 0, 0.52);
+}
+
+body.page-luxury-sub .lp-auth-shell .auth-title {
+    color: var(--hl-espresso-900) !important;
+    font-family: var(--hl-font-serif) !important;
+    font-size: 32px !important;
+}
+
+body.page-luxury-sub .lp-auth-shell .auth-subtitle {
+    color: var(--hl-ink-muted) !important;
+}
+
+body.page-luxury-sub .lp-auth-shell .auth-tab.active {
+    color: var(--hl-espresso-900) !important;
+    border-bottom-color: var(--hl-espresso-900) !important;
+}
+
+body.page-luxury-sub .lp-auth-shell .auth-btn-submit {
+    background: linear-gradient(135deg, var(--hl-espresso-900) 0%, var(--hl-navy-900) 100%) !important;
+    color: var(--hl-ivory) !important;
+    border-radius: var(--hl-radius-pill) !important;
+    border: 1px solid var(--hl-border-silver) !important;
+}
+
+body.page-luxury-sub .lp-auth-shell .auth-btn-submit:hover {
+    filter: brightness(1.12);
+}
+
+body.page-luxury-sub .lp-auth-legal {
+    margin-top: 14px;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--hl-ink-muted);
+    text-align: center;
+}
+
+body.page-luxury-sub .lp-auth-legal a {
+    color: var(--hl-navy-900);
+    text-decoration: underline;
+}
+
+/* ==========================================================================
+   5. Store Showroom, FAQ, Policies, Shop Catalogue, Cart & Checkout Harmony
+   ========================================================================== */
+body.page-luxury-sub .about-page-header,
+body.page-luxury-sub .page-hero-banner,
+body.page-luxury-sub .checkout-hero-banner {
+    background: linear-gradient(130deg, var(--hl-espresso-950) 0%, var(--hl-espresso-900) 52%, var(--hl-navy-900) 100%) !important;
+    color: var(--hl-ivory) !important;
+    padding: 64px 24px 68px !important;
+    margin-bottom: 48px !important;
+    border-bottom: 1px solid var(--hl-border-silver) !important;
+}
+
+body.page-luxury-sub .about-page-title,
+body.page-luxury-sub .page-hero-title,
+body.page-luxury-sub .checkout-title {
+    color: var(--hl-ivory) !important;
+    font-family: var(--hl-font-serif) !important;
+}
+
+body.page-luxury-sub .about-page-subtitle,
+body.page-luxury-sub .page-hero-subtitle,
+body.page-luxury-sub .checkout-subtitle,
+body.page-luxury-sub .checkout-breadcrumb,
+body.page-luxury-sub .checkout-breadcrumb a {
+    color: var(--hl-silver-bright) !important;
+}
+
+body.page-luxury-sub .site-category-pills a {
+    border-radius: var(--hl-radius-pill) !important;
+    border: 1px solid var(--hl-border-silver-strong) !important;
+    color: var(--hl-ivory) !important;
+    background: rgba(18, 11, 8, 0.4) !important;
+}
+
+body.page-luxury-sub .site-category-pills a.active,
+body.page-luxury-sub .site-category-pills a:hover {
+    background: linear-gradient(135deg, #E2C3A3 0%, #B88A62 100%) !important;
+    border-color: transparent !important;
+    color: var(--hl-espresso-950) !important;
+}
+
+/* Override home-luxury section padding/background ONLY when inside shop subpages */
+body.page-luxury-sub .home-featured-section {
+    background: transparent !important;
+    border-top: none !important;
+    padding: 20px 0 56px !important;
+}
+
+body.page-luxury-sub .home-product-card {
+    background: var(--hl-ivory-soft) !important;
+    border: 1px solid rgba(33, 21, 15, 0.14) !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+body.page-luxury-sub .home-product-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--hl-espresso-700) !important;
+    box-shadow: 0 18px 36px rgba(27, 17, 12, 0.12);
+}
+
+body.page-luxury-sub .home-product-title {
+    color: var(--hl-ink-dark) !important;
+    font-family: var(--hl-font-serif) !important;
+}
+
+body.page-luxury-sub .home-product-price {
+    color: var(--hl-espresso-800) !important;
+    font-weight: 700;
+}
+
+body.page-luxury-sub .btn-browse-collections,
+body.page-luxury-sub .btn-place-order,
+body.page-luxury-sub .single_add_to_cart_button {
+    background: linear-gradient(135deg, var(--hl-espresso-900) 0%, var(--hl-navy-900) 100%) !important;
+    color: var(--hl-ivory) !important;
+    border: 1px solid var(--hl-border-silver) !important;
+}
+
+/* Narrow Editorial Pages (FAQ, Delivery, Returns, Privacy, Terms) */
+body.page-luxury-sub .site-container-narrow {
+    max-width: none !important;
+    padding: 0 0 84px 0 !important;
+    background: var(--hl-ivory);
+}
+
+body.page-luxury-sub .site-container-narrow > section,
+body.page-luxury-sub .site-container-narrow > .page-body-content {
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+body.page-luxury-sub .faq-category-title,
+body.page-luxury-sub .page-body-content h2 {
+    font-family: var(--hl-font-serif) !important;
+    color: var(--hl-espresso-900) !important;
+    border-bottom: 1px solid rgba(33, 21, 15, 0.14);
+    padding-bottom: 10px;
+}
+
+body.page-luxury-sub .faq-item {
+    background: var(--hl-ivory-soft) !important;
+    border: 1px solid rgba(33, 21, 15, 0.14) !important;
+    border-radius: 10px !important;
+}
+
+body.page-luxury-sub .faq-question {
+    color: var(--hl-ink-dark) !important;
+}
+
+body.page-luxury-sub .checkout-section-card,
+body.page-luxury-sub .confirmation-card {
+    background: var(--hl-ivory-soft) !important;
+    border: 1px solid rgba(33, 21, 15, 0.14) !important;
+    border-top: 3px solid var(--hl-espresso-850) !important;
+    border-radius: 12px !important;
+}
+
+body.page-luxury-sub .checkout-section-title,
+body.page-luxury-sub .confirmation-title {
+    font-family: var(--hl-font-serif) !important;
+    color: var(--hl-espresso-900) !important;
+}
+
+/* Product Detail Page (PDP) Warm Ivory Harmony & Immediate Action Visibility */
+body.page-luxury-sub.single-product .vamtam-main,
+body.page-luxury-sub.single-product .elementor-5024,
+body.page-luxury-sub.single-product .elementor-5024 > .elementor-section:first-child,
+body.page-luxury-sub.single-product .elementor-element-4b162256 {
+    background: var(--hl-ivory) !important;
+    background-color: var(--hl-ivory) !important;
+}
+
+body.page-luxury-sub.single-product .pdp-buy-now-btn {
+    background: linear-gradient(135deg, #E2C3A3 0%, #B88A62 100%) !important;
+    color: var(--hl-espresso-950) !important;
+    border: 1px solid rgba(184, 138, 98, 0.7) !important;
+    font-weight: 700 !important;
+}
+
+body.page-luxury-sub.single-product .pdp-buy-now-btn:hover:not(:disabled) {
+    filter: brightness(1.06);
+}
+
+body.page-luxury-sub.single-product .elementor-invisible {
+    visibility: visible !important;
+    opacity: 1 !important;
+}

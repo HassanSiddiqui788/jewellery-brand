@@ -716,6 +716,13 @@ body.page-luxury-sub .lp-auth-shell .auth-card {
     box-shadow: 0 32px 68px rgba(0, 0, 0, 0.52);
 }
 
+body.page-luxury-sub .lp-auth-shell .auth-logo-img {
+    height: 82px !important;
+    max-height: 82px !important;
+    width: auto !important;
+    filter: drop-shadow(0 6px 14px rgba(10, 27, 49, 0.22));
+}
+
 body.page-luxury-sub .lp-auth-shell .auth-title {
     color: var(--hl-espresso-900) !important;
     font-family: var(--hl-font-serif) !important;
@@ -907,4 +914,216 @@ body.page-luxury-sub.single-product .pdp-buy-now-btn:hover:not(:disabled) {
 body.page-luxury-sub.single-product .elementor-invisible {
     visibility: visible !important;
     opacity: 1 !important;
+}
+
+
+/* ==========================================================================
+   Shop Toolbar & Luxury Pagination (Coffee Brown, Deep Navy & Antique Silver)
+   ========================================================================== */
+body.page-luxury-sub .shop-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 0 0 28px;
+    padding: 14px 20px;
+    background: var(--hl-ivory-soft);
+    border: 1px solid rgba(33, 21, 15, 0.14);
+    border-radius: 10px;
+}
+
+body.page-luxury-sub .shop-results-summary {
+    font-size: 13.5px;
+    color: var(--hl-espresso-800);
+    letter-spacing: 0.25px;
+}
+
+body.page-luxury-sub .shop-results-summary strong {
+    color: var(--hl-espresso-950);
+    font-weight: 700;
+}
+
+body.page-luxury-sub .shop-page-indicator {
+    margin-left: 6px;
+    color: #7D6A5E;
+    white-space: nowrap;
+}
+
+body.page-luxury-sub .shop-paginated-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+@media (max-width: 980px) {
+    body.page-luxury-sub .shop-paginated-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 640px) {
+    body.page-luxury-sub .shop-paginated-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+}
+
+body.page-luxury-sub .shop-sort-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+body.page-luxury-sub .shop-sort-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--hl-espresso-800);
+    white-space: nowrap;
+}
+
+body.page-luxury-sub .shop-sort-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: #FFFFFF;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231B110C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    border: 1px solid rgba(33, 21, 15, 0.22);
+    border-radius: 8px;
+    color: var(--hl-espresso-950);
+    font-family: var(--hl-font-sans, inherit);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 34px 8px 14px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.page-luxury-sub .shop-sort-select:hover,
+body.page-luxury-sub .shop-sort-select:focus {
+    border-color: var(--hl-navy-900);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(10, 27, 49, 0.08);
+}
+
+body.page-luxury-sub .shop-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 48px auto 12px;
+    padding: 18px 22px;
+    background: linear-gradient(135deg, var(--hl-espresso-950) 0%, var(--hl-espresso-900) 56%, var(--hl-navy-900) 100%);
+    border: 1px solid var(--hl-border-silver-strong);
+    border-radius: 14px;
+    box-shadow: 0 18px 36px rgba(18, 11, 8, 0.14);
+}
+
+body.page-luxury-sub .shop-page-numbers {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+body.page-luxury-sub .shop-page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(196, 204, 214, 0.34);
+    background: rgba(10, 27, 49, 0.45);
+    color: var(--hl-ivory) !important;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-decoration: none !important;
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.page-luxury-sub .shop-page-nav {
+    padding: 0 18px;
+    gap: 6px;
+    font-size: 11.5px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+body.page-luxury-sub a.shop-page-btn:hover {
+    transform: translateY(-2px);
+    background: rgba(217, 183, 147, 0.18);
+    border-color: var(--hl-champagne);
+    color: var(--hl-champagne) !important;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+}
+
+body.page-luxury-sub .shop-page-btn.is-active {
+    background: linear-gradient(135deg, #E2C3A3 0%, #B88A62 100%) !important;
+    border-color: transparent !important;
+    color: var(--hl-espresso-950) !important;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(217, 183, 147, 0.32);
+    cursor: default;
+}
+
+body.page-luxury-sub .shop-page-btn.is-disabled {
+    opacity: 0.38;
+    cursor: not-allowed !important;
+    pointer-events: none;
+    background: rgba(18, 11, 8, 0.32);
+    border-color: rgba(196, 204, 214, 0.16);
+}
+
+body.page-luxury-sub .shop-page-ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 40px;
+    color: var(--hl-silver);
+    font-size: 15px;
+    letter-spacing: 1.5px;
+    user-select: none;
+}
+
+@media (max-width: 640px) {
+    body.page-luxury-sub .shop-toolbar {
+        padding: 12px 14px;
+        gap: 10px;
+    }
+
+    body.page-luxury-sub .shop-sort-form {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    body.page-luxury-sub .shop-sort-select {
+        flex: 1;
+        max-width: 210px;
+    }
+
+    body.page-luxury-sub .shop-pagination {
+        padding: 14px 12px;
+        gap: 8px;
+        margin-top: 34px;
+    }
+
+    body.page-luxury-sub .shop-page-btn {
+        min-width: 36px;
+        height: 36px;
+        padding: 0 10px;
+        font-size: 12.5px;
+    }
+
+    body.page-luxury-sub .shop-page-nav {
+        padding: 0 12px;
+        font-size: 10.5px;
+        letter-spacing: 1px;
+    }
 }

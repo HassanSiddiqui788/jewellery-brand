@@ -29,7 +29,7 @@ $logged_user = \App\Services\AuthService::user();
     ?>
     <div class="hl-header-inner">
         <a href="<?= $base_path ?>index.php" class="hl-brand-link" aria-label="JARWAYA JEWELS Home">
-            <img src="<?= $base_path ?>assets/icons/logo-luxury.png?v=1" alt="JARWAYA JEWELS" class="hl-brand-mark" width="48" height="46">
+            <img src="<?= $base_path ?>assets/icons/logo-luxury.png?v=3" alt="JARWAYA JEWELS" class="hl-brand-mark" width="48" height="45">
             <span class="hl-brand-wordmark">
                 <span class="hl-brand-name">Jarwaya</span>
                 <span class="hl-brand-sub">Fine Jewellery</span>
