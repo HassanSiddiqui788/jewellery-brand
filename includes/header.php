@@ -29,10 +29,10 @@ $site_brand_short = ucfirst(strtolower(explode(' ', trim(SITE_NAME))[0] ?: 'Jarw
     <meta name="robots" content="max-image-preview:large" />
 
     <!-- Favicons -->
-    <link rel="shortcut icon" href="<?= $base_path ?>assets/images/favicons/cropped-favicon-32x32.png?v=3" type="image/png" />
-    <link rel="icon" href="<?= $base_path ?>assets/images/favicons/cropped-favicon-32x32.png?v=3" sizes="32x32" type="image/png" />
-    <link rel="icon" href="<?= $base_path ?>assets/images/favicons/cropped-favicon-192x192.png?v=3" sizes="192x192" type="image/png" />
-    <link rel="apple-touch-icon" href="<?= $base_path ?>assets/images/favicons/cropped-favicon-180x180.png?v=3" />
+    <link rel="shortcut icon" href="<?= $base_path ?>assets/images/favicons/cropped-favicon-32x32.png?v=4" type="image/png" />
+    <link rel="icon" href="<?= $base_path ?>assets/images/favicons/cropped-favicon-32x32.png?v=4" sizes="32x32" type="image/png" />
+    <link rel="icon" href="<?= $base_path ?>assets/images/favicons/cropped-favicon-192x192.png?v=4" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="<?= $base_path ?>assets/images/favicons/cropped-favicon-180x180.png?v=4" />
 
     <!-- Typography & Fonts -->
     <link rel="stylesheet" href="<?= $base_path ?>assets/css/montserrat.css" media="all" />

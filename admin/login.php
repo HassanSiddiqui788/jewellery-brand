@@ -65,10 +65,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin Sign In – <?= e_admin(ADMIN_SITE_NAME) ?> Atelier</title>
 
-    <link rel="shortcut icon" href="../assets/images/favicons/cropped-favicon-32x32.png?v=3" type="image/png" />
-    <link rel="icon" href="../assets/images/favicons/cropped-favicon-32x32.png?v=3" sizes="32x32" type="image/png" />
-    <link rel="icon" href="../assets/images/favicons/cropped-favicon-192x192.png?v=3" sizes="192x192" type="image/png" />
-    <link rel="apple-touch-icon" href="../assets/images/favicons/cropped-favicon-180x180.png?v=3" />
+    <link rel="shortcut icon" href="../assets/images/favicons/cropped-favicon-32x32.png?v=4" type="image/png" />
+    <link rel="icon" href="../assets/images/favicons/cropped-favicon-32x32.png?v=4" sizes="32x32" type="image/png" />
+    <link rel="icon" href="../assets/images/favicons/cropped-favicon-192x192.png?v=4" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="../assets/images/favicons/cropped-favicon-180x180.png?v=4" />
 
     <link rel="stylesheet" href="../assets/css/montserrat.css" media="all" />
     <link rel="stylesheet" href="../assets/css/sortsmillgoudy.css" media="all" />

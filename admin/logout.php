@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Sign Out – <?= e_admin(ADMIN_SITE_NAME) ?> Admin</title>
-        <link rel="icon" href="../assets/images/favicons/cropped-favicon-32x32.png?v=3" sizes="32x32" type="image/png" />
+        <link rel="icon" href="../assets/images/favicons/cropped-favicon-32x32.png?v=4" sizes="32x32" type="image/png" />
         <link rel="stylesheet" href="../assets/css/montserrat.css" media="all" />
         <link rel="stylesheet" href="../assets/css/sortsmillgoudy.css" media="all" />
         <link rel="stylesheet" href="../assets/css/all.min.css" media="all" />
