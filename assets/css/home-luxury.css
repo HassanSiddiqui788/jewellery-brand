@@ -1873,26 +1873,32 @@ body.page-home-luxury .footer-columns-container.hl-footer-grid-4 {
 }
 
 body.page-home-luxury #main-footer .footer-col-title {
-    color: var(--hl-silver) !important;
+    color: #FFFFFF !important;
+    text-transform: uppercase !important;
     letter-spacing: 2.2px;
     font-size: 11px !important;
     margin-bottom: 16px;
 }
 
 body.page-home-luxury #main-footer .footer-nav-list a,
-body.page-home-luxury #main-footer .hl-footer-contact-line {
-    color: var(--hl-ivory) !important;
-    font-size: 13px;
+body.page-home-luxury #main-footer .hl-footer-contact-line,
+body.page-home-luxury #main-footer .hl-footer-contact-line a {
+    color: #FFFFFF !important;
+    text-transform: uppercase !important;
+    font-size: 12.5px;
+    letter-spacing: 0.9px;
+    text-decoration: none;
 }
 
-body.page-home-luxury #main-footer .footer-nav-list a:hover {
+body.page-home-luxury #main-footer .footer-nav-list a:hover,
+body.page-home-luxury #main-footer .hl-footer-contact-line a:hover {
     color: var(--hl-champagne) !important;
 }
 
 body.page-home-luxury .hl-footer-contact-line {
     margin: 0 0 8px 0;
     line-height: 1.55;
-    opacity: 0.9;
+    opacity: 1 !important;
 }
 
 body.page-home-luxury #main-footer .footer-marquee-text {
@@ -1900,23 +1906,36 @@ body.page-home-luxury #main-footer .footer-marquee-text {
 }
 
 body.page-home-luxury #main-footer .footer-social-link {
-    background: rgba(27, 17, 12, 0.85) !important;
-    border: 1px solid var(--hl-border-silver-strong) !important;
-    color: var(--hl-silver-bright) !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 4px 6px !important;
+    width: auto !important;
+    height: auto !important;
+    color: #FFFFFF !important;
 }
 
 body.page-home-luxury #main-footer .footer-social-link:hover {
-    background: var(--hl-champagne) !important;
-    border-color: var(--hl-champagne) !important;
-    color: var(--hl-espresso-950) !important;
+    background: transparent !important;
+    border: none !important;
+    color: var(--hl-champagne) !important;
 }
 
-body.page-home-luxury #main-footer .footer-copyright-bar {
+body.page-home-luxury #main-footer .footer-copyright-bar,
+body.page-home-luxury #main-footer .footer-copyright-bar p {
     border-top: 1px solid var(--hl-border-silver) !important;
-    color: var(--hl-silver-muted) !important;
+    color: #FFFFFF !important;
+    text-transform: uppercase !important;
+    letter-spacing: 1px;
 }
 
 body.page-home-luxury #main-footer .footer-copyright-bar a {
+    color: #FFFFFF !important;
+    text-transform: uppercase !important;
+}
+
+body.page-home-luxury #main-footer .footer-copyright-bar a:hover {
     color: var(--hl-champagne) !important;
 }
 

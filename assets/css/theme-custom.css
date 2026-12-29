@@ -700,9 +700,10 @@ img {
 
 .footer-nav-list a {
     font-family: var(--font-sans);
-    font-size: 14px;
+    font-size: 13px;
     color: var(--color-text);
-    text-transform: lowercase;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
     transition: color var(--transition);
 }
 

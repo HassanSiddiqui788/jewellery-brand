@@ -618,7 +618,8 @@ body.page-about-luxury .al-closing-content p {
 
 /* Footer Concierge links contrast safeguard on dark navy-espresso footer */
 body.page-about-luxury #main-footer .hl-footer-contact-line a {
-    color: var(--hl-ivory) !important;
+    color: #FFFFFF !important;
+    text-transform: uppercase !important;
     text-decoration: none;
     transition: color 0.25s ease;
 }
