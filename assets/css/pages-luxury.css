@@ -717,8 +717,8 @@ body.page-luxury-sub .lp-auth-shell .auth-card {
 }
 
 body.page-luxury-sub .lp-auth-shell .auth-logo-img {
-    height: 82px !important;
-    max-height: 82px !important;
+    height: 96px !important;
+    max-height: 96px !important;
     width: auto !important;
     filter: drop-shadow(0 6px 14px rgba(10, 27, 49, 0.22));
 }

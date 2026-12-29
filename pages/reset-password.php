@@ -20,7 +20,7 @@ require_once __DIR__ . '/../includes/header.php';
         <!-- Brand Header -->
         <header class="auth-header">
             <a href="<?= $base_path ?>index.php" class="auth-logo-link" aria-label="Home">
-                <img src="<?= $base_path ?>assets/icons/logo-luxury.png?v=3" alt="JARWAYA JEWELS" class="auth-logo-img">
+                <img src="<?= $base_path . e(SITE_LOGO_PATH) ?>" alt="<?= e(SITE_NAME) ?>" class="auth-logo-img">
             </a>
             <h1 class="auth-title">Reset Password</h1>
             <p class="auth-subtitle">Choose a new, secure password to protect your account and personal collection.</p>

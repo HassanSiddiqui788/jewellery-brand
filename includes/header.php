@@ -6,7 +6,7 @@
 if (!defined('BIJOUX_APP')) {
     require_once __DIR__ . '/config.php';
 }
-$base_path = $base_path ?? './';
+$base_path = resolve_base_path($base_path ?? null);
 $page_title = $page_title ?? (SITE_NAME . ' – ' . SITE_TAGLINE);
 $body_class = $body_class ?? '';
 $is_sub_luxury = (!in_array(($current_page ?? ''), ['home', 'about'], true))
@@ -16,6 +16,8 @@ if ($is_sub_luxury) {
     $existingCss = isset($page_css) ? (is_array($page_css) ? $page_css : [$page_css]) : [];
     $page_css = array_values(array_unique(array_merge($existingCss, ['home-luxury.css?v=6', 'pages-luxury.css?v=1'])));
 }
+$site_logo_url = $base_path . e(SITE_LOGO_PATH);
+$site_brand_short = ucfirst(strtolower(explode(' ', trim(SITE_NAME))[0] ?: 'Jarwaya'));
 ?>
 <!DOCTYPE html>
 <html lang="en-US" class="no-js">
@@ -164,7 +166,261 @@ if ($is_sub_luxury) {
 </head>
 <body class="<?= e($body_class) ?>">
     <div id="top"></div>
-    <?php include __DIR__ . '/components/top-ticker.php'; ?>
-    <?php include __DIR__ . '/navbar.php'; ?>
+    <?php
+    if (!class_exists('\App\Services\AuthService')) {
+        require_once __DIR__ . '/../app/Services/AuthService.php';
+    }
+    $header_is_logged_in = \App\Services\AuthService::check();
+    $header_logged_user = $header_is_logged_in ? \App\Services\AuthService::user() : null;
+    $header_categories = function_exists('get_catalog_categories') ? get_catalog_categories() : [];
+    $header_uri = (string) ($_SERVER['REQUEST_URI'] ?? '');
+    $header_script = basename((string) ($_SERVER['PHP_SELF'] ?? ''));
+
+    $is_home_nav = ($current_page ?? '') === 'home' || ($header_script === 'index.php' && strpos($header_uri, '/pages/') === false && strpos($header_uri, '/shop/') === false && strpos($header_uri, '/blog/') === false);
+    $is_about_nav = ($current_page ?? '') === 'about' || strpos($header_uri, 'about.php') !== false;
+    $is_contact_nav = ($current_page ?? '') === 'contact' || strpos($header_uri, 'contact.php') !== false;
+    $is_shop_nav = in_array(($current_page ?? ''), ['collections', 'shop'], true) && strpos($header_uri, '/categories/') === false;
+
+    $session_cart_qty = 0;
+    if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
+        foreach ($_SESSION['cart'] as $cartEntry) {
+            $session_cart_qty += is_array($cartEntry) ? max(0, (int) ($cartEntry['qty'] ?? $cartEntry['quantity'] ?? 1)) : max(0, (int) $cartEntry);
+        }
+    }
+    ?>
+
+    <!-- Unified Dynamic Top Announcement & Account Bar -->
+    <div class="hl-topbar" role="region" aria-label="Announcements">
+        <div class="hl-topbar-inner">
+            <div class="hl-topbar-center">
+                <span class="hl-topbar-spark" aria-hidden="true">&#9670;</span>
+                <?= SITE_ANNOUNCEMENT ?>
+                <span class="hl-topbar-spark" aria-hidden="true">&#9670;</span>
+            </div>
+            <div class="hl-topbar-right">
+                <?php if ($header_is_logged_in): ?>
+                    <span><?= e($header_logged_user['full_name'] ?? 'My Account') ?></span>
+                    <span class="hl-topbar-sep">|</span>
+                    <button type="button" class="header-logout-trigger">Logout</button>
+                <?php else: ?>
+                    <a href="<?= $base_path ?>pages/login.php">Login</a>
+                    <span class="hl-topbar-sep">|</span>
+                    <a href="<?= $base_path ?>pages/register.php">Register</a>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unified Dynamic Brand Header & Navigation (Single File Used By Every Page) -->
+    <header class="site-header">
+        <div class="hl-header-inner">
+            <a href="<?= $base_path ?>index.php" class="hl-brand-link" aria-label="<?= e(SITE_NAME) ?> Home">
+                <img src="<?= $site_logo_url ?>" alt="<?= e(SITE_NAME) ?>" class="hl-brand-mark" width="100" height="100">
+            </a>
+
+            <nav class="hl-nav-center" aria-label="Main Navigation">
+                <ul class="hl-nav-list">
+                    <li class="hl-nav-item">
+                        <a href="<?= $base_path ?>index.php" class="hl-nav-link <?= $is_home_nav ? 'active' : '' ?>">Home</a>
+                    </li>
+                    <li class="hl-nav-item">
+                        <a href="<?= $base_path ?>shop/index.php" class="hl-nav-link <?= $is_shop_nav ? 'active' : '' ?>">
+                            Shop <span aria-hidden="true" style="font-size: 9px; opacity: 0.75;">&#9662;</span>
+                        </a>
+                        <ul class="hl-nav-dropdown">
+                            <li><a href="<?= $base_path ?>shop/index.php">All Jewellery</a></li>
+                            <li><a href="<?= $base_path ?>shop/collections/index.php">Curated Collections</a></li>
+                            <?php foreach ($header_categories as $navCat): ?>
+                                <li><a href="<?= e(category_url((string)($navCat->slug ?? ''))) ?>"><?= e((string)($navCat->name ?? '')) ?></a></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </li>
+                    <?php foreach (array_slice($header_categories, 0, 4) as $topCat): ?>
+                        <?php
+                        $catSlug = (string) ($topCat->slug ?? '');
+                        $isCatActive = $catSlug !== '' && (strpos($header_uri, '/' . $catSlug) !== false || (($_GET['category'] ?? '') === $catSlug) || (($_GET['slug'] ?? '') === $catSlug));
+                        ?>
+                        <li class="hl-nav-item">
+                            <a href="<?= e(category_url($catSlug)) ?>" class="hl-nav-link <?= $isCatActive ? 'active' : '' ?>"><?= e((string)($topCat->name ?? '')) ?></a>
+                        </li>
+                    <?php endforeach; ?>
+                    <li class="hl-nav-item">
+                        <a href="<?= $base_path ?>pages/about.php" class="hl-nav-link <?= $is_about_nav ? 'active' : '' ?>">Our Story</a>
+                    </li>
+                    <li class="hl-nav-item">
+                        <a href="<?= $base_path ?>pages/contact.php" class="hl-nav-link <?= $is_contact_nav ? 'active' : '' ?>">Concierge</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="hl-header-right">
+                <div id="site-header-search" class="hl-inline-search-wrap" data-base-path="<?= $base_path ?>">
+                    <form action="<?= $base_path ?>shop/index.php" method="GET" class="hl-inline-search-form" role="search">
+                        <input
+                            type="search"
+                            name="q"
+                            id="header-search-input"
+                            class="hl-inline-search-input"
+                            placeholder="Search jewellery..."
+                            autocomplete="off"
+                            aria-label="Search jewellery"
+                        >
+                        <button type="submit" class="hl-inline-search-btn" aria-label="Search">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="7.5"></circle>
+                                <line x1="21" y1="21" x2="16.5" y2="16.5"></line>
+                            </svg>
+                        </button>
+                    </form>
+                    <div id="header-search-results" class="site-header-search-results" aria-live="polite"></div>
+                </div>
+
+                <a href="<?= $base_path ?>shop/collections/index.php" class="site-action-btn wishlist-btn" aria-label="Wishlist" title="Collections &amp; Wishlist">
+                    <i class="far fa-heart" aria-hidden="true"></i>
+                </a>
+
+                <?php if ($header_is_logged_in): ?>
+                    <button type="button" class="site-action-btn logout-btn header-logout-trigger" id="header-logout-btn" aria-label="Logout" title="Logout (<?= e($header_logged_user['full_name'] ?? 'Account') ?>)">
+                        <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                    </button>
+                <?php else: ?>
+                    <a href="<?= $base_path ?>pages/login.php" class="site-action-btn login-btn account-btn" aria-label="Sign In / Account" title="Sign In / Account">
+                        <i class="far fa-user" aria-hidden="true"></i>
+                    </a>
+                <?php endif; ?>
+
+                <div class="elementor-menu-cart__toggle cart-toggle-wrap">
+                    <a id="elementor-menu-cart__toggle_button" href="<?= $base_path ?>shop/cart.php" class="cart-toggle-btn elementor-menu-cart__toggle_button" aria-label="Shopping Cart" aria-expanded="false" title="Shopping Bag">
+                        <span class="cart-icon-wrap elementor-button-icon">
+                            <span class="cart-badge elementor-button-icon-qty" data-counter="<?= $session_cart_qty ?>"><?= $session_cart_qty ?></span>
+                            <i class="e-toggle-cart-custom-icon vamtamtheme- vamtam-theme-shopping-bag" aria-hidden="true"></i>
+                        </span>
+                    </a>
+                </div>
+
+                <button type="button" class="elementor-menu-toggle mobile-nav-toggle" aria-label="Toggle Mobile Menu" aria-expanded="false">
+                    <i class="elementor-menu-toggle__icon--open fas fa-bars" aria-hidden="true"></i>
+                    <i class="elementor-menu-toggle__icon--close fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile & Tablet Dynamic Navigation Drawer -->
+        <nav class="elementor-nav-menu--dropdown elementor-nav-menu__container" aria-hidden="true">
+            <ul id="mobile-menu-main" class="elementor-nav-menu">
+                <li class="menu-item">
+                    <a href="#" class="elementor-item mobile-search-trigger">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 8px; vertical-align: middle;">
+                            <circle cx="11" cy="11" r="7.5"></circle>
+                            <line x1="21" y1="21" x2="16.5" y2="16.5"></line>
+                        </svg>
+                        Search
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="<?= $base_path ?>index.php" class="elementor-item">Home</a>
+                </li>
+                <li class="menu-item menu-item-has-children">
+                    <a href="<?= $base_path ?>shop/index.php" class="elementor-item">
+                        Shop
+                        <span class="sub-arrow"><i class="fas fa-caret-down" aria-hidden="true"></i></span>
+                    </a>
+                    <ul class="sub-menu">
+                        <li><a href="<?= $base_path ?>shop/index.php" class="elementor-sub-item">All Products</a></li>
+                        <?php foreach ($header_categories as $mobCat): ?>
+                            <li><a href="<?= e(category_url((string)($mobCat->slug ?? ''))) ?>" class="elementor-sub-item"><?= e((string)($mobCat->name ?? '')) ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </li>
+                <li class="menu-item">
+                    <a href="<?= $base_path ?>shop/collections/index.php" class="elementor-item">Collections</a>
+                </li>
+                <li class="menu-item menu-item-has-children">
+                    <a href="#" class="elementor-item">
+                        Pages
+                        <span class="sub-arrow"><i class="fas fa-caret-down" aria-hidden="true"></i></span>
+                    </a>
+                    <ul class="sub-menu">
+                        <?php if ($header_is_logged_in): ?>
+                            <li><a href="#" class="elementor-sub-item mobile-logout-trigger"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Logout (<?= e($header_logged_user['full_name'] ?? 'Account') ?>)</a></li>
+                        <?php else: ?>
+                            <li><a href="<?= $base_path ?>pages/login.php" class="elementor-sub-item">Sign In / Account</a></li>
+                        <?php endif; ?>
+                        <li><a href="<?= $base_path ?>pages/about.php" class="elementor-sub-item">Our Story</a></li>
+                        <li><a href="<?= $base_path ?>pages/customer-reviews.php" class="elementor-sub-item">Customer Reviews</a></li>
+                        <li><a href="<?= $base_path ?>pages/retail-store.php" class="elementor-sub-item">Retail Store</a></li>
+                        <li><a href="<?= $base_path ?>pages/faq.php" class="elementor-sub-item">FAQ</a></li>
+                        <li><a href="<?= $base_path ?>pages/shipping.php" class="elementor-sub-item">Delivery &amp; Shipping</a></li>
+                        <li><a href="<?= $base_path ?>pages/returns.php" class="elementor-sub-item">Returns &amp; Cancellations</a></li>
+                        <li><a href="<?= $base_path ?>pages/privacy-policy.php" class="elementor-sub-item">Privacy Policy</a></li>
+                        <li><a href="<?= $base_path ?>pages/terms.php" class="elementor-sub-item">Terms &amp; Conditions</a></li>
+                    </ul>
+                </li>
+                <li class="menu-item">
+                    <a href="<?= $base_path ?>blog/index.php" class="elementor-item">Editorial Journal</a>
+                </li>
+                <li class="menu-item">
+                    <a href="<?= $base_path ?>pages/contact.php" class="elementor-item">Contact</a>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Logout Confirmation Modal -->
+    <div id="logout-confirm-modal" class="auth-modal-backdrop" aria-hidden="true" style="display: none;">
+        <div class="auth-modal-box" role="dialog" aria-modal="true" aria-labelledby="logout-modal-title">
+            <div class="auth-modal-header">
+                <h4 id="logout-modal-title" class="auth-modal-title">Confirm Logout</h4>
+                <button type="button" class="auth-modal-close" id="logout-modal-close" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="auth-modal-body">
+                <p class="auth-modal-message">Are you sure you want to logout?</p>
+            </div>
+            <div class="auth-modal-footer">
+                <button type="button" class="auth-modal-btn btn-cancel" id="logout-modal-cancel">Cancel</button>
+                <a href="<?= $base_path ?>pages/logout.php" class="auth-modal-btn btn-confirm" id="logout-modal-confirm">Confirm</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        function initLogoutModal() {
+            var modal = document.getElementById('logout-confirm-modal');
+            var cancelBtn = document.getElementById('logout-modal-cancel');
+            var closeBtn = document.getElementById('logout-modal-close');
+            var triggers = document.querySelectorAll('.header-logout-trigger, .mobile-logout-trigger');
+            if (!modal) return;
+            function openModal(e) {
+                if (e) e.preventDefault();
+                modal.style.display = 'flex';
+                modal.offsetHeight;
+                modal.classList.add('show');
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+            }
+            function closeModal(e) {
+                if (e) e.preventDefault();
+                modal.classList.remove('show');
+                setTimeout(function() {
+                    modal.style.display = 'none';
+                    modal.setAttribute('aria-hidden', 'true');
+                    document.body.style.overflow = '';
+                }, 250);
+            }
+            triggers.forEach(function(btn) { btn.addEventListener('click', openModal); });
+            if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+            if (closeBtn) closeBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', function(e) { if (e.target === modal) closeModal(e); });
+            document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && modal.classList.contains('show')) closeModal(e); });
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initLogoutModal);
+        } else {
+            initLogoutModal();
+        }
+    })();
+    </script>
+
     <div id="page" class="main-container">
         <div id="main-content">

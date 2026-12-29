@@ -193,7 +193,7 @@ body.page-home-luxury .site-header {
 body.page-home-luxury .hl-header-inner {
     max-width: 1420px;
     margin: 0 auto;
-    padding: 13px 40px;
+    padding: 6px 40px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -204,15 +204,15 @@ body.page-home-luxury .hl-header-inner {
 body.page-home-luxury .hl-brand-link {
     display: inline-flex;
     align-items: center;
-    gap: 13px;
     text-decoration: none;
     flex-shrink: 0;
 }
 
 body.page-home-luxury .hl-brand-mark {
-    width: 46px;
-    height: 44px;
-    object-fit: contain;
+    display: block;
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
     filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.55));
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }

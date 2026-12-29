@@ -1,53 +1,58 @@
 <?php
 /**
- * Global Universal Footer Component
- * Single Source of Truth for Lorem Ipsum Store
+ * Global Unified Dynamic Footer Component
+ * Single Source of Truth used across every public page.
  */
-$base_path = $base_path ?? './';
+$base_path = function_exists('resolve_base_path') ? resolve_base_path($base_path ?? null) : ($base_path ?? './');
+$footer_categories = function_exists('get_catalog_categories') ? get_catalog_categories() : [];
+$footer_site_name = defined('SITE_NAME') ? SITE_NAME : 'JARWAYA JEWELS';
+$footer_logo_url = $base_path . (defined('SITE_LOGO_PATH') ? e(SITE_LOGO_PATH) : 'assets/icons/logo-luxury.png?v=4');
+$footer_phone = defined('SITE_PHONE') ? SITE_PHONE : '+92 (300) 123-4567';
+$footer_phone_href = defined('SITE_PHONE_HREF') ? SITE_PHONE_HREF : '+923001234567';
+$footer_email = defined('SITE_EMAIL') ? SITE_EMAIL : 'concierge@jarwayajewels.com';
+$footer_hours = defined('SITE_HOURS') ? SITE_HOURS : 'Mon&ndash;Fri: 10:00 AM &ndash; 7:00 PM<br>Saturday: 11:00 AM &ndash; 5:00 PM (PKT)';
 ?>
         </div><!-- /#main-content -->
     </div><!-- /#page -->
 
     <!-- =====================================================================
-         Universal Luxury Footer Component
+         Universal Dynamic Luxury Footer Component
          ===================================================================== -->
     <footer id="main-footer" class="main-footer site-footer">
         <div class="site-container">
             <!-- Brand Logo -->
             <div class="footer-logo-wrap">
-                <a href="<?= $base_path ?>index.php" aria-label="Home">
-                    <?php if (strpos($_SERVER['PHP_SELF'] ?? '', '/admin/') === false): ?>
-                        <img width="110" height="103" src="<?= $base_path ?>assets/icons/logo-luxury.png?v=3" alt="JARWAYA JEWELS" class="footer-logo-img">
-                    <?php else: ?>
-                        <img width="110" height="103" src="<?= $base_path ?>assets/icons/logo.png?v=5" alt="JARWAYA JEWELS" class="footer-logo-img">
-                    <?php endif; ?>
+                <a href="<?= $base_path ?>index.php" aria-label="<?= e($footer_site_name) ?> Home">
+                    <img width="120" height="120" src="<?= $footer_logo_url ?>" alt="<?= e($footer_site_name) ?>" class="footer-logo-img">
                 </a>
             </div>
 
-            <!-- Balanced Navigation Columns -->
-            <div class="footer-columns-container<?= (strpos($_SERVER['PHP_SELF'] ?? '', '/admin/') === false) ? ' hl-footer-grid-4' : '' ?>">
+            <!-- Dynamic 4-Column Navigation -->
+            <div class="footer-columns-container hl-footer-grid-4">
                 <!-- Column 1: About -->
                 <div class="footer-col">
                     <h5 class="footer-col-title">About</h5>
                     <ul class="footer-nav-list">
                         <li><a href="<?= $base_path ?>pages/about.php">Our Atelier Story</a></li>
                         <li><a href="<?= $base_path ?>blog/index.php">Editorial Journal</a></li>
+                        <li><a href="<?= $base_path ?>pages/retail-store.php">Boutique Location</a></li>
                         <li><a href="<?= $base_path ?>pages/contact.php">Contact Us</a></li>
                     </ul>
                 </div>
 
-                <!-- Column 2: Store -->
+                <!-- Column 2: Dynamic Database Collections -->
                 <div class="footer-col">
                     <h5 class="footer-col-title">Collections</h5>
                     <ul class="footer-nav-list">
-                        <li><a href="<?= $base_path ?>shop/collections/index.php">All Collections</a></li>
-                        <li><a href="<?= $base_path ?>shop/categories/necklaces/index.php">Necklaces</a></li>
-                        <li><a href="<?= $base_path ?>shop/categories/bracelets/index.php">Bracelets</a></li>
-                        <li><a href="<?= $base_path ?>shop/categories/earrings/index.php">Earrings</a></li>
+                        <li><a href="<?= $base_path ?>shop/index.php">Shop All</a></li>
+                        <li><a href="<?= $base_path ?>shop/collections/index.php">Curated Collections</a></li>
+                        <?php foreach ($footer_categories as $footerCat): ?>
+                            <li><a href="<?= e(category_url((string)($footerCat->slug ?? ''))) ?>"><?= e((string)($footerCat->name ?? '')) ?></a></li>
+                        <?php endforeach; ?>
                     </ul>
                 </div>
 
-                <!-- Column 3: Care -->
+                <!-- Column 3: Client Care -->
                 <div class="footer-col">
                     <h5 class="footer-col-title">Client Care</h5>
                     <ul class="footer-nav-list">
@@ -55,18 +60,17 @@ $base_path = $base_path ?? './';
                         <li><a href="<?= $base_path ?>pages/returns.php">Returns &amp; Exchanges</a></li>
                         <li><a href="<?= $base_path ?>pages/faq.php">FAQ</a></li>
                         <li><a href="<?= $base_path ?>pages/privacy-policy.php">Privacy Policy</a></li>
+                        <li><a href="<?= $base_path ?>pages/terms.php">Terms &amp; Conditions</a></li>
                     </ul>
                 </div>
 
-                <?php if (strpos($_SERVER['PHP_SELF'] ?? '', '/admin/') === false): ?>
-                <!-- Column 4: Concierge Contact (Verified Existing Info) -->
+                <!-- Column 4: Dynamic Concierge Contact -->
                 <div class="footer-col">
                     <h5 class="footer-col-title">Concierge</h5>
-                    <p class="hl-footer-contact-line"><a href="tel:+923001234567">+92 (300) 123-4567</a></p>
-                    <p class="hl-footer-contact-line"><a href="mailto:concierge@jarwayajewels.com">concierge@jarwayajewels.com</a></p>
-                    <p class="hl-footer-contact-line">Mon&ndash;Fri: 10:00 AM &ndash; 7:00 PM<br>Saturday: 11:00 AM &ndash; 5:00 PM (PKT)</p>
+                    <p class="hl-footer-contact-line"><a href="tel:<?= e($footer_phone_href) ?>"><?= e($footer_phone) ?></a></p>
+                    <p class="hl-footer-contact-line"><a href="mailto:<?= e($footer_email) ?>"><?= e($footer_email) ?></a></p>
+                    <p class="hl-footer-contact-line"><?= $footer_hours ?></p>
                 </div>
-                <?php endif; ?>
             </div>
         </div>
 
@@ -81,14 +85,14 @@ $base_path = $base_path ?? './';
         <!-- Centered Social Icons -->
         <div class="footer-social-wrap">
             <div class="footer-social-icons">
-                <a href="" target="_blank" rel="noopener" aria-label="Instagram" class="footer-social-link">
-                    <i class="fab fa-instagram"></i>
+                <a href="<?= $base_path ?>pages/contact.php" aria-label="Instagram" class="footer-social-link">
+                    <i class="fab fa-instagram" aria-hidden="true"></i>
                 </a>
-                <a href="" target="_blank" rel="noopener" aria-label="Facebook" class="footer-social-link">
-                    <i class="fab fa-facebook"></i>
+                <a href="<?= $base_path ?>pages/contact.php" aria-label="Facebook" class="footer-social-link">
+                    <i class="fab fa-facebook" aria-hidden="true"></i>
                 </a>
-                <a href="" target="_blank" rel="noopener" aria-label="Etsy" class="footer-social-link">
-                    <i class="fab fa-etsy"></i>
+                <a href="<?= $base_path ?>shop/collections/index.php" aria-label="Collections" class="footer-social-link">
+                    <i class="far fa-gem" aria-hidden="true"></i>
                 </a>
             </div>
         </div>
@@ -100,10 +104,10 @@ $base_path = $base_path ?? './';
             </div>
         </div>
 
-        <!-- Copyright Bottom Bar -->
+        <!-- Dynamic Copyright Bottom Bar -->
         <div class="footer-copyright-bar">
             <div class="site-container">
-                <p>Copyright &copy; <?= date('Y') ?> <a href="<?= $base_path ?>index.php">JARWAYA JEWELS</a>. All rights reserved.</p>
+                <p>Copyright &copy; <?= date('Y') ?> <a href="<?= $base_path ?>index.php"><?= e($footer_site_name) ?></a>. All rights reserved.</p>
             </div>
         </div>
     </footer>

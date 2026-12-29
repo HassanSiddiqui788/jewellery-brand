@@ -28,6 +28,44 @@ if (!defined('SITE_NAME')) {
 if (!defined('SITE_TAGLINE')) {
     define('SITE_TAGLINE', (string) $__legacyApp->config()->get('app.tagline', 'Exquisite Fine Jewellery & Modern Heirlooms'));
 }
+if (!defined('SITE_LOGO_PATH')) {
+    define('SITE_LOGO_PATH', 'assets/icons/logo-luxury.png?v=5');
+}
+if (!defined('SITE_ANNOUNCEMENT')) {
+    define('SITE_ANNOUNCEMENT', 'Complimentary Insured Delivery Across Pakistan &bull; Western &amp; Heritage Fine Jewellery');
+}
+if (!defined('SITE_PHONE')) {
+    define('SITE_PHONE', '+92 (300) 123-4567');
+}
+if (!defined('SITE_PHONE_HREF')) {
+    define('SITE_PHONE_HREF', '+923001234567');
+}
+if (!defined('SITE_EMAIL')) {
+    define('SITE_EMAIL', 'concierge@jarwayajewels.com');
+}
+if (!defined('SITE_HOURS')) {
+    define('SITE_HOURS', 'Mon&ndash;Fri: 10:00 AM &ndash; 7:00 PM<br>Saturday: 11:00 AM &ndash; 5:00 PM (PKT)');
+}
+
+/**
+ * Dynamically resolve relative base_path to project root for any nested script.
+ */
+if (!function_exists('resolve_base_path')) {
+    function resolve_base_path(?string $currentBase = null): string {
+        if ($currentBase !== null && $currentBase !== '') {
+            return $currentBase;
+        }
+        $scriptDir = dirname((string) ($_SERVER['SCRIPT_FILENAME'] ?? ''));
+        $rootDir = realpath(dirname(__DIR__)) ?: dirname(__DIR__);
+        $realScript = $scriptDir !== '' ? (realpath($scriptDir) ?: $scriptDir) : $rootDir;
+        $rel = trim(str_replace($rootDir, '', $realScript), DIRECTORY_SEPARATOR);
+        if ($rel === '' || $rel === $realScript) {
+            return './';
+        }
+        $depth = count(explode(DIRECTORY_SEPARATOR, $rel));
+        return str_repeat('../', $depth);
+    }
+}
 
 /**
  * Returns a sanitized URL relative to current page base_path
@@ -289,7 +327,7 @@ if (!function_exists('get_product_main_image')) {
             return $cleanDbPath;
         }
 
-        return 'assets/icons/logo.png?v=4';
+        return 'assets/icons/logo.png?v=7';
     }
 }
 
@@ -329,7 +367,7 @@ if (!function_exists('get_product_gallery')) {
         }
 
         $primary = get_product_main_image($product);
-        if ($primary !== 'assets/icons/logo.png?v=4' && !in_array($primary, $resolved, true)) {
+        if ($primary !== 'assets/icons/logo.png?v=7' && !in_array($primary, $resolved, true)) {
             array_unshift($resolved, $primary);
         }
 
