@@ -24,7 +24,7 @@ require_once __DIR__ . '/../includes/header.php';
         
         <h2>Shipping Timelines</h2>
         <ul>
-            <li><strong>Major Metros (Karachi, Lahore, Islamabad, Rawalpindi):</strong> 2 to 3 business days.</li>
+            <li><strong>Major Metros (Karachi, Islamabad, Rawalpindi):</strong> 2 to 3 business days.</li>
             <li><strong>Other Cities &amp; Regional Districts:</strong> 3 to 5 business days.</li>
         </ul>
 

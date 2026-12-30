@@ -316,7 +316,7 @@ require_once __DIR__ . '/includes/header.php';
                         <img src="<?= $base_path ?>assets/images/testimonials/avatar-1.jpg" alt="Sophia Rahman" class="testimonial-avatar" width="36" height="36" loading="lazy">
                         <div class="testimonial-author-meta">
                             <strong class="testimonial-author-name">Sophia Rahman</strong>
-                            <span class="testimonial-author-role">Lahore, Pakistan</span>
+                            <span class="testimonial-author-role">Karachi, Pakistan</span>
                         </div>
                     </div>
                 </article>
@@ -370,7 +370,7 @@ require_once __DIR__ . '/includes/header.php';
                         <img src="<?= $base_path ?>assets/images/testimonials/avatar-4.jpg" alt="Zainab Malik" class="testimonial-avatar" width="36" height="36" loading="lazy">
                         <div class="testimonial-author-meta">
                             <strong class="testimonial-author-name">Zainab Malik</strong>
-                            <span class="testimonial-author-role">Lahore, Pakistan</span>
+                            <span class="testimonial-author-role">Karachi, Pakistan</span>
                         </div>
                     </div>
                 </article>

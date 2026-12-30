@@ -1,12 +1,12 @@
 <?php
 /**
  * Page: Flagship Atelier & Retail Showroom – JARWAYA JEWELS
- * Verified Showroom Showcase (No multi-store DB table exists; only Lahore Atelier)
+ * Verified Showroom Showcase (No multi-store DB table exists; only Karachi Atelier)
  */
 
 require_once __DIR__ . '/../includes/config.php';
 $base_path = '../';
-$page_title = 'Lahore Flagship Boutique & Atelier – JARWAYA JEWELS';
+$page_title = 'Karachi Flagship Boutique & Atelier – JARWAYA JEWELS';
 $body_class = 'page page-retail-store page-home-luxury page-luxury-sub';
 $current_page = 'retail-store';
 $page_css = ['home-luxury.css?v=6', 'pages-luxury.css?v=1'];
@@ -23,8 +23,8 @@ require_once __DIR__ . '/../includes/header.php';
         <div class="lp-container">
             <div class="lp-hero-inner hl-reveal">
                 <span class="lp-eyebrow">Boutique &amp; Private Consultations</span>
-                <h1 class="lp-hero-title">The Lahore Flagship Atelier</h1>
-                <p class="lp-hero-sub">Experience the luminous craftsmanship and tactile finish of JARWAYA JEWELS in person at our Gulberg showroom.</p>
+                <h1 class="lp-hero-title">The Karachi Flagship Atelier</h1>
+                <p class="lp-hero-sub">Experience the luminous craftsmanship and tactile finish of JARWAYA JEWELS in person at our Gulistan-e-Jauhar showroom.</p>
             </div>
         </div>
     </section>
@@ -42,7 +42,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <span class="lp-info-icon" aria-hidden="true"><i class="fas fa-map-marker-alt"></i></span>
                             <div>
                                 <strong>Boutique Address</strong>
-                                <p>M.M. Alam Road, Gulberg III, Lahore, Pakistan</p>
+                                <p><?= e(defined('SITE_ADDRESS') ? SITE_ADDRESS : 'Bismillah Tower, Gulistan-e-Jauhar, Block 10, Karachi, Pakistan.') ?></p>
                             </div>
                         </div>
 
@@ -58,7 +58,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <span class="lp-info-icon" aria-hidden="true"><i class="fas fa-phone-alt"></i></span>
                             <div>
                                 <strong>Concierge Line</strong>
-                                <a href="tel:+923001234567">+92 (300) 123-4567</a>
+                                <a href="tel:<?= e(defined('SITE_PHONE_HREF') ? SITE_PHONE_HREF : '+923180258106') ?>"><?= e(defined('SITE_PHONE') ? SITE_PHONE : '+92 318 0258106') ?></a>
                             </div>
                         </div>
 
@@ -66,7 +66,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <span class="lp-info-icon" aria-hidden="true"><i class="far fa-envelope"></i></span>
                             <div>
                                 <strong>Appointments</strong>
-                                <a href="mailto:concierge@jarwayajewels.com">concierge@jarwayajewels.com</a>
+                                <a href="mailto:<?= e(defined('SITE_EMAIL') ? SITE_EMAIL : 'concierge@jarwayajewels.com') ?>"><?= e(defined('SITE_EMAIL') ? SITE_EMAIL : 'concierge@jarwayajewels.com') ?></a>
                             </div>
                         </div>
                     </div>
@@ -80,11 +80,11 @@ require_once __DIR__ . '/../includes/header.php';
                 <!-- Showroom Visual Gallery -->
                 <div style="display: grid; gap: 24px;">
                     <div style="border-radius: 16px; overflow: hidden; border: 1px solid rgba(33,21,15,0.16); box-shadow: 0 24px 48px rgba(27,17,12,0.14);">
-                        <img src="<?= $base_path ?>assets/images/2020/10/05-1.jpg" alt="JARWAYA JEWELS Lahore Atelier" style="width: 100%; aspect-ratio: 16 / 11; object-fit: cover; display: block;">
+                        <img src="<?= $base_path ?>assets/images/2020/10/05-1.jpg" alt="JARWAYA JEWELS Karachi Atelier" style="width: 100%; aspect-ratio: 16 / 11; object-fit: cover; display: block;">
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
                         <div style="border-radius: 12px; overflow: hidden; border: 1px solid rgba(33,21,15,0.14);">
-                            <img src="<?= $base_path ?>assets/images/home-luxury/promo-gift.jpg" alt="Gift Presentation at Lahore Atelier" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block;">
+                            <img src="<?= $base_path ?>assets/images/home-luxury/promo-gift.jpg" alt="Gift Presentation at Karachi Atelier" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block;">
                         </div>
                         <div style="border-radius: 12px; overflow: hidden; border: 1px solid rgba(33,21,15,0.14);">
                             <img src="<?= $base_path ?>assets/images/home-luxury/promo-ethnic.jpg" alt="Heritage Craft Display" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block;">

@@ -14,7 +14,7 @@ $reviews = [
     [
         'rating' => 5,
         'author' => 'Sophia Rahman',
-        'location' => 'Gulberg, Lahore',
+        'location' => 'Gulistan-e-Jauhar, Karachi',
         'text' => 'The craftsmanship of the Splash Golden Necklace is breathtaking. The weight feels substantial and luxurious, and the gold finish is radiant without being overly brassy. Exceptional presentation.',
         'date' => 'November 12, 2026'
     ],
@@ -35,7 +35,7 @@ $reviews = [
     [
         'rating' => 5,
         'author' => 'Zainab Malik',
-        'location' => 'DHA, Lahore',
+        'location' => 'DHA, Karachi',
         'text' => 'JARWAYA JEWELS sets a remarkable new standard for luxury fine jewellery. The velvet gift box and authenticity card make it feel like a treasured heirloom from day one.',
         'date' => 'September 22, 2026'
     ],

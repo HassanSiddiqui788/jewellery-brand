@@ -35,7 +35,7 @@ require_once __DIR__ . '/../includes/header.php';
         <p>Orders may be cancelled free of charge at any time prior to dispatch. Once an order has been dispatched with our courier partner, it cannot be cancelled mid-transit and must follow our standard exchange process upon delivery.</p>
 
         <h2>Concierge Assistance</h2>
-        <p>To initiate an exchange or ask any questions, please contact our client care team at <a href="mailto:concierge@jarwayajewels.com" style="color: var(--color-navy); text-decoration: underline;">concierge@jarwayajewels.com</a> or via WhatsApp at <strong>+92 (300) 123-4567</strong>.</p>
+        <p>To initiate an exchange or ask any questions, please contact our client care team at <a href="mailto:<?= e(defined('SITE_EMAIL') ? SITE_EMAIL : 'concierge@jarwayajewels.com') ?>" style="color: var(--color-navy); text-decoration: underline;"><?= e(defined('SITE_EMAIL') ? SITE_EMAIL : 'concierge@jarwayajewels.com') ?></a> or via WhatsApp at <strong><?= e(defined('SITE_PHONE') ? SITE_PHONE : '+92 318 0258106') ?></strong>.</p>
     </article>
 </main>
 

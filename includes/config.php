@@ -35,13 +35,16 @@ if (!defined('SITE_ANNOUNCEMENT')) {
     define('SITE_ANNOUNCEMENT', 'Complimentary Insured Delivery Across Pakistan &bull; Western &amp; Heritage Fine Jewellery');
 }
 if (!defined('SITE_PHONE')) {
-    define('SITE_PHONE', '+92 (300) 123-4567');
+    define('SITE_PHONE', '+92 318 0258106');
 }
 if (!defined('SITE_PHONE_HREF')) {
-    define('SITE_PHONE_HREF', '+923001234567');
+    define('SITE_PHONE_HREF', '+923180258106');
 }
 if (!defined('SITE_EMAIL')) {
     define('SITE_EMAIL', 'concierge@jarwayajewels.com');
+}
+if (!defined('SITE_ADDRESS')) {
+    define('SITE_ADDRESS', 'Bismillah Tower, Gulistan-e-Jauhar, Block 10, Karachi, Pakistan.');
 }
 if (!defined('SITE_HOURS')) {
     define('SITE_HOURS', 'Mon&ndash;Fri: 10:00 AM &ndash; 7:00 PM<br>Saturday: 11:00 AM &ndash; 5:00 PM (PKT)');

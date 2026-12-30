@@ -122,7 +122,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <div class="form-group">
                             <label for="customerPhone" class="form-label">Phone Number <span class="req">*</span></label>
                             <input type="tel" id="customerPhone" name="phone" class="form-control" 
-                                   placeholder="e.g. +92 300 1234567" 
+                                   placeholder="e.g. +92 318 0258106" 
                                    value="<?= htmlspecialchars($flashOld['phone'] ?? '') ?>" required>
                             <div class="field-error-msg" id="err-phone">Please enter your contact phone number.</div>
                         </div>
@@ -154,7 +154,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <div class="form-group">
                                 <label for="shippingCity" class="form-label">Town / City <span class="req">*</span></label>
                                 <input type="text" id="shippingCity" name="city" class="form-control" 
-                                       placeholder="e.g. Karachi, Lahore, Islamabad" 
+                                       placeholder="e.g. Karachi, Islamabad, Rawalpindi" 
                                        value="<?= htmlspecialchars($flashOld['city'] ?? '') ?>" required>
                                 <div class="field-error-msg" id="err-city">Please specify your city.</div>
                             </div>

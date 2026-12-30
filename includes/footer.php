@@ -7,9 +7,10 @@ $base_path = function_exists('resolve_base_path') ? resolve_base_path($base_path
 $footer_categories = function_exists('get_catalog_categories') ? get_catalog_categories() : [];
 $footer_site_name = defined('SITE_NAME') ? SITE_NAME : 'JARWAYA JEWELS';
 $footer_logo_url = $base_path . (defined('SITE_LOGO_PATH') ? e(SITE_LOGO_PATH) : 'assets/icons/logo-luxury.png?v=4');
-$footer_phone = defined('SITE_PHONE') ? SITE_PHONE : '+92 (300) 123-4567';
-$footer_phone_href = defined('SITE_PHONE_HREF') ? SITE_PHONE_HREF : '+923001234567';
+$footer_phone = defined('SITE_PHONE') ? SITE_PHONE : '+92 318 0258106';
+$footer_phone_href = defined('SITE_PHONE_HREF') ? SITE_PHONE_HREF : '+923180258106';
 $footer_email = defined('SITE_EMAIL') ? SITE_EMAIL : 'concierge@jarwayajewels.com';
+$footer_address = defined('SITE_ADDRESS') ? SITE_ADDRESS : 'Bismillah Tower, Gulistan-e-Jauhar, Block 10, Karachi, Pakistan.';
 $footer_hours = defined('SITE_HOURS') ? SITE_HOURS : 'Mon&ndash;Fri: 10:00 AM &ndash; 7:00 PM<br>Saturday: 11:00 AM &ndash; 5:00 PM (PKT)';
 ?>
         </div><!-- /#main-content -->
@@ -69,6 +70,7 @@ $footer_hours = defined('SITE_HOURS') ? SITE_HOURS : 'Mon&ndash;Fri: 10:00 AM &n
                     <h5 class="footer-col-title">Concierge</h5>
                     <p class="hl-footer-contact-line"><a href="tel:<?= e($footer_phone_href) ?>"><?= e($footer_phone) ?></a></p>
                     <p class="hl-footer-contact-line"><a href="mailto:<?= e($footer_email) ?>"><?= e($footer_email) ?></a></p>
+                    <p class="hl-footer-contact-line"><?= e($footer_address) ?></p>
                     <p class="hl-footer-contact-line"><?= $footer_hours ?></p>
                 </div>
             </div>

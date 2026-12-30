@@ -74,7 +74,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <i class="fas fa-chevron-down faq-chevron" aria-hidden="true"></i>
             </summary>
             <div class="faq-answer">
-                <p>Orders in major metropolitan areas (Karachi, Lahore, Islamabad, Rawalpindi) typically arrive within 2 to 3 business days. Delivery to other cities and regional districts takes 3 to 5 business days via tracked, insured couriers.</p>
+                <p>Orders in major metropolitan areas (Karachi, Islamabad, Rawalpindi) typically arrive within 2 to 3 business days. Delivery to other cities and regional districts takes 3 to 5 business days via tracked, insured couriers.</p>
             </div>
         </details>
 

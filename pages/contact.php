@@ -119,14 +119,14 @@ require_once __DIR__ . '/../includes/header.php';
                 <!-- Left: Dark Navy-Espresso Advisory Panel -->
                 <aside class="lp-contact-sidebar hl-reveal">
                     <h2>Direct Advisory</h2>
-                    <p class="lp-contact-lead">Connect with our Lahore-based concierge team for product sizing, Cash on Delivery inquiries, and gifting assistance across Pakistan.</p>
+                    <p class="lp-contact-lead">Connect with our Karachi-based concierge team for product sizing, Cash on Delivery inquiries, and gifting assistance across Pakistan.</p>
 
                     <div class="lp-info-list">
                         <div class="lp-info-row">
                             <span class="lp-info-icon" aria-hidden="true"><i class="fas fa-phone-alt"></i></span>
                             <div>
                                 <strong>Telephone &amp; WhatsApp</strong>
-                                <a href="tel:+923001234567">+92 (300) 123-4567</a>
+                                <a href="tel:<?= e(defined('SITE_PHONE_HREF') ? SITE_PHONE_HREF : '+923180258106') ?>"><?= e(defined('SITE_PHONE') ? SITE_PHONE : '+92 318 0258106') ?></a>
                             </div>
                         </div>
 
@@ -134,15 +134,15 @@ require_once __DIR__ . '/../includes/header.php';
                             <span class="lp-info-icon" aria-hidden="true"><i class="far fa-envelope"></i></span>
                             <div>
                                 <strong>Electronic Mail</strong>
-                                <a href="mailto:concierge@jarwayajewels.com">concierge@jarwayajewels.com</a>
+                                <a href="mailto:<?= e(defined('SITE_EMAIL') ? SITE_EMAIL : 'concierge@jarwayajewels.com') ?>"><?= e(defined('SITE_EMAIL') ? SITE_EMAIL : 'concierge@jarwayajewels.com') ?></a>
                             </div>
                         </div>
 
                         <div class="lp-info-row">
                             <span class="lp-info-icon" aria-hidden="true"><i class="fas fa-map-marker-alt"></i></span>
                             <div>
-                                <strong>Lahore Atelier Showroom</strong>
-                                <p>M.M. Alam Road, Gulberg III, Lahore, Pakistan</p>
+                                <strong>Karachi Atelier Showroom</strong>
+                                <p><?= e(defined('SITE_ADDRESS') ? SITE_ADDRESS : 'Bismillah Tower, Gulistan-e-Jauhar, Block 10, Karachi, Pakistan.') ?></p>
                             </div>
                         </div>
 
@@ -213,7 +213,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 <label for="contact-phone" class="lp-form-label">Phone / WhatsApp</label>
                                 <input type="tel" id="contact-phone" name="phone"
                                        class="lp-form-input <?= isset($errors['phone']) ? 'is-invalid' : '' ?>"
-                                       placeholder="e.g. +92 300 1234567" value="<?= e($old['phone']) ?>">
+                                       placeholder="e.g. +92 318 0258106" value="<?= e($old['phone']) ?>">
                                 <?php if (isset($errors['phone'])): ?>
                                     <div class="lp-field-error"><?= e($errors['phone']) ?></div>
                                 <?php endif; ?>
