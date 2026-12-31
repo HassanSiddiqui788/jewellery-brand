@@ -387,10 +387,38 @@ require_once __DIR__ . '/../includes/header.php';
             const data = await res.json();
             if (data && data.success && Array.isArray(data.items)) {
                 liveStockMap = {};
+                let changed = false;
                 data.items.forEach((info, i) => {
                     const k = cart[i] ? itemKey(cart[i]) : info.key;
                     liveStockMap[k] = info;
+                    if (info && info.found && cart[i]) {
+                        const dbPrice = parseFloat(info.effective_price);
+                        if (!isNaN(dbPrice) && dbPrice > 0 && Math.abs((parseFloat(cart[i].priceNum) || 0) - dbPrice) > 0.01) {
+                            cart[i].priceNum = dbPrice;
+                            changed = true;
+                        }
+                        if (info.id && String(cart[i].id) !== String(info.id)) {
+                            cart[i].id = String(info.id);
+                            changed = true;
+                        }
+                        if (info.slug && cart[i].slug !== info.slug) {
+                            cart[i].slug = info.slug;
+                            changed = true;
+                        }
+                        if (info.name && cart[i].title !== info.name) {
+                            cart[i].title = info.name;
+                            changed = true;
+                        }
+                        if (typeof info.stock === 'number') {
+                            cart[i].maxStock = info.stock;
+                        }
+                    }
                 });
+                if (changed) {
+                    try {
+                        localStorage.setItem(CART_KEY, JSON.stringify(cart));
+                    } catch (e) {}
+                }
             }
         } catch (e) {}
     }
@@ -418,7 +446,7 @@ require_once __DIR__ . '/../includes/header.php';
         cart.forEach(function(item) {
             const qty = parseInt(item.qty, 10) || 1;
             const info = liveStockMap[itemKey(item)] || null;
-            const price = (info && info.found && info.effective_price) ? parseFloat(info.effective_price) : (parseFloat(item.priceNum) || 0);
+            const price = (info && info.found && info.effective_price !== undefined && info.effective_price !== null) ? parseFloat(info.effective_price) : (parseFloat(item.priceNum) || 0);
             const lineTotal = price * qty;
             subtotal += lineTotal;
             totalQty += qty;
@@ -616,16 +644,14 @@ require_once __DIR__ . '/../includes/header.php';
 
     async function initCheckoutPage() {
         const cart = getCart();
-        renderCheckoutItems();
         if (cart && cart.length > 0) {
             await syncCheckoutStock(cart);
-            renderCheckoutItems();
         }
+        renderCheckoutItems();
     }
 
     // Render items on page load
     document.addEventListener('DOMContentLoaded', initCheckoutPage);
-    initCheckoutPage();
 })();
 </script>
 

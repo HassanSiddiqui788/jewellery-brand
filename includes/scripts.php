@@ -182,7 +182,7 @@ window.lazyLoadOptions = [{
 <script src="<?= $base_path ?>assets/js/lazyload.min.js" async></script>
 
 <!-- Universal Navigation, Hamburger Menu & Side Cart Engine -->
-<script src="<?= $base_path ?>assets/js/nav-toggle.js" defer></script>
+<script src="<?= $base_path ?>assets/js/nav-toggle.js?v=4" defer></script>
 
 <!-- Universal Text Copy & Toast Notification Engine -->
 <script src="<?= $base_path ?>assets/js/copy-notification.js" defer></script>

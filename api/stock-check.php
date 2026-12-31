@@ -106,6 +106,8 @@ try {
             'slug'            => (string) $row['product_slug'],
             'sku'             => (string) ($row['sku'] ?: ('JW-' . $row['id'])),
             'name'            => (string) $row['product_name'],
+            'image'           => (string) ($row['main_image'] ?? ''),
+            'regular_price'   => (float) $row['price'],
             'effective_price' => $effPrice,
             'stock'           => $qty,
             'is_available'    => $isAvail,

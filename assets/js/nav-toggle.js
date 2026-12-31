@@ -62,9 +62,73 @@
         return base;
     }
 
+    function parsePriceText(raw) {
+        var cleaned = String(raw || '').replace(/,/g, '').replace(/(?:Rs\.?|PKR)/gi, '');
+        var match = cleaned.match(/\d+(?:\.\d+)?/);
+        return match ? (parseFloat(match[0]) || 0) : 0;
+    }
+
     function formatPrice(num) {
         var val = parseFloat(num) || 0;
         return 'Rs. ' + Math.round(val).toLocaleString('en-US');
+    }
+
+    var cartSyncInFlight = false;
+    function syncCartWithDatabase(onComplete) {
+        var cart = getCart();
+        if (!cart || cart.length === 0 || typeof fetch !== 'function') {
+            if (typeof onComplete === 'function') onComplete(cart);
+            return;
+        }
+        cartSyncInFlight = true;
+        var base = getBasePath();
+        fetch(base + 'api/stock-check.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ items: cart })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (data && data.success && Array.isArray(data.items)) {
+                var latest = getCart();
+                var changed = false;
+                data.items.forEach(function(info, i) {
+                    if (!info || !info.found || !latest[i]) return;
+                    var dbPrice = parseFloat(info.effective_price);
+                    if (!isNaN(dbPrice) && dbPrice > 0 && Math.abs((parseFloat(latest[i].priceNum) || 0) - dbPrice) > 0.01) {
+                        latest[i].priceNum = dbPrice;
+                        changed = true;
+                    }
+                    if (info.id && String(latest[i].id) !== String(info.id)) {
+                        latest[i].id = String(info.id);
+                        changed = true;
+                    }
+                    if (info.slug && latest[i].slug !== info.slug) {
+                        latest[i].slug = info.slug;
+                        changed = true;
+                    }
+                    if (info.name && latest[i].title !== info.name) {
+                        latest[i].title = info.name;
+                        changed = true;
+                    }
+                    if (typeof info.stock === 'number') {
+                        latest[i].maxStock = info.stock;
+                    }
+                });
+                if (changed) {
+                    saveCart(latest);
+                    window.dispatchEvent(new Event('storage'));
+                }
+                renderCart();
+            }
+            if (typeof onComplete === 'function') onComplete(getCart());
+        })
+        .catch(function() {
+            if (typeof onComplete === 'function') onComplete(getCart());
+        })
+        .finally(function() {
+            cartSyncInFlight = false;
+        });
     }
 
     function renderCart() {
@@ -93,7 +157,7 @@
         // Update toggle button prices
         var priceElements = document.querySelectorAll('.elementor-menu-cart__toggle .woocommerce-Price-amount amount bdi, .elementor-menu-cart__toggle .woocommerce-Price-amount');
         priceElements.forEach(function(el) {
-            el.innerHTML = '<span class="woocommerce-Price-currencySymbol" translate="no">&#36;</span>' + subtotal.toFixed(2);
+            el.textContent = formatPrice(subtotal);
         });
 
         // Update cart drawers content
@@ -110,7 +174,7 @@
                             '<path d="M16 10a4 4 0 0 1-8 0"></path>' +
                         '</svg>' +
                         '<h3 class="site-mini-cart-empty-title">Your Cart is Empty</h3>' +
-                        '<p class="site-mini-cart-empty-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.</p>' +
+                        '<p class="site-mini-cart-empty-desc">Discover our curated fine jewellery collections and add your favorite handcrafted pieces to your bag.</p>' +
                         '<a href="' + base + 'shop/collections/index.php" class="site-mini-cart-btn">Explore Collections</a>' +
                     '</div>';
             } else {
@@ -167,6 +231,9 @@
 
         document.body.classList.add('vamtam-disable-scroll');
         renderCart();
+        if (!cartSyncInFlight && getCart().some(function(it) { return !(parseFloat(it.priceNum) >= 1); })) {
+            syncCartWithDatabase();
+        }
     }
 
     function closeCartDrawer() {
@@ -313,6 +380,10 @@
                                e.target.closest('.add_to_cart_button');
 
             if (addToCartBtn) {
+                // Skip anchor links that simply navigate to a product detail page
+                if (addToCartBtn.tagName === 'A' && !addToCartBtn.getAttribute('data-product-id') && !addToCartBtn.getAttribute('data-product-slug')) {
+                    return;
+                }
                 e.preventDefault();
                 e.stopPropagation();
 
@@ -337,8 +408,7 @@
                               productContainer.querySelector('.price') ||
                               productContainer.querySelector('.amount');
                 var priceText = priceEl ? priceEl.textContent.trim() : '0';
-                var cleanPrice = priceText.replace(/[^0-9.]/g, '');
-                var priceNum = parseFloat(cleanPrice) || 0;
+                var priceNum = parsePriceText(priceText);
 
                 var imgEl = productContainer.querySelector('.woocommerce-product-gallery__image img') ||
                             productContainer.querySelector('.attachment-woocommerce_thumbnail') ||
@@ -377,6 +447,7 @@
                         nextQty = maxStock;
                     }
                     currentCart[existingIndex].qty = nextQty;
+                    if (priceNum > 0) currentCart[existingIndex].priceNum = priceNum;
                     if (slug) currentCart[existingIndex].slug = slug;
                     if (maxStock !== null) currentCart[existingIndex].maxStock = maxStock;
                 } else {
@@ -398,9 +469,12 @@
                 saveCart(currentCart);
                 renderCart();
                 if (buyNowBtn) {
-                    window.location.href = getBasePath() + 'shop/checkout.php';
+                    syncCartWithDatabase(function() {
+                        window.location.href = getBasePath() + 'shop/checkout.php';
+                    });
                 } else {
                     openCartDrawer();
+                    syncCartWithDatabase();
                 }
                 return;
             }
@@ -777,8 +851,12 @@
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initNavToggles);
+        document.addEventListener('DOMContentLoaded', function() {
+            initNavToggles();
+            if (getCart().length > 0) syncCartWithDatabase();
+        });
     } else {
         initNavToggles();
+        if (getCart().length > 0) syncCartWithDatabase();
     }
 })();

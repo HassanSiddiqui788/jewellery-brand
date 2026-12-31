@@ -150,7 +150,7 @@ require_once __DIR__ . '/includes/header.php';
                     <?php foreach ($featured_products as $idx => $prod): ?>
                         <?php
                         $canPurchase = $prod->isPurchasable();
-                        $btnLabel = $canPurchase ? 'Add to Cart' : ($prod->stockQty === 0 ? 'Sold Out' : 'Unavailable');
+                        $btnLabel = $canPurchase ? 'Add to Cart' : ($prod->stockQuantity === 0 ? 'Sold Out' : 'Unavailable');
                         ?>
                         <article class="product hl-product-card hl-reveal">
                             <a href="<?= e(product_url($prod->slug)) ?>" class="hl-product-card-link">
@@ -177,7 +177,7 @@ require_once __DIR__ . '/includes/header.php';
                                         value="<?= (int)$prod->id ?>"
                                         data-product-slug="<?= esc_attr($prod->slug) ?>"
                                         data-product-url="<?= esc_attr(product_url($prod->slug)) ?>"
-                                        data-max-stock="<?= (int)$prod->stockQty ?>"
+                                        data-max-stock="<?= (int)$prod->stockQuantity ?>"
                                         data-can-purchase="<?= $canPurchase ? '1' : '0' ?>"
                                         <?= !$canPurchase ? 'disabled' : '' ?>>
                                     <span><?= e($btnLabel) ?></span>
