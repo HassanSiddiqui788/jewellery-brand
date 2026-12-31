@@ -55,7 +55,7 @@ usort($related_products, static function ($a, $b) use ($cat_slug): int {
 });
 $related_products = array_slice($related_products, 0, 4);
 ?>
-<link rel="stylesheet" href="<?= $base_path ?>assets/css/pdp-luxury.css?v=6" media="all" />
+<link rel="stylesheet" href="<?= $base_path ?>assets/css/pdp-luxury.css?v=7" media="all" />
 
 <div id="main" role="main" class="vamtam-main layout-full pdp-luxury-root">
     <!-- Subtle Breadcrumb -->

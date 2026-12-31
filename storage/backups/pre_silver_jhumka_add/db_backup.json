@@ -1,0 +1,173 @@
+{
+    "products": [
+        {
+            "id": "23",
+            "category_id": "1",
+            "product_name": "Solitaire Heart Gold Pendant Set",
+            "product_slug": "solitaire-heart-gold-pendant",
+            "sku": "JW-23",
+            "description": "Romantic warm gold-tone heart pendant necklace paired with coordinating pave-framed heart drop earrings set with sparkling clear stones.",
+            "specifications": "Finish: Warm Gold Tone with Clear Pave Stones\nIncludes: Pendant Necklace & Matching Drop Earrings\nStyle: Romantic Formal Set",
+            "price": "1500.00",
+            "discount_price": null,
+            "currency_code": "PKR",
+            "main_image": "assets\/images\/uploads\/products\/necklaces\/solitaire-heart-gold-pendant.jpg",
+            "stock_quantity": "14",
+            "low_stock_threshold": "5",
+            "status": "active",
+            "is_available": "1",
+            "is_featured": "0",
+            "created_at": "2026-12-15 13:15:44",
+            "updated_at": "2026-12-29 16:32:53",
+            "updated_stock_at": "2026-12-29 16:32:53"
+        },
+        {
+            "id": "73",
+            "category_id": "2",
+            "product_name": "Woven Gold Mesh Extension Cuff Bracelet",
+            "product_slug": "woven-gold-mesh-cuff-bracelet",
+            "sku": "JW-73",
+            "description": "Stainless Steel\n\n\u2728 High Quality 316L Furnace\n\u2728 Waterproof Anti-Tarnish\n\u2728 Luxury Bracelets",
+            "specifications": "Material: 316L Stainless Steel\nFinish: Waterproof & Anti-Tarnish\nCollection: Luxury Bracelets",
+            "price": "1150.00",
+            "discount_price": null,
+            "currency_code": "PKR",
+            "main_image": "assets\/images\/uploads\/products\/bracelets\/woven-gold-mesh-cuff-bracelet.jpg",
+            "stock_quantity": "15",
+            "low_stock_threshold": "5",
+            "status": "active",
+            "is_available": "1",
+            "is_featured": "0",
+            "created_at": "2026-12-15 13:28:41",
+            "updated_at": "2026-12-15 17:44:17",
+            "updated_stock_at": null
+        },
+        {
+            "id": "77",
+            "category_id": "3",
+            "product_name": "Floral Crescent Chandbali Earrings",
+            "product_slug": "floral-crescent-chandbali-earrings",
+            "sku": "JW-EAR-CHANDBALI",
+            "description": "Graceful crescent chandbali earrings crafted in antique silver-gold tones, featuring hand-finished five-petal floral enamel clusters, luminous pearl drops, and traditional jhumka bells.\n\nExplore all three signature enamel colorways in the gallery: Wine Plum, Soft Blush Pink, and Emerald Green.",
+            "specifications": "Category: Ethnic Chandbali Earrings\nEmbellishment: Enamel Floral Motifs & Faux Pearls\nFinish: Antique Dual-Tone Gold & Silver\nColorways Shown: Plum Wine, Blush Pink, Emerald Green",
+            "price": "1500.00",
+            "discount_price": null,
+            "currency_code": "PKR",
+            "main_image": "assets\/images\/uploads\/products\/earrings\/floral-crescent-chandbali-plum.jpg",
+            "stock_quantity": "15",
+            "low_stock_threshold": "3",
+            "status": "active",
+            "is_available": "1",
+            "is_featured": "1",
+            "created_at": "2026-12-31 17:45:10",
+            "updated_at": "2026-12-31 18:30:08",
+            "updated_stock_at": null
+        }
+    ],
+    "product_images": [
+        {
+            "id": "82",
+            "product_id": "23",
+            "image_path": "assets\/images\/uploads\/products\/necklaces\/solitaire-heart-gold-pendant.jpg",
+            "is_main": "1",
+            "sort_order": "0",
+            "created_at": "2026-12-31 17:45:10"
+        },
+        {
+            "id": "83",
+            "product_id": "23",
+            "image_path": "assets\/images\/uploads\/products\/necklaces\/solitaire-heart-gold-pendant-v2.jpg",
+            "is_main": "0",
+            "sort_order": "1",
+            "created_at": "2026-12-31 17:45:10"
+        },
+        {
+            "id": "84",
+            "product_id": "23",
+            "image_path": "assets\/images\/uploads\/products\/necklaces\/solitaire-heart-gold-pendant-v3.jpg",
+            "is_main": "0",
+            "sort_order": "2",
+            "created_at": "2026-12-31 17:45:10"
+        },
+        {
+            "id": "85",
+            "product_id": "73",
+            "image_path": "assets\/images\/uploads\/products\/bracelets\/woven-gold-mesh-cuff-bracelet.jpg",
+            "is_main": "1",
+            "sort_order": "0",
+            "created_at": "2026-12-31 17:45:10"
+        },
+        {
+            "id": "86",
+            "product_id": "73",
+            "image_path": "assets\/images\/uploads\/products\/bracelets\/woven-gold-mesh-cuff-bracelet-v2.jpg",
+            "is_main": "0",
+            "sort_order": "1",
+            "created_at": "2026-12-31 17:45:10"
+        },
+        {
+            "id": "87",
+            "product_id": "73",
+            "image_path": "assets\/images\/uploads\/products\/bracelets\/woven-gold-mesh-cuff-bracelet-v3.jpg",
+            "is_main": "0",
+            "sort_order": "2",
+            "created_at": "2026-12-31 17:45:10"
+        },
+        {
+            "id": "88",
+            "product_id": "77",
+            "image_path": "assets\/images\/uploads\/products\/earrings\/floral-crescent-chandbali-plum.jpg",
+            "is_main": "1",
+            "sort_order": "0",
+            "created_at": "2026-12-31 17:45:10"
+        },
+        {
+            "id": "89",
+            "product_id": "77",
+            "image_path": "assets\/images\/uploads\/products\/earrings\/floral-crescent-chandbali-pink.jpg",
+            "is_main": "0",
+            "sort_order": "1",
+            "created_at": "2026-12-31 17:45:10"
+        },
+        {
+            "id": "90",
+            "product_id": "77",
+            "image_path": "assets\/images\/uploads\/products\/earrings\/floral-crescent-chandbali-green.jpg",
+            "is_main": "0",
+            "sort_order": "2",
+            "created_at": "2026-12-31 17:45:10"
+        }
+    ],
+    "inventory_movements": [
+        {
+            "id": "9",
+            "product_id": "23",
+            "product_name": "Solitaire Heart Gold Pendant Set",
+            "sku": "JW-23",
+            "previous_stock": "15",
+            "new_stock": "14",
+            "quantity_changed": "-1",
+            "movement_type": "sale",
+            "reason": "Order #ORD-2026-6513-361 (COD)",
+            "actor_name": "Upton Crosby",
+            "admin_id": null,
+            "order_id": "4",
+            "created_at": "2026-12-29 16:32:53"
+        },
+        {
+            "id": "10",
+            "product_id": "77",
+            "product_name": "Floral Crescent Chandbali Earrings",
+            "sku": "JW-EAR-CHANDBALI",
+            "previous_stock": "0",
+            "new_stock": "15",
+            "quantity_changed": "15",
+            "movement_type": "initial",
+            "reason": "Initial product addition",
+            "actor_name": "Admin Setup",
+            "admin_id": null,
+            "order_id": null,
+            "created_at": "2026-12-31 17:45:10"
+        }
+    ]
+}
