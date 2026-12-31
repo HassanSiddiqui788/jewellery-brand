@@ -55,7 +55,7 @@ usort($related_products, static function ($a, $b) use ($cat_slug): int {
 });
 $related_products = array_slice($related_products, 0, 4);
 ?>
-<link rel="stylesheet" href="<?= $base_path ?>assets/css/pdp-luxury.css?v=3" media="all" />
+<link rel="stylesheet" href="<?= $base_path ?>assets/css/pdp-luxury.css?v=6" media="all" />
 
 <div id="main" role="main" class="vamtam-main layout-full pdp-luxury-root">
     <!-- Subtle Breadcrumb -->
@@ -535,7 +535,16 @@ $related_products = array_slice($related_products, 0, 4);
     if (lbPrev) lbPrev.addEventListener('click', function () { setGalleryImage(currentImgIndex - 1); lbImg.src = gallerySources[currentImgIndex]; });
     if (lbNext) lbNext.addEventListener('click', function () { setGalleryImage(currentImgIndex + 1); lbImg.src = gallerySources[currentImgIndex]; });
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && lbModal && lbModal.classList.contains('is-open')) closeLightbox();
+        if (!lbModal || !lbModal.classList.contains('is-open')) return;
+        if (e.key === 'Escape') {
+            closeLightbox();
+        } else if (e.key === 'ArrowLeft') {
+            setGalleryImage(currentImgIndex - 1);
+            if (lbImg) lbImg.src = gallerySources[currentImgIndex] || lbImg.src;
+        } else if (e.key === 'ArrowRight') {
+            setGalleryImage(currentImgIndex + 1);
+            if (lbImg) lbImg.src = gallerySources[currentImgIndex] || lbImg.src;
+        }
     });
 
     // Architectural Quantity Stepper
